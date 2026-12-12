@@ -313,7 +313,7 @@ New Project (`actionProjectNew`, with no project open) is
 EasyRPG Player found), on by default; Advanced, the engine `comboFormat` (0
 RPG Maker 2003, 1 RPG Maker 2000, 2 EasyRPG XML), the add-ons
 `checkManiac`, `checkEasyRpg` and `checkRpg2k3Commands` (greyed for RPG
-Maker 2003), `comboTileSize` (greyed: 16 only); scripts choose the folder
+Maker 2003); scripts choose the folder
 of the games with `call NewProjectDialog chooseFolder PATH`. Importing a
 picture of more than 256 colors asks (`messageWindow`) `answer_reduce` or
 `answer_keep`, greyed unless the game has the EasyRPG Extensions or the

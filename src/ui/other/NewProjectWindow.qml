@@ -32,7 +32,8 @@ Ez.DialogWindow {
     readonly property alias gameTitle: gameTitle.text
     /** Project::Format: RPG Maker 2003, RPG Maker 2000 or EasyRPG */
     readonly property alias format: format.currentIndex
-    readonly property int tileSize: tileSize.currentValue ?? 16
+    /** RPG_RT.exe and EasyRPG Player draw tiles of 16 pixels only (the Player's TILE_SIZE is fixed when it is built) */
+    readonly property int tileSize: 16
     /** The add-ons chosen: their keys in [Patch] of EasyRPG.ini ("Maniac", "EasyRPG", "RPG2k3Commands") */
     readonly property list<string> patches: {
         const keys = []
@@ -190,21 +191,6 @@ Ez.DialogWindow {
                     objectName: "comboDbTemplate"
                     model: [{ text: qsTr("Default<EN>"), value: 0 }]
                     Layout.fillWidth: true
-                }
-            }
-            Ez.Section {
-                title: qsTr("Tile Size")
-                Ez.ComboBox {
-                    id: tileSize
-                    objectName: "comboTileSize"
-                    // only 16 pixels: RPG_RT.exe and EasyRPG Player draw no other size
-                    // (the Player's TILE_SIZE is fixed when it is built)
-                    enabled: false
-                    model: [{ text: "16", value: 16 }, { text: "32", value: 32 }, { text: "64", value: 64 }]
-                    Layout.fillWidth: true
-                    Ez.OriginTip {
-                        toolTip: qsTr("RPG Maker and EasyRPG Player only run tiles of 16 pixels")
-                    }
                 }
             }
         }

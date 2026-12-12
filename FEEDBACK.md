@@ -53,12 +53,6 @@ User feedback to look at.
 - [ ] Show Picture: the preview shows a spritesheet's frame; it could also play the
   spritesheet's animation (animation mode, its speed).
 
-### New Project
-
-- [ ] What is the tile size setting (Advanced tab) for? The tester sees no way to use it,
-  and every RPG Maker 2000/2003 version is fixed to 16 px tiles: hide it, or explain it
-  (a future plan?).
-
 ### Map
 
 - [ ] Ctrl + mouse wheel zooms in, but zooms out only down to 1/2; 1/4 and 1/8 need the
@@ -172,6 +166,11 @@ Fixed in 0.2.21 (feedback of 2026-11-18).
   looked for them on Flow & System (and is not used to the tabs' layout yet). Editor
   Settings › Display › Event Commands window: "By topic" moves them, with Timer Operations,
   to Flow & System; RPG Maker 2003's order (1.0.8) stays the default.
+
+### New Project (feedback of 2026-11-19)
+
+- [x] What is the tile size setting (Advanced tab) for? Every RPG Maker 2000/2003 version
+  and EasyRPG Player draw 16 px tiles only: the setting is gone.
 
 ### Database (0.2.23)
 
