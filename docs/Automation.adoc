@@ -256,8 +256,7 @@ writes `easyrpg_use_rpg2k_battle_commands` the same, and
 `easyrpg_battle_use_rpg2ke_strings` in a database of version 1),
 `checkRpg2kBattleCommands`, `comboExperienceCurve` (the engine's, RPG
 Maker 2000's, RPG Maker 2003's: `easyrpg_alternative_exp` 0, 1, 2),
-`spinSaveFiles`, and `pushEasyRpgOptions`, which opens
-`SystemEasyRpgDialog`: `spinMaxLevel`, `spinMaxActorHp`, `spinMaxActorSp`,
+`spinSaveFiles`, `spinMaxLevel`, `spinMaxActorHp`, `spinMaxActorSp`,
 `spinMaxExp`, `spinMaxItemCount`, `spinMaxEnemyHp`, `spinMaxEnemySp`,
 `spinMaxDamage`, `spinMaxStatBase`, `spinMaxStatBattle` (0: the engine's),
 `spinVariableMin`, `spinVariableMax` (0 too), `checkCommandFight`, `...Auto`,
@@ -319,30 +318,30 @@ Settings' `checkUnavailableShown` off they are hidden instead (the
 triggers left out of the list, the Vocabulary's messages as RPG Maker's),
 except a value the game has, shown greyed (`inspect-controls` tells
 `visible`; `hover NAME` fails for a hidden one). The EasyRPG
-Properties of an entry (`pushEditCustom`) are enabled in every game. Each
-opens a window with `pushDefaults`; a number left to the engine is at its
-lowest position (`expect spinUnarmedHit Default (90%)`):
+Properties of an entry (`groupEasyRpgProperties`, on its page) are enabled
+in every game. A number left to the engine is at its lowest position
+(`expect spinUnarmedHit Default (90%)`):
 
-* Heroes, `ActorEasyRpgDialog`: `checkPreventCritical`,
+* Heroes: `checkPreventCritical`,
   `checkRaiseEvasion`, `checkImmuneAttributeDownshifts`, `comboActorAi`,
   `checkIgnoreEvasion`, `checkDualAttack`, `checkAttackAll`,
   `spinUnarmedHit`, `listUnarmedAttributes` (`checkUnarmedAttributeN`),
   `spinUnarmedStateChance`, `listUnarmedStates` (`checkUnarmedStateN`).
-* Skills, `SkillEasyRpgDialog`: `comboHpType`, `spinHpCost`,
+* Skills: `comboHpType`, `spinHpCost`,
   `spinHpPercent`, `checkIgnoreRestrictSkill`, `checkIgnoreRestrictMagic`,
   `lineBattle2k3Message` and, for a normal skill, `spinStateHit`,
   `spinAttributeHit`, `spinCriticalHit` (-1: as the user's attacks),
   `checkStatAbsorbing`, `checkIgnoreReflect`, `checkAffectedByEvadeAll`,
   `checkAffectedByRows`.
-* Items, `ItemEasyRpgDialog`: `spinMaxCount`, `lineUsingMessage`.
-* Monsters, `EnemyEasyRpgDialog`: the defenses of the heroes,
+* Items: `spinMaxCount`, `lineUsingMessage`.
+* Monsters: the defenses of the heroes,
   `checkSuperGuard`, `comboEnemyAi`, `checkIgnoreEvasion`,
   `checkAttackAll`, `spinHit`, `listAttackAttributes`
   (`checkAttackAttributeN`), `spinStateChance`, `listAttackStates`
   (`checkAttackStateN`).
-* Hero Status, `StateEasyRpgDialog`: `listImmuneStates`
+* Hero Status: `listImmuneStates`
   (`checkImmuneStateN`).
-* Terrain, `TerrainEasyRpgDialog`: `checkDamageInPercent`,
+* Terrain: `checkDamageInPercent`,
   `checkDamageCanKill`.
 
 New Project (`actionProjectNew`, with no project open) is

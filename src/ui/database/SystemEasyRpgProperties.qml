@@ -7,16 +7,14 @@ import QtQuick
 import org.easyrpg.editor as Ez
 
 /**
- * The other options of the game only EasyRPG Player reads (More Options...
- * on the System page): the limits of the heroes, monsters, damage and
- * variables, each the engine's unless it is set (spinMaxLevel, -1...; the
- * variables 0), the commands of the party in battle (checkCommandFight...),
- * how the actions are chosen (comboDefaultActorAi, comboDefaultEnemyAi) and
- * the messages of RPG Maker 2000's battles. OK writes them.
- *
- *   Ez.Editor.exec("SystemEasyRpgDialog", { entry: page.system, database: page.database, rpg2k3: page.rpg2k3 }, button)
+ * The options of the game only EasyRPG Player reads (EasyRpgProperties), on
+ * the System page: after those the page declares in it, the limits of the
+ * heroes, monsters, damage and variables, each the engine's unless it is set
+ * (spinMaxLevel, -1...; the variables 0), the commands of the party in battle
+ * (checkCommandFight...), how the actions are chosen (comboDefaultActorAi,
+ * comboDefaultEnemyAi) and the messages of RPG Maker 2000's battles.
  */
-EasyRpgOptionsDialog {
+EasyRpgProperties {
     id: root
 
     /** A limit left to the engine: its value */
@@ -31,16 +29,36 @@ EasyRpgOptionsDialog {
     /** A command of the party: its number, as the Player's */
     function command(name, text, member, toolTip) {
         return { kind: "member", name: name, text: text, key: "easyrpg_battle_options", member: member,
-                 fallback: [0, 1, 2], toolTip: toolTip ?? "" }
+                 toolTip: toolTip ?? "" }
     }
     /** The Maniac Patch (not in its RPG Maker mode, 2) lets the variables take any 32-bit number */
     readonly property bool allNumbers: Ez.Game.maniac && Ez.Game.patches.Maniac !== 2
 
-    objectName: "SystemEasyRpgDialog"
+    Ez.JsonField {
+        id: battleType
+        source: root.database
+        path: "battlecommands/battle_type"
+    }
+
+    objectName: "groupEasyRpgPlayer"
     title: qsTr("EasyRPG Player")
 
-    sections: [
-        { title: qsTr("Highest Values of the Heroes"), options: [
+    groups: [
+        { title: qsTr("RPG Maker 2000 Battles"), options: [
+            { name: "checkRpg2keStrings", text: qsTr("Names placed in the messages (%S, %O...)"),
+              key: "easyrpg_battle_use_rpg2ke_strings",
+              toolTip: qsTr("The battle messages place the names with %S, %O, %V and %U, as RPG Maker 2000 1.61. Off: the names come first"),
+              need: () => root.needRpg2k3 || (root.battle2k3 ? qsTr("Only with the battles of RPG Maker 2000 (Battle system, on the System page)") : "") },
+        ] },
+        { title: qsTr("Choice of the Actions"), options: [
+            { kind: "choice", name: "comboDefaultActorAi", text: qsTr("Heroes"), key: "easyrpg_default_actorai",
+              choices: root.aiChoices(qsTr("Default"), true),
+              toolTip: qsTr("How the actions of the heroes are chosen in automatic battle. Default: RPG Maker's, unless EasyRPG Player is started with --autobattle-algo") },
+            { kind: "choice", name: "comboDefaultEnemyAi", text: qsTr("Monsters"), key: "easyrpg_default_enemyai",
+              choices: root.aiChoices(qsTr("Default"), false),
+              toolTip: qsTr("How the monsters choose among their actions. Default: RPG Maker's, unless EasyRPG Player is started with --enemyai-algo") },
+        ] },
+        { title: qsTr("Highest Values of the Heroes"), column: 1, options: [
             limit("spinMaxLevel", qsTr("Level"), "easyrpg_max_level", 999, 50, 99,
                   qsTr("Above the engine's, the Characters page lets the heroes reach it: only EasyRPG Player then reads their statistics")),
             limit("spinMaxActorHp", qsTr("HP"), "easyrpg_max_actor_hp", 9999999, 999, 9999),
@@ -49,11 +67,11 @@ EasyRpgOptionsDialog {
             limit("spinMaxItemCount", qsTr("Items of a kind"), "easyrpg_max_item_count", 255, 99, 99,
                   qsTr("Each item can have its own, in its EasyRPG Properties")),
         ] },
-        { title: qsTr("Highest Values of the Monsters"), options: [
+        { title: qsTr("Highest Values of the Monsters"), column: 1, options: [
             limit("spinMaxEnemyHp", qsTr("HP"), "easyrpg_max_enemy_hp", 9999999, 0, 0),
             limit("spinMaxEnemySp", qsTr("MP"), "easyrpg_max_enemy_sp", 9999999, 0, 0),
         ] },
-        { title: qsTr("Highest Values in Battle"), options: [
+        { title: qsTr("Highest Values in Battle"), column: 2, options: [
             limit("spinMaxDamage", qsTr("Damage"), "easyrpg_max_damage", 9999999, 999, 9999,
                   qsTr("Of one hit, and healed by one skill")),
             limit("spinMaxStatBase", qsTr("Statistics"), "easyrpg_max_stat_base_value", 99999, 999, 999,
@@ -61,7 +79,7 @@ EasyRpgOptionsDialog {
             limit("spinMaxStatBattle", qsTr("Changed statistics"), "easyrpg_max_stat_battle_value", 99999, 9999, 9999,
                   qsTr("The same, once skills and conditions change them")),
         ] },
-        { title: qsTr("Variables"), column: 1, options: [
+        { title: qsTr("Variables"), column: 2, options: [
             // 0: the engine's
             { kind: "number", name: "spinVariableMin", text: qsTr("Lowest"), key: "easyrpg_variable_min_value",
               from: -2147483648, to: -1, special: 0, above: true,
@@ -70,7 +88,7 @@ EasyRpgOptionsDialog {
               from: 1, to: 2147483647, special: 0,
               specialText: root.allNumbers ? qsTr("Default (%1)").arg(2147483647) : root.engine(999999, 9999999) },
         ] },
-        { title: qsTr("Commands of the Party"), column: 1, options: [
+        { title: qsTr("Commands of the Party"), column: 2, options: [
             command("checkCommandFight", qsTr("Fight"), 0),
             command("checkCommandAuto", qsTr("Auto"), 1),
             command("checkCommandEscape", qsTr("Escape"), 2),
@@ -78,22 +96,8 @@ EasyRpgOptionsDialog {
             command("checkCommandLose", qsTr("Lose"), 4, qsTr("Loses the battle: to test the game. Shown as Lose, in English")),
         ],
           // RPG Maker 2003's Traditional battles show no commands of the party
-          need: root.battle2k3 && root.database && root.database.num("battlecommands/battle_type") === 0
+          need: () => root.battle2k3 && battleType.value === 0
                 ? qsTr("The Traditional battles have none: only the Alternative and Gauge ones (Battle Screen page) and those of RPG Maker 2000")
                 : "" },
-        { title: qsTr("Choice of the Actions"), column: 1, options: [
-            { kind: "choice", name: "comboDefaultActorAi", text: qsTr("Heroes"), key: "easyrpg_default_actorai",
-              choices: root.aiChoices(qsTr("Default"), true),
-              toolTip: qsTr("How the actions of the heroes are chosen in automatic battle. Default: RPG Maker's, unless EasyRPG Player is started with --autobattle-algo") },
-            { kind: "choice", name: "comboDefaultEnemyAi", text: qsTr("Monsters"), key: "easyrpg_default_enemyai",
-              choices: root.aiChoices(qsTr("Default"), false),
-              toolTip: qsTr("How the monsters choose among their actions. Default: RPG Maker's, unless EasyRPG Player is started with --enemyai-algo") },
-        ] },
-        { title: qsTr("RPG Maker 2000 Battles"), column: 1, options: [
-            { name: "checkRpg2keStrings", text: qsTr("Names placed in the messages (%S, %O...)"),
-              key: "easyrpg_battle_use_rpg2ke_strings",
-              toolTip: qsTr("The battle messages place the names with %S, %O, %V and %U, as RPG Maker 2000 1.61. Off: the names come first"),
-              need: root.needRpg2k3 || (root.battle2k3 ? qsTr("Only with the battles of RPG Maker 2000 (Battle system, on the System page)") : "") },
-        ] },
     ]
 }

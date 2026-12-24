@@ -19,7 +19,7 @@ import org.easyrpg.editor as Ez
  * removes, on enemies it decreases and inflicts. With the Maniac Patch, a
  * normal skill's hit rate can count the target's evasion (greyed without
  * it, or hidden as the Editor Settings say). Its EasyRPG Properties:
- * SkillEasyRpgDialog.qml.
+ * SkillEasyRpgProperties.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -207,9 +207,18 @@ DatabaseEntryPage {
 
     RowLayout {
         id: columns
+
+        /** What the columns need: one wider than its third (French) takes from the others */
+        readonly property real needed: {
+            const shown = Array.from(children).filter(child => child.visible)
+            return shown.reduce((sum, child) => sum + child.implicitWidth, (shown.length - 1) * spacing)
+        }
+
         spacing: Ez.Metrics.sectionSpacing
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.preferredWidth: needed
+        Layout.minimumWidth: needed
 
         // the animation and power of a normal skill; the sound, switch and
         // occasions of the others
@@ -364,11 +373,6 @@ DatabaseEntryPage {
                         key: "occasion_battle"
                     }
                 }
-            }
-            // what only EasyRPG Player reads, in every game (its tag says so)
-            EasyRpgProperties {
-                dialog: "SkillEasyRpgDialog"
-                page: root
             }
         }
 
@@ -526,5 +530,10 @@ DatabaseEntryPage {
                 }
             }
         }
+    }
+
+    // what only EasyRPG Player reads, in every game (its tag says so)
+    SkillEasyRpgProperties {
+        page: root
     }
 }

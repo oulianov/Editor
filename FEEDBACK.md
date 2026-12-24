@@ -24,7 +24,7 @@ Pictures:
 EasyRPG-only database options:
 
 - [x] Every easyrpg_ field of the database can be edited: the EasyRPG Properties of heroes,
-  monsters, skills, items, conditions and terrains; Save files and More Options... on the
+  monsters, skills, items, conditions and terrains; Save files, the limits... on the
   System page; the facing directions, gauges and rows on the Battle Screen page.
 
 Resources:

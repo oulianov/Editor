@@ -220,11 +220,6 @@
         <translation>Évolution des compétences</translation>
     </message>
     <message>
-        <location line="+74"/>
-        <source>Edit...</source>
-        <translation>Éditer...</translation>
-    </message>
-    <message>
         <location filename="../src/ui/database/ActorEasyRpgDialog.qml" line="-41"/>
         <location filename="../src/ui/database/ActorPage.qml" line="-13"/>
         <source>EasyRPG Properties</source>
@@ -310,11 +305,11 @@
     </message>
     <message>
         <source>Attributes of the Unarmed Attacks</source>
-        <translation>Attributs des attaques à mains nues</translation>
+        <translation>Attributs à mains nues</translation>
     </message>
     <message>
         <source>Conditions of the Unarmed Attacks</source>
-        <translation>Statuts des attaques à mains nues</translation>
+        <translation>Statuts à mains nues</translation>
     </message>
     <message>
         <source>Probability</source>
@@ -4129,7 +4124,7 @@ Les fichiers de RPG Maker 2000 sont dans :
     </message>
 </context>
 <context>
-    <name>EasyRpgOptionsDialog</name>
+    <name>EasyRpgProperties</name>
     <message>
         <source>Only in RPG Maker 2003 games</source>
         <translation>Seulement dans les jeux RPG Maker 2003</translation>
@@ -4157,10 +4152,6 @@ Les fichiers de RPG Maker 2000 sont dans :
     <message>
         <source>Attacks only</source>
         <translation>Attaques seulement</translation>
-    </message>
-    <message>
-        <source>Defaults</source>
-        <translation>Par défaut</translation>
     </message>
     <message>
         <source>One command at least</source>
@@ -5187,6 +5178,10 @@ Les fichiers de RPG Maker 2000 sont dans :
     <message>
         <source>Conditions of the Normal Attacks</source>
         <translation>Statuts des attaques normales</translation>
+    </message>
+    <message>
+        <source>EasyRPG Properties</source>
+        <translation>Propriétés EasyRPG</translation>
     </message>
 </context>
 <context>
@@ -8710,10 +8705,6 @@ http://localhost:8000
         <translation>Options</translation>
     </message>
     <message>
-        <source>Inventory</source>
-        <translation>Inventaire</translation>
-    </message>
-    <message>
         <source>Most the party can carry</source>
         <translation>Maximum que le groupe peut porter</translation>
     </message>
@@ -8722,8 +8713,8 @@ http://localhost:8000
         <translation>Par défaut (%1)</translation>
     </message>
     <message>
-        <source>In battle</source>
-        <translation>En combat</translation>
+        <source>Battle message</source>
+        <translation>Message en combat</translation>
     </message>
     <message>
         <source>%S = User, %O = Item</source>
@@ -8732,6 +8723,10 @@ http://localhost:8000
     <message>
         <source>Empty: the message of the Vocabulary</source>
         <translation>Vide : le message de Messages et dialogues</translation>
+    </message>
+    <message>
+        <source>EasyRPG Properties</source>
+        <translation>Propriétés EasyRPG</translation>
     </message>
 </context>
 <context>
@@ -19306,7 +19301,7 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
     </message>
     <message>
         <source>Usable whatever its attack influence</source>
-        <translation>Utilisable quelle que soit son influence de l&apos;attaque</translation>
+        <translation>Utilisable malgré son influence de l&apos;attaque</translation>
     </message>
     <message>
         <source>Not blocked by the conditions that prevent the skills with an attack influence</source>
@@ -19314,15 +19309,15 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
     </message>
     <message>
         <source>Usable whatever its intelligence influence</source>
-        <translation>Utilisable quelle que soit son influence de l&apos;intelligence</translation>
+        <translation>Utilisable malgré son influence de l&apos;intelligence</translation>
     </message>
     <message>
         <source>Not blocked by the conditions that prevent the skills with an intelligence influence</source>
         <translation>N&apos;est pas bloqué par les statuts qui empêchent les pouvoirs influencés par l&apos;intelligence</translation>
     </message>
     <message>
-        <source>RPG Maker 2003 battles</source>
-        <translation>Combats de RPG Maker 2003</translation>
+        <source>Using Message in RPG Maker 2003 Battles</source>
+        <translation>Message (combats de RPG Maker 2003)</translation>
     </message>
     <message>
         <source>%S = User, %O = Target, %U = Skill</source>
@@ -19358,7 +19353,7 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
     </message>
     <message>
         <source>As the user&apos;s attacks</source>
-        <translation>Comme les attaques de l&apos;utilisateur</translation>
+        <translation>Ceux de l&apos;utilisateur</translation>
     </message>
     <message>
         <source>The chance of a critical hit (three times the damage); RPG Maker&apos;s skills have none</source>
@@ -19386,7 +19381,7 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
     </message>
     <message>
         <source>Can be evaded as an attack</source>
-        <translation>Peut être esquivé comme une attaque</translation>
+        <translation>Esquivable comme une attaque</translation>
     </message>
     <message>
         <source>Misses the targets whose condition evades all attacks</source>
@@ -19403,6 +19398,10 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
     <message>
         <source>Only for skills on enemies</source>
         <translation>Seulement pour les pouvoirs sur les ennemis</translation>
+    </message>
+    <message>
+        <source>EasyRPG Properties</source>
+        <translation>Propriétés EasyRPG</translation>
     </message>
 </context>
 <context>
@@ -19947,6 +19946,10 @@ Enregistrer maintenant remplace ces modifications.</translation>
     <message>
         <source>Under this condition, the conditions checked are removed and cannot be inflicted</source>
         <translation>Sous ce statut, les statuts cochés sont retirés et ne peuvent pas être infligés</translation>
+    </message>
+    <message>
+        <source>EasyRPG Properties</source>
+        <translation>Propriétés EasyRPG</translation>
     </message>
 </context>
 <context>
@@ -23757,10 +23760,6 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <source>How many saved games the save and load screens show (15 unless changed). RPG_RT.exe keeps its 15.</source>
         <translation>Combien de parties les écrans de sauvegarde et de chargement montrent (15 si rien ne change). RPG_RT.exe garde les siennes, 15.</translation>
     </message>
-    <message>
-        <source>More Options...</source>
-        <translation>Plus d&apos;options...</translation>
-    </message>
 </context>
 <context>
     <name>TerrainWidget</name>
@@ -23950,20 +23949,24 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <translation>Peu profonde</translation>
     </message>
     <message>
-        <source>In percent of the maximum HP</source>
-        <translation>En pourcentage des HP max</translation>
+        <source>Damage in percent of the maximum HP</source>
+        <translation>Dégâts en pourcentage des HP max</translation>
     </message>
     <message>
         <source>Each step takes this part of the hero&apos;s maximum HP, 1 HP at least (or gives it back, when negative)</source>
         <translation>Chaque pas prend cette part des HP max du héros, 1 HP au moins (ou la rend, si elle est négative)</translation>
     </message>
     <message>
-        <source>Can kill the heroes</source>
-        <translation>Peut tuer les héros</translation>
+        <source>Damage can kill the heroes</source>
+        <translation>Les dégâts peuvent tuer les héros</translation>
     </message>
     <message>
         <source>Else it leaves them 1 HP. The whole party dead: Game Over</source>
         <translation>Sinon il leur laisse 1 HP. Tout le groupe mort : Game Over</translation>
+    </message>
+    <message>
+        <source>EasyRPG Properties</source>
+        <translation>Propriétés EasyRPG</translation>
     </message>
 </context>
 <context>

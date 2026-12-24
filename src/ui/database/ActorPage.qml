@@ -20,7 +20,7 @@ DatabaseEntryPage {
     id: root
 
     readonly property int engineLevel: rpg2k3 ? 99 : 50
-    // the engine's, or more when EasyRPG Player is told to (SystemEasyRpgDialog);
+    // the engine's, or more when EasyRPG Player is told to (SystemEasyRpgProperties);
     // a curve holds 16-bit numbers
     readonly property int maxLevel: Math.max(engineLevel, Math.min(999, levelLimit.valid ? Number(levelLimit.value) : 0))
     readonly property int maxHp: Math.max(rpg2k3 ? 9999 : 999, Math.min(32767, hpLimit.valid ? Number(hpLimit.value) : 0))
@@ -512,6 +512,7 @@ DatabaseEntryPage {
             entry: root.entry
             database: root.database
             horizontal: true
+            Layout.alignment: Qt.AlignTop
             Layout.row: 6
             Layout.column: 0
             Layout.columnSpan: 3
@@ -521,7 +522,6 @@ DatabaseEntryPage {
             title: qsTr("Status Ranks")
             Layout.row: 6
             Layout.column: 3
-            Layout.rowSpan: 2
             Layout.fillHeight: true
             RankTable {
                 objectName: "listStatusRanks"
@@ -538,7 +538,6 @@ DatabaseEntryPage {
             title: qsTr("Attribute Ranks")
             Layout.row: 6
             Layout.column: 4
-            Layout.rowSpan: 2
             Layout.fillHeight: true
             RankTable {
                 objectName: "listAttributeRanks"
@@ -550,21 +549,19 @@ DatabaseEntryPage {
                 Layout.fillHeight: true
             }
         }
-        // settings only EasyRPG Player reads, in every game (its tag says so)
-        EasyRpgProperties {
-            objectName: "groupBox_379"
-            dialog: "ActorEasyRpgDialog"
-            page: root
-            Layout.row: 7
-            Layout.column: 0
-            Layout.columnSpan: 3
-        }
-
         BattleCommandBoxes {
             entry: root.entry
             database: root.database
             columns: 3
             enabled: root.rpg2k3
+            Layout.row: 7
+            Layout.column: 0
+            Layout.columnSpan: 5
+        }
+
+        // what only EasyRPG Player reads, in every game (its tag says so)
+        ActorEasyRpgProperties {
+            page: root
             Layout.row: 8
             Layout.column: 0
             Layout.columnSpan: 5

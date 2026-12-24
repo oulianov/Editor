@@ -6,20 +6,15 @@ pragma Translator: "StateWidget"
 import QtQuick
 
 /**
- * The EasyRPG Properties of a condition (Edit... on the Hero Status page):
- * what only EasyRPG Player reads: the conditions it protects from
- * (listImmuneStates), removed when it comes and not inflicted while it
- * lasts (those of cursed equipment stay). OK writes them.
- *
- *   Ez.Editor.exec("StateEasyRpgDialog", { entry: page.entry, database: page.database, rpg2k3: page.rpg2k3 }, button)
+ * What only EasyRPG Player reads of a condition (EasyRpgProperties): the
+ * conditions it protects from (listImmuneStates), removed when it comes and
+ * not inflicted while it lasts (those of cursed equipment stay).
  */
-EasyRpgOptionsDialog {
+EasyRpgProperties {
     id: root
 
-    objectName: "StateEasyRpgDialog"
-    preferredWidth: 340
-
-    sections: [
+    title: qsTr("EasyRPG Properties")
+    groups: [
         { title: qsTr("Removes and Prevents"), options: [
             { kind: "bits", tableName: "listImmuneStates", name: "checkImmuneState", key: "easyrpg_immune_states",
               names: root.stateNames, visibleRows: 10,

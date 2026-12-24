@@ -12,7 +12,7 @@ import org.easyrpg.editor as Ez
  * damage, encounters and how sprites stand on it; the vehicles, its
  * footsteps and its special battles; the background of its battles, a
  * backdrop or two frames. RPG Maker 2000 only has the backdrop: the rest is
- * greyed in its games. Its EasyRPG Properties: TerrainEasyRpgDialog.qml.
+ * greyed in its games. Its EasyRPG Properties: TerrainEasyRpgProperties.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -66,8 +66,7 @@ DatabaseEntryPage {
                 }
             }
             // what only EasyRPG Player reads, in every game (its tag says so)
-            EasyRpgProperties {
-                dialog: "TerrainEasyRpgDialog"
+            TerrainEasyRpgProperties {
                 page: root
             }
             Ez.Section {

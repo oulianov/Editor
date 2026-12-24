@@ -17,7 +17,7 @@ import org.easyrpg.editor as Ez
  * invokes, the switch of a switch item), the attributes and conditions it
  * gives or resists, and who can use it: the heroes, or (RPG Maker 2003)
  * the classes, a choice of the whole database. Its EasyRPG Properties:
- * ItemEasyRpgDialog.qml.
+ * ItemEasyRpgProperties.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -388,8 +388,7 @@ DatabaseEntryPage {
                 }
             }
             // what only EasyRPG Player reads, in every game (its tag says so)
-            EasyRpgProperties {
-                dialog: "ItemEasyRpgDialog"
+            ItemEasyRpgProperties {
                 page: root
             }
         }

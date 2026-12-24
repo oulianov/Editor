@@ -431,7 +431,7 @@ set(EDITOR_QML_UI
 	src/ui/common/ToolTip.qml
 	src/ui/common/ZoomButtons.qml
 	src/ui/common/ZoomView.qml
-	src/ui/database/ActorEasyRpgDialog.qml
+	src/ui/database/ActorEasyRpgProperties.qml
 	src/ui/database/ActorPage.qml
 	src/ui/database/AnimationTimingDialog.qml
 	src/ui/database/AttributePage.qml
@@ -451,15 +451,14 @@ set(EDITOR_QML_UI
 	src/ui/database/DatabaseEntryPage.qml
 	src/ui/database/DatabasePage.qml
 	src/ui/database/DatabaseWindow.qml
-	src/ui/database/EasyRpgOptionsDialog.qml
 	src/ui/database/EasyRpgProperties.qml
 	src/ui/database/EnemyActionDialog.qml
-	src/ui/database/EnemyEasyRpgDialog.qml
+	src/ui/database/EnemyEasyRpgProperties.qml
 	src/ui/database/EnemyPage.qml
 	src/ui/database/ExperienceDialog.qml
 	src/ui/database/ExperienceSummary.qml
 	src/ui/database/FrameRange.qml
-	src/ui/database/ItemEasyRpgDialog.qml
+	src/ui/database/ItemEasyRpgProperties.qml
 	src/ui/database/ItemPage.qml
 	src/ui/database/ManiacMessageDialog.qml
 	src/ui/database/MassCopyClearDialog.qml
@@ -467,17 +466,17 @@ set(EDITOR_QML_UI
 	src/ui/database/ParameterGraphs.qml
 	src/ui/database/RankTable.qml
 	src/ui/database/SetUniformTerrainDialog.qml
-	src/ui/database/SkillEasyRpgDialog.qml
+	src/ui/database/SkillEasyRpgProperties.qml
 	src/ui/database/SkillPage.qml
 	src/ui/database/SkillTable.qml
-	src/ui/database/StateEasyRpgDialog.qml
+	src/ui/database/StateEasyRpgProperties.qml
 	src/ui/database/StatePage.qml
 	src/ui/database/StringVariablePage.qml
 	src/ui/database/SwitchPage.qml
 	src/ui/database/System2Page.qml
-	src/ui/database/SystemEasyRpgDialog.qml
+	src/ui/database/SystemEasyRpgProperties.qml
 	src/ui/database/SystemPage.qml
-	src/ui/database/TerrainEasyRpgDialog.qml
+	src/ui/database/TerrainEasyRpgProperties.qml
 	src/ui/database/TerrainPage.qml
 	src/ui/database/TestBattleDialog.qml
 	src/ui/database/TestBattlePartyView.qml

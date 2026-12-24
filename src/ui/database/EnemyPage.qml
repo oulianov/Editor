@@ -16,7 +16,7 @@ import org.easyrpg.editor as Ez
  * rank, A to E). The battle animation of its attacks: the Maniac Patch's,
  * greyed in a game without it (hidden, unless set, when the Editor Settings
  * hide what the game does not run). Its EasyRPG Properties:
- * EnemyEasyRpgDialog.qml.
+ * EnemyEasyRpgProperties.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -402,12 +402,6 @@ DatabaseEntryPage {
                 }
             }
 
-            // what only EasyRPG Player reads, in every game (its tag says so)
-            EasyRpgProperties {
-                dialog: "EnemyEasyRpgDialog"
-                page: root
-            }
-
             Ez.Section {
                 objectName: "groupActions"
                 title: qsTr("Behavior")
@@ -534,5 +528,10 @@ DatabaseEntryPage {
                 }
             }
         }
+    }
+
+    // what only EasyRPG Player reads, in every game (its tag says so)
+    EnemyEasyRpgProperties {
+        page: root
     }
 }

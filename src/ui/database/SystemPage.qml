@@ -13,10 +13,10 @@ import org.easyrpg.editor as Ez
  * The System page of the database, in RPG Maker 2003's three columns: the
  * graphics of the vehicles, the title, game over and system, the text
  * font and the starting party; the music of the game and its screen
- * transitions; its sound effects, then the options only EasyRPG Player reads
- * (its battle system, experience curve, number of save files; the others in
- * SystemEasyRpgDialog.qml). Each file has a "..." button opening its
- * picker (a vehicle's: its character in the sheet too).
+ * transitions; its sound effects. Under them the options only EasyRPG Player
+ * reads: its battle system, experience curve, number of save files, then
+ * those of SystemEasyRpgProperties.qml. Each file has a "..." button opening
+ * its picker (a vehicle's: its character in the sheet too).
  */
 DatabaseEntryPage {
     id: root
@@ -427,94 +427,86 @@ DatabaseEntryPage {
                     }
                 }
             }
-            // what only EasyRPG Player reads, RPG_RT.exe ignoring it: options of
-            // the database (System), as the Player reads them
-            Ez.Section {
-                objectName: "groupEasyRpgPlayer"
-                title: qsTr("EasyRPG Player")
-                origin: "player"
-                Ez.Form {
-                    // an RPG Maker 2003 game only: a 2000 game has its own battles
-                    Ez.FormLabel {
-                        text: qsTr("Battle system")
-                        visible: root.rpg2k3
-                    }
-                    Choice {
-                        id: battleSystem
-                        objectName: "comboBattleSystem"
-                        key: "easyrpg_use_rpg2k_battle_system"
-                        visible: root.rpg2k3
-                        model: [{ text: qsTr("RPG Maker 2003"), value: false }, { text: qsTr("RPG Maker 2000"), value: true }]
-                        Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.text: qsTr("RPG Maker 2000: front view battles, the heroes' commands in one window. "
-                                                    + "RPG_RT.exe keeps the battles of RPG Maker 2003.")
-                        // RPG Maker 2000's battles: its commands with them, and the
-                        // messages of its English versions (%S...) in a database of
-                        // RPG Maker 2003 1.12 (version 1), as the Player converts them
-                        onActivated: {
-                            commandsField.value = currentValue
-                            stringsField.value = currentValue && root.database.num("version") >= 1
-                        }
-                    }
-                    Ez.CheckBox {
-                        objectName: "checkRpg2kBattleCommands"
-                        // under both: its text is wider than the fields
-                        Layout.columnSpan: 2
-                        jsonData: root.system
-                        key: "easyrpg_use_rpg2k_battle_commands"
-                        text: qsTr("Heroes' commands of RPG Maker 2000")
-                        visible: root.rpg2k3
-                        enabled: battleSystem.currentValue === true
-                        Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.text: qsTr("Attack, Skill, Defend and Item for every hero. Off: the battle commands each hero has in RPG Maker 2003.")
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Experience curve")
-                    }
-                    Choice {
-                        objectName: "comboExperienceCurve"
-                        key: "easyrpg_alternative_exp"
-                        model: [{ text: qsTr("The engine's"), value: 0 },
-                                { text: qsTr("RPG Maker 2000's"), value: 1 },
-                                { text: qsTr("RPG Maker 2003's"), value: 2 }]
-                        Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.text: qsTr("The formula of the experience the heroes need for each level. "
-                                                    + "RPG_RT.exe keeps its engine's.")
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Save files")
-                    }
-                    // the Player's own range
-                    Ez.SpinBox {
-                        objectName: "spinSaveFiles"
-                        jsonData: root.system
-                        key: "easyrpg_max_savefiles"
-                        from: 3
-                        to: 99
-                        Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.text: qsTr("How many saved games the save and load screens show (15 unless changed). "
-                                                    + "RPG_RT.exe keeps its 15.")
-                    }
-                }
-                // the limits, the commands of the party, the choice of the actions
-                Ez.Button {
-                    id: moreOptions
-                    objectName: "pushEasyRpgOptions"
-                    text: qsTr("More Options...")
-                    onClicked: Ez.Editor.exec("SystemEasyRpgDialog", { entry: root.system, database: root.database,
-                                                                       rpg2k3: root.rpg2k3 }, moreOptions)
+        }
+    }
+
+    // what only EasyRPG Player reads, RPG_RT.exe ignoring it: options of
+    // the database (System), as the Player reads them
+    SystemEasyRpgProperties {
+        page: root
+        entry: root.system
+        Ez.Form {
+            // an RPG Maker 2003 game only: a 2000 game has its own battles
+            Ez.FormLabel {
+                text: qsTr("Battle system")
+                visible: root.rpg2k3
+            }
+            Choice {
+                id: battleSystem
+                objectName: "comboBattleSystem"
+                key: "easyrpg_use_rpg2k_battle_system"
+                visible: root.rpg2k3
+                model: [{ text: qsTr("RPG Maker 2003"), value: false }, { text: qsTr("RPG Maker 2000"), value: true }]
+                Controls.ToolTip.visible: hovered
+                Controls.ToolTip.text: qsTr("RPG Maker 2000: front view battles, the heroes' commands in one window. "
+                                            + "RPG_RT.exe keeps the battles of RPG Maker 2003.")
+                // RPG Maker 2000's battles: its commands with them, and the
+                // messages of its English versions (%S...) in a database of
+                // RPG Maker 2003 1.12 (version 1), as the Player converts them
+                onActivated: {
+                    commandsField.value = currentValue
+                    stringsField.value = currentValue && root.database.num("version") >= 1
                 }
             }
-            Ez.JsonField {
-                id: commandsField
-                source: root.system
-                path: "easyrpg_use_rpg2k_battle_commands"
+            Ez.CheckBox {
+                objectName: "checkRpg2kBattleCommands"
+                // under both: its text is wider than the fields
+                Layout.columnSpan: 2
+                jsonData: root.system
+                key: "easyrpg_use_rpg2k_battle_commands"
+                text: qsTr("Heroes' commands of RPG Maker 2000")
+                visible: root.rpg2k3
+                enabled: battleSystem.currentValue === true
+                Controls.ToolTip.visible: hovered
+                Controls.ToolTip.text: qsTr("Attack, Skill, Defend and Item for every hero. Off: the battle commands each hero has in RPG Maker 2003.")
             }
-            Ez.JsonField {
-                id: stringsField
-                source: root.system
-                path: "easyrpg_battle_use_rpg2ke_strings"
+            Ez.FormLabel {
+                text: qsTr("Experience curve")
+            }
+            Choice {
+                objectName: "comboExperienceCurve"
+                key: "easyrpg_alternative_exp"
+                model: [{ text: qsTr("The engine's"), value: 0 },
+                        { text: qsTr("RPG Maker 2000's"), value: 1 },
+                        { text: qsTr("RPG Maker 2003's"), value: 2 }]
+                Controls.ToolTip.visible: hovered
+                Controls.ToolTip.text: qsTr("The formula of the experience the heroes need for each level. "
+                                            + "RPG_RT.exe keeps its engine's.")
+            }
+            Ez.FormLabel {
+                text: qsTr("Save files")
+            }
+            // the Player's own range
+            Ez.SpinBox {
+                objectName: "spinSaveFiles"
+                jsonData: root.system
+                key: "easyrpg_max_savefiles"
+                from: 3
+                to: 99
+                Controls.ToolTip.visible: hovered
+                Controls.ToolTip.text: qsTr("How many saved games the save and load screens show (15 unless changed). "
+                                            + "RPG_RT.exe keeps its 15.")
             }
         }
+    }
+    Ez.JsonField {
+        id: commandsField
+        source: root.system
+        path: "easyrpg_use_rpg2k_battle_commands"
+    }
+    Ez.JsonField {
+        id: stringsField
+        source: root.system
+        path: "easyrpg_battle_use_rpg2ke_strings"
     }
 }
