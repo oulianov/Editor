@@ -181,7 +181,7 @@ public:
 	QString launcherToolTip(ExportPlatform platform) const;
 	/** The Players found on this computer, the game's RPG_RT.exe, the one used */
 	QStringList launcherChoices(ExportPlatform platform) const;
-	/** A Player as the choices show it: "EasyRPG Player 0.8.1.1", "RPG_RT.exe of the game"... */
+	/** A Player as the choices show it: "EasyRPG Player 0.8.2", "RPG_RT.exe of the game"... */
 	Q_INVOKABLE QString describeLauncher(const QString& path) const;
 	/** Uses the Player found at path (a folder with it inside: the Player in
 	 *  it); why it cannot, else empty */

@@ -229,7 +229,7 @@ QString Project::create(const QDir& dir, const QString& title, Format format, co
 	} else {
 		const bool rpg2k3 = format == Format::Rpg2003;
 		const auto engine = rpg2k3 ? lcf::EngineVersion::e2k3 : lcf::EngineVersion::e2k;
-		db->system.ldb_id = rpg2k3 ? 2003 : 0;
+		db->system.ldb_id = rpg2k3 ? 2003 : 2000;
 		// the code page of the system, like RPG Maker
 		const std::string encoding = lcf::ReaderUtil::GetLocaleEncoding();
 		saved = save(RM_DB, [&](std::ostream& out) { return lcf::LDB_Reader::Save(out, *db, encoding); })

@@ -39,7 +39,7 @@ class PlayerDownload : public QObject
 	/** In KB, out of progressMaximum (0: unknown yet) */
 	Q_PROPERTY(int progress READ progress NOTIFY progressChanged)
 	Q_PROPERTY(int progressMaximum READ progressMaximum NOTIFY progressChanged)
-	/** The version downloaded ("0.8.1.1") */
+	/** The version downloaded ("0.8.2") */
 	Q_PROPERTY(QString version READ version CONSTANT)
 	/** The archive downloaded, its file name */
 	Q_PROPERTY(QString fileName READ fileName CONSTANT)

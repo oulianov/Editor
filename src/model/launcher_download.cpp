@@ -31,8 +31,8 @@
 
 namespace {
 // the latest stable release of the EasyRPG Player (easyrpg.org/player/downloads)
-const char kVersion[] = "0.8.1.1";
-const char kBaseUrl[] = "https://easyrpg.org/downloads/player/0.8.1.1/";
+const char kVersion[] = "0.8.2";
+const char kBaseUrl[] = "https://easyrpg.org/downloads/player/0.8.2/";
 // the EasyRPG RTP: easyrpg.org/downloads/rtp has no release of it, the
 // repository is its source (a zip of the files in a folder RTP-master)
 const char kRtpUrl[] = "https://github.com/EasyRPG/RTP/archive/refs/heads/master.zip";

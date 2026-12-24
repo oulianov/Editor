@@ -223,8 +223,8 @@ void ProjectConvert::convertDatabase(lcf::rpg::Database& db, const Options& opti
 	}
 
 	// A dead hero lies down (the Dead pose), the other conditions keep the
-	// default (100: the Bad Status pose), like RPG Maker 2003's database
-	if (!db.states.empty() && db.states[0].battler_animation_id == 100) {
+	// default (the Bad Status pose), like RPG Maker 2003's database
+	if (!db.states.empty() && db.states[0].battler_animation_id == lcf::rpg::State().battler_animation_id) {
 		db.states[0].battler_animation_id = lcf::rpg::BattlerAnimation::Pose_Dead;
 	}
 
