@@ -25,6 +25,18 @@ Ez.Section {
 
     title: qsTr("Experience Curve")
 
+    // the formula and the limits EasyRPG Player is told, changed on the System page
+    property int systemRevision: 0
+    Connections {
+        target: root.database
+        ignoreUnknownSignals: true
+        function onValueChanged(pointer) {
+            if (pointer === "" || pointer.startsWith("/system/easyrpg_")) {
+                root.systemRevision++
+            }
+        }
+    }
+
     Ez.JsonField {
         id: base
         source: root.entry
@@ -49,8 +61,9 @@ Ez.Section {
 
         Ez.Note {
             objectName: "labelExpCurve"
-            text: base.valid ? Ez.Curves.experience(root.database, Number(base.value), Number(inflation.value),
-                                                    Number(correction.value)).summary : ""
+            text: base.valid && root.systemRevision >= 0
+                  ? Ez.Curves.experience(root.database, Number(base.value), Number(inflation.value),
+                                         Number(correction.value)).summary : ""
         }
         Ez.Button {
             id: edit

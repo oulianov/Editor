@@ -283,6 +283,8 @@ private:
 	QString commandWhat(const EventCommand& com, const QString& origin) const;
 	/** The values of the database the Maniac Patch adds, set */
 	void maniacValues(const lcf::rpg::Database& db);
+	/** The values only EasyRPG Player reads, besides those of the system: the battles', and those of the heroes, monsters... */
+	void easyRpgValues(const lcf::rpg::Database& db);
 	/** A charset of the EasyRPG Extensions (a large one: its name starts with $) */
 	void largeCharset(const lcf::DBString& name, const QString& what, const QString& place);
 	/** A use of an add-on turned off */
@@ -535,6 +537,67 @@ void Scan::maniacValues(const lcf::rpg::Database& db) {
 		if (enemy.maniac_unarmed_animation != plain.maniac_unarmed_animation) {
 			use(maniac, tr("Attack Animation"), tr("Monster %1: %2").arg(enemy.ID, 4, 10, QLatin1Char('0')).arg(ToQString(enemy.name)));
 		}
+	}
+}
+
+void Scan::easyRpgValues(const lcf::rpg::Database& db) {
+	const auto& battle = db.battlecommands;
+	const lcf::rpg::BattleCommands plain_battle;
+	if (battle.easyrpg_default_atb_mode != plain_battle.easyrpg_default_atb_mode
+			|| battle.easyrpg_enable_battle_row_command != plain_battle.easyrpg_enable_battle_row_command
+			|| battle.easyrpg_sequential_order != plain_battle.easyrpg_sequential_order
+			|| battle.easyrpg_disable_row_feature != plain_battle.easyrpg_disable_row_feature
+			|| battle.easyrpg_fixed_actor_facing_direction != plain_battle.easyrpg_fixed_actor_facing_direction
+			|| battle.easyrpg_fixed_enemy_facing_direction != plain_battle.easyrpg_fixed_enemy_facing_direction) {
+		found(Group::EasyRpg, tr("Battle options"), {}, tr("Database: Battle Screen"));
+	}
+	// the EasyRPG Properties of the entries, each with its place
+	const auto properties = [this](bool set, const QString& place, const auto& entry) {
+		if (set) {
+			found(Group::EasyRpg, tr("EasyRPG Properties"), {}, place.arg(entry.ID, 4, 10, QLatin1Char('0')).arg(ToQString(entry.name)));
+		}
+	};
+	// a bit array without a bit set is as none
+	const auto any = [](const lcf::DBBitArray& bits) {
+		return std::any_of(bits.begin(), bits.end(), [](bool bit) { return bit; });
+	};
+	const lcf::rpg::Actor plain_actor;
+	for (const auto& actor : db.actors) {
+		properties(actor.easyrpg_actorai != plain_actor.easyrpg_actorai || actor.easyrpg_prevent_critical
+			|| actor.easyrpg_raise_evasion || actor.easyrpg_immune_to_attribute_downshifts || actor.easyrpg_ignore_evasion
+			|| actor.easyrpg_unarmed_hit != plain_actor.easyrpg_unarmed_hit || any(actor.easyrpg_unarmed_state_set)
+			|| any(actor.easyrpg_unarmed_attribute_set) || actor.easyrpg_dual_attack || actor.easyrpg_attack_all,
+			tr("Hero %1: %2"), actor);
+	}
+	const lcf::rpg::Enemy plain_enemy;
+	for (const auto& enemy : db.enemies) {
+		properties(enemy.easyrpg_enemyai != plain_enemy.easyrpg_enemyai || enemy.easyrpg_prevent_critical
+			|| enemy.easyrpg_raise_evasion || enemy.easyrpg_immune_to_attribute_downshifts || enemy.easyrpg_ignore_evasion
+			|| enemy.easyrpg_hit != plain_enemy.easyrpg_hit || any(enemy.easyrpg_state_set) || any(enemy.easyrpg_attribute_set)
+			|| enemy.easyrpg_super_guard || enemy.easyrpg_attack_all,
+			tr("Monster %1: %2"), enemy);
+	}
+	const lcf::rpg::Skill plain_skill;
+	for (const auto& skill : db.skills) {
+		const bool hp_percent = skill.easyrpg_hp_type != plain_skill.easyrpg_hp_type;
+		properties(skill.easyrpg_battle2k3_message != plain_skill.easyrpg_battle2k3_message || skill.easyrpg_ignore_reflect
+			|| skill.easyrpg_state_hit != plain_skill.easyrpg_state_hit || skill.easyrpg_attribute_hit != plain_skill.easyrpg_attribute_hit
+			|| skill.easyrpg_ignore_restrict_skill || skill.easyrpg_ignore_restrict_magic || skill.easyrpg_enable_stat_absorbing
+			|| skill.easyrpg_affected_by_evade_all_physical_attacks
+			|| skill.easyrpg_critical_hit_chance != plain_skill.easyrpg_critical_hit_chance || skill.easyrpg_affected_by_row_modifiers
+			|| (hp_percent ? skill.easyrpg_hp_percent != 0 : skill.easyrpg_hp_cost != 0),
+			tr("Skill %1: %2"), skill);
+	}
+	const lcf::rpg::Item plain_item;
+	for (const auto& item : db.items) {
+		properties(item.easyrpg_using_message != plain_item.easyrpg_using_message || item.easyrpg_max_count != plain_item.easyrpg_max_count,
+			tr("Item %1: %2"), item);
+	}
+	for (const auto& state : db.states) {
+		properties(any(state.easyrpg_immune_states), tr("Condition %1: %2"), state);
+	}
+	for (const auto& terrain : db.terrains) {
+		properties(terrain.easyrpg_damage_in_percent || terrain.easyrpg_damage_can_kill, tr("Terrain %1: %2"), terrain);
 	}
 }
 
@@ -1015,7 +1078,8 @@ QString Scan::linkTarget(const QString& name, const char* folder, QString* why) 
 		*why = tr("plays %1, which is missing").arg(target);
 		return {};
 	}
-	return QFileInfo(played).completeBaseName();
+	// in the subfolder of the link
+	return name.left(std::max(name.lastIndexOf(u'/'), name.lastIndexOf(FileFinder::Separator)) + 1) + QFileInfo(played).completeBaseName();
 }
 
 bool Scan::link(QString& name, const char* folder, const QString& place) {
@@ -1082,9 +1146,23 @@ bool Scan::database(lcf::rpg::Database& db) {
 			|| s.easyrpg_max_stat_base_value != -1 || s.easyrpg_max_stat_battle_value != -1) {
 		options << tr("other limits");
 	}
+	const lcf::rpg::System plain;
+	if (s.easyrpg_variable_min_value != plain.easyrpg_variable_min_value || s.easyrpg_variable_max_value != plain.easyrpg_variable_max_value) {
+		options << tr("the limits of the variables");
+	}
+	if (s.easyrpg_max_savefiles != plain.easyrpg_max_savefiles) {
+		options << tr("the number of save files");
+	}
+	if (s.easyrpg_battle_options != plain.easyrpg_battle_options) {
+		options << tr("the commands of the party in battle");
+	}
+	if (s.easyrpg_default_actorai != plain.easyrpg_default_actorai || s.easyrpg_default_enemyai != plain.easyrpg_default_enemyai) {
+		options << tr("the choice of the actions in battle");
+	}
 	if (!options.isEmpty()) {
 		found(Group::EasyRpg, tr("Database options: %1").arg(options.join(QStringLiteral(", "))), {}, system);
 	}
+	easyRpgValues(db);
 	if (m_origins.contains(QStringLiteral("maniac"))) {
 		maniacValues(db);
 	}

@@ -16,7 +16,8 @@ import org.easyrpg.editor as Ez
  * medicine heals, what a seed raises, the skill a book teaches or a scroll
  * invokes, the switch of a switch item), the attributes and conditions it
  * gives or resists, and who can use it: the heroes, or (RPG Maker 2003)
- * the classes, a choice of the whole database.
+ * the classes, a choice of the whole database. Its EasyRPG Properties:
+ * ItemEasyRpgDialog.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -385,6 +386,11 @@ DatabaseEntryPage {
                         key: "occasion_battle"
                     }
                 }
+            }
+            // what only EasyRPG Player reads, in every game (its tag says so)
+            EasyRpgProperties {
+                dialog: "ItemEasyRpgDialog"
+                page: root
             }
         }
 

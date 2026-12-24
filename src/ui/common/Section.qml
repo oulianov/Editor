@@ -138,10 +138,11 @@ ColumnLayout {
             spacing: Ez.Metrics.rowSpacing
             enabled: !root.checkable || root.checked
         }
-        // what the game needs, over the content greyed
+        // what the game needs, over the content greyed (only then: it takes
+        // the pointer from the content, whose tooltips would not show)
         Loader {
             anchors.fill: parent
-            active: root.origin !== ""
+            active: root.origin !== "" && !Ez.Origins.available(root.origin)
             sourceComponent: Ez.OriginTip {
                 origin: root.origin
             }

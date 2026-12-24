@@ -12,7 +12,7 @@ import org.easyrpg.editor as Ez
  * damage, encounters and how sprites stand on it; the vehicles, its
  * footsteps and its special battles; the background of its battles, a
  * backdrop or two frames. RPG Maker 2000 only has the backdrop: the rest is
- * greyed in its games.
+ * greyed in its games. Its EasyRPG Properties: TerrainEasyRpgDialog.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -55,8 +55,20 @@ DatabaseEntryPage {
                     key: "damage"
                     from: -999
                     to: 999
+                    // of the maximum HP (its EasyRPG Properties)
+                    suffix: damageInPercent.value === true ? qsTr("%") : ""
                     Layout.fillWidth: true
+                    Ez.JsonField {
+                        id: damageInPercent
+                        source: root.entry
+                        path: "easyrpg_damage_in_percent"
+                    }
                 }
+            }
+            // what only EasyRPG Player reads, in every game (its tag says so)
+            EasyRpgProperties {
+                dialog: "TerrainEasyRpgDialog"
+                page: root
             }
             Ez.Section {
                 objectName: "groupEncounter"

@@ -49,7 +49,8 @@ ExperienceCurve ExperienceCurve::of(const lcf::rpg::System& system, int base, in
 	// EasyRPG can give a game the formula of the other engine
 	curve.rpg2k_formula = system.easyrpg_alternative_exp > 0 ? system.easyrpg_alternative_exp == 1 : !is2k3;
 	curve.max_exp = system.easyrpg_max_exp == -1 ? (is2k3 ? 9999999 : 999999) : system.easyrpg_max_exp;
-	curve.max_level = is2k3 ? 99 : 50;
+	// EasyRPG can let the heroes go above it (as ActorPage.qml)
+	curve.max_level = std::max(is2k3 ? 99 : 50, std::min(system.easyrpg_max_level, 999));
 	return curve;
 }
 

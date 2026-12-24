@@ -39,7 +39,7 @@ struct ExperienceCurve {
 	int correction = 0;
 	bool rpg2k_formula = false;
 	int max_exp = 9999999;
-	/** The highest level of a hero: 99 in RPG Maker 2003, 50 in 2000 */
+	/** The highest level of a hero: 99 in RPG Maker 2003, 50 in 2000, more with EasyRPG's limit */
 	int max_level = 99;
 
 	/** One of the three settings, as the Experience Curve window shows it */

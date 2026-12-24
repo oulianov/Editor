@@ -15,7 +15,8 @@ import org.easyrpg.editor as Ez
  * database's battlecommands): the type of battle, its windows, where the
  * heroes stand (placed with the mouse on the battle screen, behind a
  * monster group and a background shown here only), the heroes' own
- * commands, the commands themselves, and what a lost random battle does.
+ * commands, the commands themselves, what a lost random battle does, and
+ * the options of these battles only EasyRPG Player reads.
  */
 DatabaseEntryPage {
     id: root
@@ -524,7 +525,138 @@ DatabaseEntryPage {
                     }
                 }
             }
+
+            // what only EasyRPG Player reads, RPG_RT.exe ignoring it: not in
+            // the battles of RPG Maker 2000 it can run instead (System page)
+            Ez.Section {
+                objectName: "groupEasyRpgBattle"
+                title: qsTr("EasyRPG Player")
+                origin: "player"
+                enabled: !root.battle2k
+
+                Ez.Form {
+                    // the pictures turn toward the other side as they move and
+                    // attack, unless they are fixed
+                    Ez.FormLabel {
+                        text: qsTr("Monsters face")
+                    }
+                    Facing {
+                        objectName: "comboMonsterFacing"
+                        key: root.battle + "easyrpg_fixed_enemy_facing_direction"
+                    }
+                    Ez.FormLabel {
+                        text: qsTr("Heroes face")
+                    }
+                    Facing {
+                        objectName: "comboHeroFacing"
+                        key: root.battle + "easyrpg_fixed_actor_facing_direction"
+                    }
+                    Ez.FormLabel {
+                        text: qsTr("Gauges")
+                        enabled: root.gauges
+                    }
+                    Ez.ComboBox {
+                        objectName: "comboAtbMode"
+                        jsonData: root.database
+                        key: root.battle + "easyrpg_default_atb_mode"
+                        // -1: a new game starts as the version of RPG Maker 2003 it runs as does
+                        model: [
+                            { text: qsTr("As RPG Maker"), value: -1 },
+                            { text: qsTr("Active"), value: 0 },
+                            { text: qsTr("Wait"), value: 1 },
+                        ]
+                        enabled: root.gauges
+                        Layout.fillWidth: true
+                        Controls.ToolTip.visible: hovered
+                        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        Controls.ToolTip.text: qsTr("Whether the gauges stop while a command is chosen (Wait) when a new game starts; "
+                            + "the menu and the events change it. As RPG Maker: Wait in version 1.10 and later, Active before")
+                        PlayerTip {
+                            needGauges: true
+                        }
+                    }
+                }
+                Ez.CheckBox {
+                    objectName: "checkSequentialOrder"
+                    text: qsTr("Heroes choose in turn")
+                    jsonData: root.database
+                    key: root.battle + "easyrpg_sequential_order"
+                    enabled: root.gauges
+                    Controls.ToolTip.visible: hovered
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    Controls.ToolTip.text: qsTr("The commands of the next hero ready open by themselves, as in the Traditional battles")
+                    PlayerTip {
+                        needGauges: true
+                    }
+                }
+                Ez.CheckBox {
+                    objectName: "checkRowCommand"
+                    text: qsTr("Row command in battle")
+                    jsonData: root.database
+                    key: root.battle + "easyrpg_enable_battle_row_command"
+                    enabled: !disableRows.checked
+                    Controls.ToolTip.visible: hovered
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    Controls.ToolTip.text: qsTr("Off: the rows change in the menu only")
+                    PlayerTip {
+                        need: disableRows.checked ? qsTr("There are no rows") : ""
+                    }
+                }
+                Ez.CheckBox {
+                    id: disableRows
+                    objectName: "checkDisableRows"
+                    text: qsTr("No front and back rows")
+                    jsonData: root.database
+                    key: root.battle + "easyrpg_disable_row_feature"
+                    Controls.ToolTip.visible: hovered
+                    Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    Controls.ToolTip.text: qsTr("The rows leave the menu, the status screen and the battles, and change no damage")
+                    PlayerTip {}
+                }
+            }
         }
+    }
+
+    /** RPG Maker 2000's battles in this RPG Maker 2003 game (EasyRPG Player's option, System page) */
+    readonly property bool battle2k: battle2kField.value === true
+    /** The battles have gauges: Alternative and Gauge */
+    readonly property bool gauges: battleType.valid && Number(battleType.value) !== 0
+    Ez.JsonField {
+        id: battle2kField
+        source: root.database
+        path: "system/easyrpg_use_rpg2k_battle_system"
+    }
+    Ez.JsonField {
+        id: battleType
+        source: root.database
+        path: root.battle + "battle_type"
+    }
+
+    /** Why an option of EasyRPG Player is greyed, over it (only then: it takes the pointer from it) */
+    component PlayerTip: Ez.OriginTip {
+        /** Only with gauges: not in the Traditional battles */
+        property bool needGauges: false
+        /** Another reason */
+        property string need: ""
+        z: 1
+        visible: toolTip !== ""
+        toolTip: root.battle2k ? qsTr("Not in the battles of RPG Maker 2000 this game has (Battle system, on the System page)")
+               : needGauges && !root.gauges ? qsTr("Only in the Alternative and Gauge battles") : need
+    }
+    /** Which way the pictures of one side face */
+    component Facing: Ez.ComboBox {
+        jsonData: root.database
+        model: [
+            { text: qsTr("The other side (RPG Maker)"), value: 0 },
+            { text: qsTr("Always mirrored"), value: 1 },
+            { text: qsTr("Never mirrored"), value: 2 },
+        ]
+        Layout.fillWidth: true
+        Controls.ToolTip.visible: hovered
+        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+        Controls.ToolTip.text: qsTr("Mirrored: the pictures turned left to right. Never mirrored: as they are drawn. "
+                                    + "Back, pincer and surround attacks turn them as RPG Maker anyway")
+        PlayerTip {}
     }
 
     /** The maps of the project ("0001: Field"), the one chosen kept when it is gone */

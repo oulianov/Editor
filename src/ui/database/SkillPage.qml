@@ -18,7 +18,8 @@ import org.easyrpg.editor as Ez
  * battles. The texts follow the target: a skill on allies increases and
  * removes, on enemies it decreases and inflicts. With the Maniac Patch, a
  * normal skill's hit rate can count the target's evasion (greyed without
- * it, or hidden as the Editor Settings say).
+ * it, or hidden as the Editor Settings say). Its EasyRPG Properties:
+ * SkillEasyRpgDialog.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -363,6 +364,11 @@ DatabaseEntryPage {
                         key: "occasion_battle"
                     }
                 }
+            }
+            // what only EasyRPG Player reads, in every game (its tag says so)
+            EasyRpgProperties {
+                dialog: "SkillEasyRpgDialog"
+                page: root
             }
         }
 

@@ -14,6 +14,7 @@ import org.easyrpg.editor as Ez
  * how it is resisted and recovered from, its effects on HP and MP, its
  * battle messages (RPG Maker 2000) and the pose of the heroes (RPG Maker
  * 2003). As in RPG Maker, most of the first condition (Death) is fixed.
+ * Its EasyRPG Properties: StateEasyRpgDialog.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -664,6 +665,14 @@ DatabaseEntryPage {
                     }
                 }
             }
+        }
+
+        // what only EasyRPG Player reads, in every game (its tag says so)
+        EasyRpgProperties {
+            dialog: "StateEasyRpgDialog"
+            page: root
+            Layout.row: 5
+            Layout.column: 0
         }
     }
 }

@@ -19,8 +19,11 @@ import org.easyrpg.editor as Ez
 DatabaseEntryPage {
     id: root
 
-    readonly property int maxLevel: rpg2k3 ? 99 : 50
-    readonly property int maxHp: rpg2k3 ? 9999 : 999
+    readonly property int engineLevel: rpg2k3 ? 99 : 50
+    // the engine's, or more when EasyRPG Player is told to (SystemEasyRpgDialog);
+    // a curve holds 16-bit numbers
+    readonly property int maxLevel: Math.max(engineLevel, Math.min(999, levelLimit.valid ? Number(levelLimit.value) : 0))
+    readonly property int maxHp: Math.max(rpg2k3 ? 9999 : 999, Math.min(32767, hpLimit.valid ? Number(hpLimit.value) : 0))
     readonly property int entryId: entry ? entry.num("ID") : 0
 
     // the items read again when they change (a new weapon, who can use it...)
@@ -85,10 +88,54 @@ DatabaseEntryPage {
             skills.set(i + "/skill_id", learned.num(i + "/skill_id"))
         }
         entry.endBatch()
+        fitCurves(entry.num("final_level"))
+    }
+
+    /**
+     * The final level of the hero changed: EasyRPG Player stops at a level
+     * without statistics, so above the engine's highest the curves of the
+     * hero and of the classes (one can become its own) go up to it. Back
+     * under it, the hero's are as long as RPG Maker's again: RPG_RT.exe
+     * reads no others.
+     */
+    function fitCurves(level) {
+        if (!entry || !database) {
+            return
+        }
+        const keys = ["maxhp", "maxsp", "attack", "defense", "spirit", "agility"]
+        const fit = (holder, trim) => {
+            holder.beginBatch()
+            keys.forEach((key, curve) => {
+                const values = Array.from(holder.value("parameters/" + key) ?? [])
+                if (values.length < level && level > engineLevel) {
+                    // the last level's statistics, until the curve is drawn
+                    const full = values.length > 0 ? values : Ez.Curves.padded([], curve, 1)
+                    holder.set("parameters/" + key, full.concat(Array(level - full.length).fill(full[full.length - 1])))
+                } else if (trim && values.length > engineLevel && level <= engineLevel) {
+                    holder.set("parameters/" + key, values.slice(0, engineLevel))
+                }
+            })
+            holder.endBatch()
+        }
+        fit(entry, true)
+        const classes = database.list("classes")
+        for (let i = 0; level > engineLevel && i < classes.count; ++i) {
+            fit(classes.entry(i), false)
+        }
     }
 
     fillWidth: true
 
+    Ez.JsonField {
+        id: levelLimit
+        source: root.database
+        path: "system/easyrpg_max_level"
+    }
+    Ez.JsonField {
+        id: hpLimit
+        source: root.database
+        path: "system/easyrpg_max_actor_hp"
+    }
     Ez.JsonField {
         id: classField
         source: root.entry
@@ -171,6 +218,7 @@ DatabaseEntryPage {
                 onValueModified: {
                     if (root.entry && root.entry.num("final_level") < value) {
                         root.entry.set("final_level", value)
+                        root.fitCurves(value)
                     }
                 }
             }
@@ -300,6 +348,7 @@ DatabaseEntryPage {
                     if (root.entry && root.entry.num("initial_level") > value) {
                         root.entry.set("initial_level", value)
                     }
+                    root.fitCurves(value)
                 }
             }
         }
@@ -502,19 +551,13 @@ DatabaseEntryPage {
             }
         }
         // settings only EasyRPG Player reads, in every game (its tag says so)
-        Ez.Section {
+        EasyRpgProperties {
             objectName: "groupBox_379"
-            title: qsTr("EasyRPG Properties")
-            origin: "player"
+            dialog: "ActorEasyRpgDialog"
+            page: root
             Layout.row: 7
             Layout.column: 0
             Layout.columnSpan: 3
-            Ez.Button {
-                id: editCustom
-                objectName: "pushEditCustom"
-                text: qsTr("Edit...")
-                onClicked: Ez.Editor.exec("ActorEasyRpgDialog", { entry: root.entry }, editCustom)
-            }
         }
 
         BattleCommandBoxes {

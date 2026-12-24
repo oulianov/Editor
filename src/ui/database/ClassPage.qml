@@ -17,10 +17,22 @@ import org.easyrpg.editor as Ez
 DatabaseEntryPage {
     id: root
 
-    readonly property int maxLevel: rpg2k3 ? 99 : 50
-    readonly property int maxHp: rpg2k3 ? 9999 : 999
+    // the engine's, or more when EasyRPG Player is told to, as on the Characters page
+    readonly property int maxLevel: Math.max(rpg2k3 ? 99 : 50, Math.min(999, levelLimit.valid ? Number(levelLimit.value) : 0))
+    readonly property int maxHp: Math.max(rpg2k3 ? 9999 : 999, Math.min(32767, hpLimit.valid ? Number(hpLimit.value) : 0))
 
     fillWidth: true
+
+    Ez.JsonField {
+        id: levelLimit
+        source: root.database
+        path: "system/easyrpg_max_level"
+    }
+    Ez.JsonField {
+        id: hpLimit
+        source: root.database
+        path: "system/easyrpg_max_actor_hp"
+    }
 
     RowLayout {
         id: columns

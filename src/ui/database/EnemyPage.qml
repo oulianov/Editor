@@ -15,7 +15,8 @@ import org.easyrpg.editor as Ez
  * last line adds one) and its resistances (a click gives a line the next
  * rank, A to E). The battle animation of its attacks: the Maniac Patch's,
  * greyed in a game without it (hidden, unless set, when the Editor Settings
- * hide what the game does not run).
+ * hide what the game does not run). Its EasyRPG Properties:
+ * EnemyEasyRpgDialog.qml.
  */
 DatabaseEntryPage {
     id: root
@@ -399,6 +400,12 @@ DatabaseEntryPage {
                     key: "maniac_unarmed_animation"
                     Layout.fillWidth: true
                 }
+            }
+
+            // what only EasyRPG Player reads, in every game (its tag says so)
+            EasyRpgProperties {
+                dialog: "EnemyEasyRpgDialog"
+                page: root
             }
 
             Ez.Section {

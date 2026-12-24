@@ -2,117 +2,48 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 pragma Translator: "ActorWidget"
-pragma ComponentBehavior: Bound
 
 import QtQuick
-import org.easyrpg.editor as Ez
 
 /**
  * The EasyRPG Properties of a hero (Edit... on the Characters page): the
  * settings of liblcf's easyrpg_* fields that only EasyRPG Player reads (the
- * tag E of its sections), editable in every game, as check boxes
- * (checkPreventCritical...) and the hit rate of its unarmed attacks
- * (spinUnarmedHit, -1: RPG Maker's 90%). OK writes them.
+ * tag E of its sections), editable in every game: its defense
+ * (checkPreventCritical...), the actions chosen for it by the AI
+ * (comboActorAi) and its unarmed attacks: their options, hit rate
+ * (spinUnarmedHit, -1: RPG Maker's 90%), attributes and conditions. OK
+ * writes them.
  *
- *   Ez.Editor.exec("ActorEasyRpgDialog", { entry: page.entry }, button)
+ *   Ez.Editor.exec("ActorEasyRpgDialog", { entry: page.entry, database: page.database, rpg2k3: page.rpg2k3 }, button)
  */
-Ez.DialogWindow {
+EasyRpgOptionsDialog {
     id: root
 
-    /** The hero (a JsonView) */
-    property var entry: null
-
-    /** The options: check box, text, field; the first three are defenses */
-    readonly property var options: [
-        { name: "checkPreventCritical", text: qsTr("Prevent critical hits"), key: "easyrpg_prevent_critical" },
-        { name: "checkRaiseEvasion", text: qsTr("Raise evasion"), key: "easyrpg_raise_evasion" },
-        { name: "checkImmuneAttributeDownshifts", text: qsTr("Immune to attribute reductions"),
-          key: "easyrpg_immune_to_attribute_downshifts" },
-        { name: "checkIgnoreEvasion", text: qsTr("Ignore evasion"), key: "easyrpg_ignore_evasion" },
-        { name: "checkDualAttack", text: qsTr("Attack twice"), key: "easyrpg_dual_attack" },
-        { name: "checkAttackAll", text: qsTr("Attack all enemies"), key: "easyrpg_attack_all" },
-    ]
-    /** The values shown (written on OK) */
-    property var values: ({})
-
     objectName: "ActorEasyRpgDialog"
-    title: qsTr("EasyRPG Properties")
 
-    Component.onCompleted: {
-        const shown = {}
-        if (entry) {
-            for (const flag of options) {
-                shown[flag.key] = entry.boolean(flag.key)
-            }
-            shown.easyrpg_unarmed_hit = entry.num("easyrpg_unarmed_hit")
-        }
-        values = shown
-    }
-    onAccepting: (check) => {
-        if (!entry) {
-            return
-        }
-        entry.beginBatch()
-        for (const key in values) {
-            entry.set(key, values[key])
-        }
-        entry.endBatch()
-    }
-
-    /** A check box of a flag of the copy */
-    component Flag: Ez.CheckBox {
-        id: flag
-        required property var modelData
-        objectName: modelData.name
-        text: modelData.text
-        checked: !!root.values[modelData.key]
-        onToggled: {
-            const changed = Object.assign({}, root.values)
-            changed[flag.modelData.key] = checked
-            root.values = changed
-        }
-    }
-
-    Ez.Section {
-        title: qsTr("Defense")
-        origin: "player"
-        Repeater {
-            model: root.options.slice(0, 3)
-            Flag {}
-        }
-    }
-    Ez.Section {
-        title: qsTr("Unarmed Attacks")
-        origin: "player"
-        Repeater {
-            model: root.options.slice(3)
-            Flag {}
-        }
-        Ez.Form {
-            Ez.FormLabel {
-                text: qsTr("Hit rate")
-            }
-            Ez.SpinBox {
-                objectName: "spinUnarmedHit"
-                // -1: the hit rate of RPG Maker, 90%
-                from: -1
-                to: 100
-                value: root.values.easyrpg_unarmed_hit ?? -1
-                textFromValue: function(value, locale) {
-                    return value < 0 ? qsTr("Default (90%)") : value + qsTr("%")
-                }
-                valueFromText: function(text, locale) {
-                    if (text === qsTr("Default (90%)")) {
-                        return -1
-                    }
-                    return Number.fromLocaleString(locale, text.replace(qsTr("%"), "").trim())
-                }
-                onValueModified: {
-                    const changed = Object.assign({}, root.values)
-                    changed.easyrpg_unarmed_hit = value
-                    root.values = changed
-                }
-            }
-        }
-    }
+    sections: [
+        { title: qsTr("Defense"), options: root.defenses() },
+        { title: qsTr("Automatic Battle"), options: [
+            { kind: "choice", name: "comboActorAi", text: qsTr("Actions"), key: "easyrpg_actorai",
+              choices: root.aiChoices(qsTr("As on the System page"), true),
+              toolTip: qsTr("How the actions are chosen for the hero: with the AI option, or Auto in battle") },
+        ] },
+        { title: qsTr("Unarmed Attacks"), options: [
+            { name: "checkIgnoreEvasion", text: qsTr("Ignore evasion"), key: "easyrpg_ignore_evasion" },
+            { name: "checkDualAttack", text: qsTr("Attack twice"), key: "easyrpg_dual_attack" },
+            { name: "checkAttackAll", text: qsTr("Attack all enemies"), key: "easyrpg_attack_all" },
+            { kind: "number", name: "spinUnarmedHit", text: qsTr("Hit rate"), key: "easyrpg_unarmed_hit",
+              from: 0, to: 100, suffix: qsTr("%"), special: -1, specialText: qsTr("Default (90%)") },
+        ] },
+        { title: qsTr("Attributes of the Unarmed Attacks"), column: 1, options: [
+            { kind: "bits", tableName: "listUnarmedAttributes", name: "checkUnarmedAttribute",
+              key: "easyrpg_unarmed_attribute_set", names: root.attributeNames, visibleRows: 5 },
+        ] },
+        { title: qsTr("Conditions of the Unarmed Attacks"), column: 1, options: [
+            { kind: "number", name: "spinUnarmedStateChance", text: qsTr("Probability"), key: "easyrpg_unarmed_state_chance",
+              from: 0, to: 100, suffix: qsTr("%"), toolTip: qsTr("The chance to inflict each condition checked below") },
+            { kind: "bits", tableName: "listUnarmedStates", name: "checkUnarmedState",
+              key: "easyrpg_unarmed_state_set", names: root.stateNames, visibleRows: 5 },
+        ] },
+    ]
 }
