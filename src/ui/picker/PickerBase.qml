@@ -15,7 +15,9 @@ import org.easyrpg.editor as Ez
  * a folder of the game and of the RTP on the left, the file selected on the
  * right: its preview (previewContent, zoomed), what it is, and what is
  * chosen with it (formContent: the character or face clicked, a pose, a
- * hue, the settings of a sound, which can be heard). A file is always
+ * hue, the settings of a sound, which can be heard). When the folder has
+ * subfolders, they are in a tree before the files: the one chosen shows its
+ * files, then those of its own subfolders by their path. A file is always
  * selected: the one of the data, else the first. OK and Apply give the
  * choice (pickerData); Apply keeps the picker open.
  *
@@ -72,12 +74,13 @@ Ez.DialogWindow {
     title: customTitle !== "" ? customTitle : qsTr("Select from %1").arg(picker.folder)
     standardButtons: Controls.DialogButtonBox.Ok | Controls.DialogButtonBox.Cancel
                      | Controls.DialogButtonBox.Apply | Controls.DialogButtonBox.Help
-    preferredWidth: 720
+    preferredWidth: 720 + (picker.hasSubfolders ? folders.implicitWidth : 0)
     height: Math.max(minimumHeight, 540)
 
     Component.onCompleted: {
         pickerData.fromModel(picker)
         ready = true
+        folders.show(picker.folders.currentRow)
         files.show(picker.currentRow)
         // no file (an empty folder): nothing to give
         for (const kind of [Controls.DialogButtonBox.Ok, Controls.DialogButtonBox.Apply]) {
@@ -151,6 +154,16 @@ Ez.DialogWindow {
                 files.show(root.picker.currentRow)
             }
         }
+        // the files of another folder
+        function onFilesChanged() {
+            files.show(root.picker.currentRow)
+        }
+    }
+    Connections {
+        target: root.picker.folders
+        function onCurrentRowChanged() {
+            folders.show(root.picker.folders.currentRow)
+        }
     }
     Connections {
         target: root.buttonBox
@@ -168,9 +181,23 @@ Ez.DialogWindow {
         orientation: Qt.Horizontal
         Layout.fillWidth: true
         Layout.fillHeight: true
-        implicitWidth: files.implicitWidth + side.implicitWidth + 8
+        implicitWidth: (root.picker.hasSubfolders ? folders.implicitWidth + 8 : 0)
+            + files.implicitWidth + side.implicitWidth + 8
         implicitHeight: Math.max(files.implicitHeight, side.implicitHeight)
 
+        // the folder and its subfolders, when it has some
+        Ez.PickerList {
+            id: folders
+            listName: "treeFolders"
+            visible: root.picker.hasSubfolders
+            model: root.picker.folders
+            dimRole: "rtp"
+            depthRole: "depth"
+            Controls.SplitView.preferredWidth: implicitWidth
+            Controls.SplitView.minimumWidth: 100
+            onPicked: row => root.picker.folders.currentRow = row
+            onToggled: (row, expanded) => root.picker.folders.setExpanded(row, expanded)
+        }
         Ez.PickerList {
             id: files
             listName: "filesystemView"

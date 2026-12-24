@@ -465,49 +465,15 @@ void ResourceLibraryModel::reload(const QString& select, bool keep)
 	beginResetModel();
 	m_entries.clear();
 	m_current = -1;
-	QHash<QString, int> seen;
-	const QStringList exts = extensions(folderType(m_folder));
-
-	// The game's files hide the RTP's of the same name, the first RTP
-	// folder's those of the next ones; in one folder, the extension that the
-	// Player tries first wins (as FileFinder::Find)
-	auto scan = [&](const QString& dir, int source) {
-		if (dir.isEmpty() || !QDir(dir).exists()) {
-			return;
-		}
-		const QFileInfoList files = QDir(dir).entryInfoList(QDir::Files);
-		for (const QFileInfo& info : files) {
-			const int rank = info.suffix().isEmpty() ? -1 : static_cast<int>(exts.indexOf(QLatin1Char('.') + info.suffix().toLower()));
-			if (rank < 0) {
-				continue;
-			}
-			const QString name = info.completeBaseName();
-			const QString key = name.toLower();
-			auto it = seen.constFind(key);
-			if (it == seen.constEnd()) {
-				seen.insert(key, static_cast<int>(m_entries.size()));
-				m_entries.append({ name, info.absoluteFilePath(), source > 0, rank, info.size(), source });
-			} else if (m_entries[*it].source == source && rank < m_entries[*it].rank) {
-				m_entries[*it] = { name, info.absoluteFilePath(), source > 0, rank, info.size(), source };
-			}
-		}
-	};
-	if (hasGame()) {
-		scan(gameFolderPath(m_folder), 0);
-	}
-	const QStringList rtp_dirs = rtpFolderPaths(m_folder);
-	for (int i = 0; i < rtp_dirs.size(); ++i) {
-		scan(rtp_dirs[i], i + 1);
+	// the game's files hide the RTP's of the same name
+	const QStringList dirs = QStringList{ gameFolderPath(m_folder) } + rtpFolderPaths(m_folder);
+	for (const FileFinder::Resource& file : FileFinder::ListResources(dirs, extensions(folderType(m_folder))).files) {
+		m_entries.append({ file.name, file.file.absoluteFilePath(), file.source > 0, file.file.size() });
 	}
 
 	sortEntries();
 	if (!shown.isEmpty()) {
-		for (int i = 0; i < m_entries.size(); ++i) {
-			if (m_entries[i].name.compare(shown, Qt::CaseInsensitive) == 0) {
-				m_current = i;
-				break;
-			}
-		}
+		m_current = entryOf(shown);
 	}
 	applyFilter();
 	endResetModel();
@@ -561,9 +527,9 @@ void ResourceLibraryModel::sortEntries()
 void ResourceLibraryModel::applyFilter()
 {
 	m_rows.clear();
-	const QString text = m_filter.trimmed();
+	const QString text = FileFinder::ResourceKey(m_filter.trimmed());
 	for (int i = 0; i < m_entries.size(); ++i) {
-		if (text.isEmpty() || m_entries[i].name.contains(text, Qt::CaseInsensitive)) {
+		if (text.isEmpty() || FileFinder::ResourceKey(m_entries[i].name).contains(text)) {
 			m_rows.append(i);
 		}
 	}
@@ -584,18 +550,25 @@ void ResourceLibraryModel::setCurrentRow(int row)
 	updateCurrent();
 }
 
-bool ResourceLibraryModel::selectName(const QString& name)
+int ResourceLibraryModel::entryOf(const QString& name) const
 {
+	const QString key = FileFinder::ResourceKey(name);
 	for (int i = 0; i < m_entries.size(); ++i) {
-		if (m_entries[i].name.compare(name, Qt::CaseInsensitive) == 0) {
-			if (i != m_current) {
-				m_current = i;
-				updateCurrent();
-			}
-			return true;
+		if (FileFinder::ResourceKey(m_entries[i].name) == key) {
+			return i;
 		}
 	}
-	return false;
+	return -1;
+}
+
+bool ResourceLibraryModel::selectName(const QString& name)
+{
+	const int found = entryOf(name);
+	if (found >= 0 && found != m_current) {
+		m_current = found;
+		updateCurrent();
+	}
+	return found >= 0;
 }
 
 QString ResourceLibraryModel::currentName() const
@@ -652,7 +625,7 @@ void ResourceLibraryModel::updateCurrent()
 	if (shown == Kind::Image) {
 		m_image = ImageImport::loadImage(path);
 	}
-	m_info = fileInfo(path, currentIsRtp(), m_image);
+	m_info = fileInfo(path, currentName(), currentIsRtp(), m_image);
 	if (shown == Kind::Image) {
 		if (m_image.isNull()) {
 			m_info << QCoreApplication::translate("ResourceManagerDialog", "This image cannot be read.");
@@ -738,16 +711,19 @@ QString ResourceLibraryModel::sizeRule(const QString& folder, QSize size)
 	return QString();
 }
 
-QStringList ResourceLibraryModel::fileInfo(const QString& path, bool rtp, const QImage& image)
+QStringList ResourceLibraryModel::fileInfo(const QString& path, const QString& name, bool rtp, const QImage& image)
 {
 	const QFileInfo info(path);
 	QStringList lines;
 	lines << (rtp ? QCoreApplication::translate("ResourceManagerDialog", "RTP file: %1")
-		: QCoreApplication::translate("ResourceManagerDialog", "Game file: %1")).arg(info.fileName());
+		: QCoreApplication::translate("ResourceManagerDialog", "Game file: %1")).arg(name + QLatin1Char('.') + info.suffix());
 	if (rtp) {
-		// which of the RTP folders: the one above its folder (CharSet...)
-		lines << QCoreApplication::translate("ResourceManagerDialog", "RTP folder: %1")
-			.arg(QDir::toNativeSeparators(QFileInfo(info.absolutePath()).absolutePath()));
+		// which of the RTP folders: the one above its folder (CharSet...) and its subfolders
+		QString folder = QFileInfo(info.absolutePath()).absolutePath();
+		for (qsizetype i = name.count(FileFinder::Separator); i > 0; --i) {
+			folder = QFileInfo(folder).absolutePath();
+		}
+		lines << QCoreApplication::translate("ResourceManagerDialog", "RTP folder: %1").arg(QDir::toNativeSeparators(folder));
 	}
 	lines << QCoreApplication::translate("ResourceManagerDialog", "Size: %1").arg(QLocale().formattedDataSize(info.size()));
 	if (!image.isNull()) {
@@ -1068,18 +1044,19 @@ ResourceResult ResourceLibraryModel::renameCurrent(const QString& new_name)
 			|| std::any_of(name.cbegin(), name.cend(), [](QChar c) { return forbidden.contains(c) || c.unicode() < 32; })) {
 		return ResourceResult::failed(QCoreApplication::translate("ResourceManagerDialog", "%1 cannot be the name of a file.").arg(name));
 	}
-	if (name == entry.name) {
-		return ResourceResult::done(name);
-	}
-	// another file of the game with this name: the Player would not know which
 	const QFileInfo info(entry.path);
+	if (name == info.completeBaseName()) {
+		return ResourceResult::done(entry.name);
+	}
+	const QString renamed = entry.name.left(entry.name.size() - info.completeBaseName().size()) + name;
+	// another file of its folder with this name: the Player would not know which
 	const QStringList exts = extensions(folderType(m_folder));
 	for (const QFileInfo& other : QDir(info.absolutePath()).entryInfoList(QDir::Files)) {
 		if (other.completeBaseName().compare(name, Qt::CaseInsensitive) == 0
 				&& exts.contains(QLatin1Char('.') + other.suffix().toLower())
 				&& other.absoluteFilePath() != info.absoluteFilePath()) {
 			return ResourceResult::failed(QCoreApplication::translate("ResourceManagerDialog", "The %1 folder already has a file named %2.")
-				.arg(folderName(), name));
+				.arg(folderName(), renamed));
 		}
 	}
 	const QString target = FileFinder::CombinePath(info.absolutePath(), name + QLatin1Char('.') + info.suffix());
@@ -1088,8 +1065,8 @@ ResourceResult ResourceLibraryModel::renameCurrent(const QString& new_name)
 		return ResourceResult::failed(QCoreApplication::translate("ResourceManagerDialog", "%1 cannot be renamed.")
 			.arg(QDir::toNativeSeparators(entry.path)));
 	}
-	refresh(name);
-	return ResourceResult::done(name);
+	refresh(renamed);
+	return ResourceResult::done(renamed);
 }
 
 ResourceResult ResourceLibraryModel::deleteCurrent()
@@ -1100,7 +1077,7 @@ ResourceResult ResourceLibraryModel::deleteCurrent()
 	const Entry entry = m_entries[m_current];
 	if (DialogService::instance().question(QCoreApplication::translate("ResourceManagerDialog", "Delete"),
 			QCoreApplication::translate("ResourceManagerDialog", "Delete %1 from the %2 folder of the game?")
-				.arg(QFileInfo(entry.path).fileName(), folderName()))
+				.arg(entry.name + QLatin1Char('.') + QFileInfo(entry.path).suffix(), folderName()))
 			!= DialogService::Answer::Yes) {
 		return ResourceResult::declined();
 	}

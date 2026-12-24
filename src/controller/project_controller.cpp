@@ -288,21 +288,24 @@ ProjectController::ImportResult ProjectController::importProject(const QDir& src
 	// Copy all assets from the asset subdirectories
 	for (int i = 0; i < entries.count(); i++) {
 		progress.value(i);
-		QFileInfo info(entries[i]);
-		QString dest_file = target_dir.path() + "/" + info.dir().dirName() + "/" + info.fileName();
-		if (!QFile::copy(entries[i], dest_file))
+		// in its subfolder: CharSet/heroes/Alex.png
+		const QString path = src_dir.relativeFilePath(entries[i]);
+		const QString asset_dir = path.section('/', 0, 0);
+		QString dest_file = target_dir.path() + "/" + path;
+		if (!QDir().mkpath(QFileInfo(dest_file).path()) || !QFile::copy(entries[i], dest_file))
 		{
 			dialogs().error(tr("Error"), tr("Could not copy file %1 to \n"
 				"%2").arg(entries[i]).arg(dest_file));
 			return ImportResult::CopyFailed;
 		}
-		if (convert_xyz && info.dir().dirName() != MUSIC && info.dir().dirName() != SOUND)
+		if (convert_xyz && asset_dir != MUSIC && asset_dir != SOUND)
 		{
 			QFile file(dest_file);
 			bool success = file.open(QIODevice::ReadOnly);
 			if (success && file.read(4) == "XYZ1")
 			{
-				QString conv_path = target_dir.path() + "/" + info.dir().dirName() + "/" + info.completeBaseName() + ".png";
+				const QFileInfo dest(dest_file);
+				QString conv_path = dest.path() + "/" + dest.completeBaseName() + ".png";
 				if (convertXYZtoPNG(file, conv_path))
 					file.remove();
 				else

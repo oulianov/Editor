@@ -13,10 +13,10 @@ import org.easyrpg.editor as Ez
 
 /**
  * Tools > Resource Manager, as in RPG Maker: the files of each folder of the
- * game and of the RTP (the game's first; a click on a column's title sorts
- * by it), with a preview, Import (images get their transparent
- * color chosen and their size checked), Export, Rename and Delete (the
- * game's files only), and the folder in the file manager. The files and
+ * game and of the RTP, those of its subfolders too (the game's first; a
+ * click on a column's title sorts by it), with a preview, Import (images get
+ * their transparent color chosen and their size checked), Export, Rename and
+ * Delete (the game's files only), and the folder in the file manager. The files and
  * their operations are an Ez.ResourceLibraryModel's.
  */
 Ez.DialogWindow {
@@ -26,6 +26,8 @@ Ez.DialogWindow {
     property string gamePath
     property var rtpPaths: []
     readonly property alias library: library
+    /** The file shown with its extension, without its folder */
+    readonly property string fileName: library.currentPath.substring(library.currentPath.lastIndexOf("/") + 1)
 
     readonly property bool image: library.kind === Ez.ResourceLibraryModel.Image
     readonly property bool audio: library.kind === Ez.ResourceLibraryModel.Music
@@ -374,15 +376,14 @@ Ez.DialogWindow {
     }
     Dialogs.FileDialog {
         id: exportDialog
-        readonly property string fileName: library.currentPath.substring(library.currentPath.lastIndexOf("/") + 1)
-        title: qsTr("Export %1").arg(fileName)
+        title: qsTr("Export %1").arg(root.fileName)
         fileMode: Dialogs.FileDialog.SaveFile
         currentFolder: Ez.Editor.url(library.exportDirectory())
-        selectedFile: Ez.Editor.url(library.exportDirectory() + "/" + fileName)
+        selectedFile: Ez.Editor.url(library.exportDirectory() + "/" + root.fileName)
         onAccepted: root.exportTo(Ez.Editor.localPath(selectedFile))
     }
 
-    // the new name of the game's file shown, its extension kept
+    // the new name of the game's file shown, its extension and its subfolder kept
     Ez.Dialog {
         id: renameDialog
         objectName: "renameDialog"
@@ -392,7 +393,7 @@ Ez.DialogWindow {
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
         font: Ez.Metrics.font
         onAboutToShow: {
-            newName.text = library.currentName
+            newName.text = root.fileName.substring(0, root.fileName.lastIndexOf("."))
             newName.selectAll()
             newName.forceActiveFocus()
         }

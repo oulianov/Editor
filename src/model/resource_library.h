@@ -118,6 +118,10 @@ private:
  * the game and of the RTP (one row per file, as filtered), the file shown
  * and what it is, and the file operations (Import, Export, Rename, Delete).
  *
+ * The files of its subfolders are listed too, named as the data does
+ * ("heroes\Alex", FileFinder::Separator): Rename and Delete act where they
+ * are, Import copies into the folder itself.
+ *
  * The game's files hide the RTP's of the same name; they come first, as
  * RPG Maker lists them, unless the list is sorted by another column (Name,
  * Format: remembered for the next time). The questions go through
@@ -160,7 +164,8 @@ public:
 	Q_ENUM(Origin)
 
 	enum Role {
-		/** The file without its extension (DisplayRole: "name (RTP)" for the RTP's) */
+		/** The file without its extension, after its subfolders ("heroes\Alex";
+		 *  DisplayRole: "name (RTP)" for the RTP's) */
 		NameRole = Qt::UserRole + 1,
 		PathRole,
 		/** Origin: the game's file or the RTP's */
@@ -264,8 +269,9 @@ public:
 	static QString sizeRule(const QString& folder, QSize size);
 	/** What a resource file is, line by line, as the Resource Manager and
 	 *  the pickers show it: where it comes from, its size, an image's
-	 *  dimensions and colors. image: the file read (an image), or null. */
-	static QStringList fileInfo(const QString& path, bool rtp, const QImage& image = QImage());
+	 *  dimensions and colors. name: as listed ("heroes\Alex"); image: the
+	 *  file read (an image), or null. */
+	static QStringList fileInfo(const QString& path, const QString& name, bool rtp, const QImage& image = QImage());
 
 	/*
 	 * The operations
@@ -302,7 +308,7 @@ public:
 	Q_INVOKABLE QVariantList importFiles(const QStringList& sources);
 	/** Writes a copy of the file shown (target without extension: the file's) */
 	Q_INVOKABLE ResourceResult exportCurrent(const QString& target);
-	/** Renames the game's file shown, keeping its extension */
+	/** Renames the game's file shown, keeping its extension and its subfolder */
 	Q_INVOKABLE ResourceResult renameCurrent(const QString& name);
 	/** Deletes the game's file shown, after asking; the next one is shown */
 	Q_INVOKABLE ResourceResult deleteCurrent();
@@ -331,16 +337,14 @@ private:
 		QString name;
 		QString path;
 		bool rtp = false;
-		/** The extension's place in extensions(): the Player's choice */
-		int rank = 0;
 		qint64 size = 0;
-		/** The folder it is in: 0 the game's, then the RTP's in order */
-		int source = 0;
 	};
 
 	void reload(const QString& select, bool keep);
 	void sortEntries();
 	void applyFilter();
+	/** The file of that name (any case), -1 when none */
+	int entryOf(const QString& name) const;
 	void updateCurrent();
 	/** Asks before replacing a game file of the same name; removes the old ones */
 	ResourceResult makeRoom(const QString& dir, const QString& name);

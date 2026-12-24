@@ -26,16 +26,161 @@
 #include "model/file_sort.h"
 #include "model/resource_library.h"
 
-FilePickerModel::FilePickerModel(Preview preview, QObject* parent) :
-	QAbstractListModel(parent), m_preview(preview)
+FilePickerFolders::FilePickerFolders(QObject* parent) : QAbstractListModel(parent)
 {
+}
+
+int FilePickerFolders::rowCount(const QModelIndex& parent) const
+{
+	return parent.isValid() ? 0 : static_cast<int>(m_rows.size());
+}
+
+QVariant FilePickerFolders::data(const QModelIndex& index, int role) const
+{
+	if (!checkIndex(index, CheckIndexOption::IndexIsValid | CheckIndexOption::ParentIsInvalid)) {
+		return QVariant();
+	}
+	const Folder& folder = m_folders[m_rows[index.row()]];
+	switch (role) {
+	case Qt::DisplayRole:
+		return QStringLiteral("%1 [%2]").arg(folder.path.section(FileFinder::Separator, -1)).arg(folder.files);
+	case DepthRole:
+		return folder.depth;
+	case HasChildrenRole:
+		return folder.children;
+	case ExpandedRole:
+		return folder.expanded;
+	case RtpRole:
+		return folder.rtp;
+	default:
+		return QVariant();
+	}
+}
+
+QHash<int, QByteArray> FilePickerFolders::roleNames() const
+{
+	QHash<int, QByteArray> names = QAbstractListModel::roleNames();
+	names.insert(DepthRole, "depth");
+	names.insert(HasChildrenRole, "hasChildren");
+	names.insert(ExpandedRole, "expanded");
+	names.insert(RtpRole, "rtp");
+	return names;
+}
+
+void FilePickerFolders::setFolders(const QString& name, QList<FileFinder::Resource> subfolders)
+{
+	// each after the one it is in, before the next one beside it
+	FileSort().sort(subfolders.begin(), subfolders.end(),
+		[](const FileFinder::Resource& folder) { return folder.name + FileFinder::Separator; },
+		[](const FileFinder::Resource&) { return QString(); },
+		[](const FileFinder::Resource&) { return 0; });
+	m_folders = { Folder{ name, -1, 0, 0, false, true, !subfolders.isEmpty() } };
+	m_index = { { QString(), 0 } };
+	for (const FileFinder::Resource& folder : std::as_const(subfolders)) {
+		const qsizetype in = folder.name.lastIndexOf(FileFinder::Separator);
+		const int parent = m_index.value(FileFinder::ResourceKey(folder.name.left(std::max<qsizetype>(in, 0))));
+		m_folders[parent].children = true;
+		m_index.insert(FileFinder::ResourceKey(folder.name), static_cast<int>(m_folders.size()));
+		m_folders.append({ folder.name, parent, m_folders[parent].depth + 1, 0, folder.source > 0 });
+	}
+	m_current = 0;
+}
+
+int FilePickerFolders::addFile(const QString& folder)
+{
+	const int found = m_index.value(FileFinder::ResourceKey(folder));
+	for (int i = found; i >= 0; i = m_folders[i].parent) {
+		++m_folders[i].files;
+	}
+	return found;
+}
+
+bool FilePickerFolders::isIn(int folder, int parent) const
+{
+	while (folder >= 0 && folder != parent) {
+		folder = m_folders[folder].parent;
+	}
+	return folder >= 0;
+}
+
+bool FilePickerFolders::shows(int folder) const
+{
+	return isIn(folder, m_current);
+}
+
+void FilePickerFolders::show(int folder)
+{
+	m_current = folder;
+	for (int i = m_folders[folder].parent; i >= 0; i = m_folders[i].parent) {
+		m_folders[i].expanded = true;
+	}
+	updateRows();
+}
+
+void FilePickerFolders::updateRows()
+{
+	m_updating = true;
+	beginResetModel();
+	m_rows.clear();
+	for (int i = 0; i < m_folders.size(); ++i) {
+		const int parent = m_folders[i].parent;
+		// in a folder expanded that is shown itself
+		if (parent < 0 || (m_folders[parent].expanded && m_rows.contains(parent))) {
+			m_rows.append(i);
+		}
+	}
+	endResetModel();
+	m_updating = false;
+	emit currentRowChanged();
+}
+
+int FilePickerFolders::currentRow() const
+{
+	return static_cast<int>(m_rows.indexOf(m_current));
+}
+
+void FilePickerFolders::setCurrentRow(int row)
+{
+	if (m_updating || row < 0 || row >= m_rows.size() || m_rows[row] == m_current) {
+		return;
+	}
+	m_current = m_rows[row];
+	emit currentRowChanged();
+}
+
+void FilePickerFolders::setExpanded(int row, bool expanded)
+{
+	if (row < 0 || row >= m_rows.size()) {
+		return;
+	}
+	const int folder = m_rows[row];
+	if (!m_folders[folder].children || m_folders[folder].expanded == expanded) {
+		return;
+	}
+	m_folders[folder].expanded = expanded;
+	if (!expanded && isIn(m_current, folder)) {
+		m_current = folder;
+	}
+	updateRows();
+}
+
+FilePickerModel::FilePickerModel(Preview preview, QObject* parent) :
+	QAbstractListModel(parent), m_preview(preview), m_folders(new FilePickerFolders(this))
+{
+	connect(m_folders, &FilePickerFolders::currentRowChanged, this, &FilePickerModel::listFolder);
 }
 
 FilePickerModel::~FilePickerModel() = default;
 
 int FilePickerModel::rowCount(const QModelIndex& parent) const
 {
-	return parent.isValid() ? 0 : static_cast<int>(m_entries.size());
+	return parent.isValid() ? 0 : static_cast<int>(m_rows.size());
+}
+
+QString FilePickerModel::fileName(const Entry& entry) const
+{
+	const QString name = entry.name.section(FileFinder::Separator, m_folders->m_folders[m_folders->m_current].depth);
+	return name + QLatin1Char('.') + QFileInfo(entry.path).suffix();
 }
 
 QVariant FilePickerModel::data(const QModelIndex& index, int role) const
@@ -43,17 +188,16 @@ QVariant FilePickerModel::data(const QModelIndex& index, int role) const
 	if (!checkIndex(index, CheckIndexOption::IndexIsValid | CheckIndexOption::ParentIsInvalid)) {
 		return QVariant();
 	}
-	const Entry& entry = m_entries[index.row()];
+	const Entry& entry = m_entries[m_rows[index.row()]];
 	switch (role) {
 	case Qt::DisplayRole:
-		return entry.rtp ? QCoreApplication::translate("ResourceManagerDialog", "%1 (RTP)").arg(QFileInfo(entry.path).fileName())
-			: QFileInfo(entry.path).fileName();
+		return entry.rtp ? QCoreApplication::translate("ResourceManagerDialog", "%1 (RTP)").arg(fileName(entry)) : fileName(entry);
 	case Qt::ToolTipRole:
 		return QDir::toNativeSeparators(entry.path);
 	case NameRole:
 		return entry.name;
 	case FileNameRole:
-		return QFileInfo(entry.path).fileName();
+		return fileName(entry);
 	case PathRole:
 		return entry.path;
 	case RtpRole:
@@ -76,46 +220,24 @@ QHash<int, QByteArray> FilePickerModel::roleNames() const
 void FilePickerModel::open(const QString& folder, const QString& gamePath, const QStringList& rtpPaths, const QString& current)
 {
 	stop();
-	beginResetModel();
 	m_folder = folder;
 	const int known = ResourceLibraryModel::folderOf(folder);
 	m_type = known >= 0 ? ResourceLibraryModel::folderType(known) : FileFinder::FileType::Image;
-	m_entries.clear();
-	m_current = -1;
 
 	// as ResourceLibraryModel lists them: the game's files hide the RTP's of
-	// the same name, the first RTP folder's those of the next ones; in one
-	// folder, the extension the Player tries first wins
-	const QStringList exts = ResourceLibraryModel::extensions(m_type);
-	QHash<QString, int> seen;
-	auto scan = [&](const QString& base, int source) {
-		if (base.isEmpty() || !QDir(base).exists()) {
-			return;
-		}
-		// the folder whatever its case (Charset, CHARSET...)
-		const QString dir = FileFinder::Find(QDir(base), folder, FileFinder::FileType::Default, QDir::Dirs);
-		if (dir.isEmpty()) {
-			return;
-		}
-		for (const QFileInfo& info : QDir(dir).entryInfoList(QDir::Files)) {
-			const int rank = info.suffix().isEmpty() ? -1 : static_cast<int>(exts.indexOf(QLatin1Char('.') + info.suffix().toLower()));
-			if (rank < 0) {
-				continue;
-			}
-			const QString name = info.completeBaseName();
-			const QString key = name.toLower();
-			auto it = seen.constFind(key);
-			if (it == seen.constEnd()) {
-				seen.insert(key, static_cast<int>(m_entries.size()));
-				m_entries.append({ name, info.absoluteFilePath(), source > 0, rank, source });
-			} else if (m_entries[*it].source == source && rank < m_entries[*it].rank) {
-				m_entries[*it] = { name, info.absoluteFilePath(), source > 0, rank, source };
-			}
-		}
-	};
-	scan(gamePath, 0);
-	for (int i = 0; i < rtpPaths.size(); ++i) {
-		scan(rtpPaths[i], i + 1);
+	// the same name; the folder whatever its case (Charset, CHARSET...)
+	QStringList dirs;
+	for (const QString& base : QStringList{ gamePath } + rtpPaths) {
+		dirs << (base.isEmpty() ? QString() : FileFinder::Find(QDir(base), folder, FileFinder::FileType::Default, QDir::Dirs));
+	}
+	const FileFinder::Resources found = FileFinder::ListResources(dirs, ResourceLibraryModel::extensions(m_type));
+	m_folders->setFolders(folder, found.folders);
+	m_entries.clear();
+	for (const FileFinder::Resource& file : found.files) {
+		// the folder it is in, not its name: a file can have a \ of its own
+		const QString in = QDir(dirs[file.source]).relativeFilePath(file.file.absolutePath());
+		m_entries.append({ file.name, file.file.absoluteFilePath(), file.source > 0,
+			m_folders->addFile(in == QLatin1String(".") ? QString() : in) });
 	}
 
 	// as RPG Maker lists them: the game's files, then the RTP's
@@ -124,21 +246,60 @@ void FilePickerModel::open(const QString& folder, const QString& gamePath, const
 		[](const Entry& entry) { return QFileInfo(entry.path).suffix(); },
 		[](const Entry& entry) { return entry.rtp ? 1 : 0; });
 	// a file is always selected: the current one, else the first
-	m_current = rowOf(current);
-	if (m_current < 0 && !m_entries.isEmpty()) {
-		m_current = 0;
+	m_current = -1;
+	const QString key = FileFinder::ResourceKey(current);
+	for (int i = 0; i < m_entries.size() && m_current < 0 && !key.isEmpty(); ++i) {
+		if (FileFinder::ResourceKey(m_entries[i].name) == key) {
+			m_current = i;
+		}
+	}
+	const int given = m_current;
+	m_listed = -1;
+	// listFolder: the files of its folder, the first one selected without it
+	m_folders->show(given >= 0 ? m_entries[given].folder : 0);
+	if (m_current == given) {
+		updateCurrent();
+	}
+}
+
+void FilePickerModel::listFolder()
+{
+	if (m_listed == m_folders->m_current) {
+		// a folder was expanded or collapsed
+		return;
+	}
+	m_listed = m_folders->m_current;
+	const int before = m_current;
+	m_listing = true;
+	beginResetModel();
+	m_rows.clear();
+	for (int i = 0; i < m_entries.size(); ++i) {
+		if (m_folders->shows(m_entries[i].folder)) {
+			m_rows.append(i);
+		}
+	}
+	if (!m_rows.contains(m_current)) {
+		m_current = m_rows.isEmpty() ? -1 : m_rows.first();
 	}
 	endResetModel();
+	m_listing = false;
 	emit filesChanged();
-	updateCurrent();
+	if (m_current != before) {
+		// not chosen by its name: not played
+		stop();
+		updateCurrent();
+	} else {
+		// the same file, on another line
+		emit currentChanged();
+	}
 }
 
 void FilePickerModel::setCurrentRow(int row)
 {
-	if (row < 0 || row >= m_entries.size() || row == m_current) {
+	if (m_listing || row < 0 || row >= m_rows.size() || m_rows[row] == m_current) {
 		return;
 	}
-	m_current = row;
+	m_current = m_rows[row];
 	updateCurrent();
 	// like RPG Maker: while listening, the file chosen is played
 	if (playing()) {
@@ -146,13 +307,16 @@ void FilePickerModel::setCurrentRow(int row)
 	}
 }
 
+int FilePickerModel::currentRow() const
+{
+	return m_current < 0 ? -1 : static_cast<int>(m_rows.indexOf(m_current));
+}
+
 int FilePickerModel::rowOf(const QString& name) const
 {
-	if (name.isEmpty()) {
-		return -1;
-	}
-	for (int i = 0; i < m_entries.size(); ++i) {
-		if (m_entries[i].name.compare(name, Qt::CaseInsensitive) == 0) {
+	const QString key = FileFinder::ResourceKey(name);
+	for (int i = 0; i < m_rows.size() && !key.isEmpty(); ++i) {
+		if (FileFinder::ResourceKey(m_entries[m_rows[i]].name) == key) {
 			return i;
 		}
 	}
@@ -161,13 +325,16 @@ int FilePickerModel::rowOf(const QString& name) const
 
 int FilePickerModel::rowStartingWith(const QString& text, int from) const
 {
-	const int count = m_entries.size();
-	if (text.isEmpty() || count == 0) {
+	const int count = m_rows.size();
+	const QString key = FileFinder::ResourceKey(text);
+	if (key.isEmpty() || count == 0) {
 		return -1;
 	}
 	for (int i = 0; i < count; ++i) {
 		const int row = (std::max(0, from) + i) % count;
-		if (m_entries[row].name.startsWith(text, Qt::CaseInsensitive)) {
+		const Entry& entry = m_entries[m_rows[row]];
+		if (FileFinder::ResourceKey(fileName(entry)).startsWith(key)
+				|| QFileInfo(entry.path).fileName().startsWith(text, Qt::CaseInsensitive)) {
 			return row;
 		}
 	}
@@ -197,7 +364,7 @@ void FilePickerModel::updateCurrent()
 	if (!path.isEmpty()) {
 		const QImage image = m_type == FileFinder::FileType::Image ? ImageImport::loadImage(path) : QImage();
 		m_imageSize = image.size();
-		m_info = ResourceLibraryModel::fileInfo(path, currentIsRtp(), image).join(QLatin1Char('\n'));
+		m_info = ResourceLibraryModel::fileInfo(path, currentName(), currentIsRtp(), image).join(QLatin1Char('\n'));
 	}
 	emit currentChanged();
 }

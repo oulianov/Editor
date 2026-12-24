@@ -18,30 +18,145 @@
 #include "common/dbstring.h"
 #include "defines.h"
 #include "filefinder.h"
+#include <QHash>
+#include <QSet>
 #include <QThread>
 #include <filesystem>
 #include <system_error>
 
-QString FileFinder::Find(const QDir& dir, const QString& filename, FileFinder::FileType type, QDir::Filter filter) {
-	auto fn = [&](QStringList exts) -> QString {
-		for (const QString& ext: exts) {
-			QString file_to_find = filename + ext;
-			const auto& list = dir.entryList(filter);
-			for (const QString& item: list) {
+namespace {
+	/** The entry of a folder of that name, any case, with the first extension that has one */
+	QString findEntry(const QDir& dir, const QString& name, FileFinder::FileType type, QDir::Filter filter) {
+		const QStringList list = dir.entryList(filter);
+		for (const QString& ext : FileFinder::GetFiltersForType(type)) {
+			const QString file_to_find = name + ext;
+			for (const QString& item : list) {
 				if (item.compare(file_to_find, Qt::CaseInsensitive) == 0) {
-					return CombinePath(dir.absolutePath(), item);
+					return FileFinder::CombinePath(dir.absolutePath(), item);
 				}
 			}
 		}
-		return nullptr;
-	};
+		return QString();
+	}
 
-	return fn(GetFiltersForType(type));
+	/** The folder of that name in dir: as it is written (not listed: most often), else any case; empty when none */
+	QString findFolder(const QString& dir, const QString& name) {
+		const QString path = FileFinder::CombinePath(dir, name);
+		return QFileInfo(path).isDir() ? path
+			: findEntry(QDir(dir), name, FileFinder::FileType::Default, QDir::Dirs);
+	}
+
+	/** The entry of a path from dir, any case at each level */
+	QString findPath(QString dir, QStringList parts, FileFinder::FileType type, QDir::Filter filter) {
+		if (parts.isEmpty()) {
+			return QString();
+		}
+		const QString name = parts.takeLast();
+		for (const QString& part : parts) {
+			dir = findFolder(dir, part);
+			if (dir.isEmpty()) {
+				return QString();
+			}
+		}
+		return findEntry(QDir(dir), name, type, filter);
+	}
+
+	bool hasFolders(const QString& name) {
+		return name.contains(QLatin1Char('/')) || name.contains(FileFinder::Separator);
+	}
+
+	/** A file whose own name has a \ (Linux and macOS allow it), else empty */
+	QString findOwnName(const QDir& dir, const QString& name, FileFinder::FileType type, QDir::Filter filter) {
+#ifdef Q_OS_WIN
+		constexpr bool allowed = false;
+#else
+		constexpr bool allowed = true;
+#endif
+		return allowed && !name.contains(QLatin1Char('/')) ? findEntry(dir, name, type, filter) : QString();
+	}
+}
+
+QString FileFinder::Find(const QDir& dir, const QString& filename, FileFinder::FileType type, QDir::Filter filter) {
+	if (!hasFolders(filename)) {
+		return findEntry(dir, filename, type, filter);
+	}
+	const QString found = findOwnName(dir, filename, type, filter);
+	return found.isEmpty() ? findPath(dir.absolutePath(), SplitPath(filename), type, filter) : found;
 }
 
 QString FileFinder::Find(const QDir& baseDir, const QString& subDir, const QString& filename, FileType type, QDir::Filter filter) {
-	QString dir = CombinePath(baseDir.absolutePath(), subDir);
-	return Find(dir, filename, type, filter);
+	const QString dir = findFolder(baseDir.absolutePath(), subDir);
+	if (!hasFolders(filename)) {
+		return dir.isEmpty() ? QString() : findEntry(QDir(dir), filename, type, filter);
+	}
+	const QString found = dir.isEmpty() ? QString() : findOwnName(QDir(dir), filename, type, filter);
+	// from the base: ..\Picture\Sky leaves the folder, as in the Player
+	return found.isEmpty() ? findPath(baseDir.absolutePath(), SplitPath(subDir + QLatin1Char('/') + filename), type, filter) : found;
+}
+
+QStringList FileFinder::SplitPath(const QString& path) {
+	QStringList parts;
+	for (const QString& part : QString(path).replace(Separator, QLatin1Char('/')).split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
+		if (part == QLatin1String("..")) {
+			if (!parts.isEmpty()) {
+				parts.removeLast();
+			}
+		} else if (part != QLatin1String(".")) {
+			parts << part;
+		}
+	}
+	return parts;
+}
+
+QString FileFinder::ResourceKey(const QString& name) {
+	return name.toLower().replace(Separator, QLatin1Char('/'));
+}
+
+FileFinder::Resources FileFinder::ListResources(const QStringList& folders, const QStringList& extensions) {
+	Resources found;
+	QHash<QString, qsizetype> files;
+	QSet<QString> subfolders;
+	for (int source = 0; source < folders.size(); ++source) {
+		if (folders[source].isEmpty()) {
+			continue;
+		}
+		// the folder, then its subfolders as they are met: "", "heroes\", "heroes\old\"
+		QStringList names{QString()};
+		QStringList paths{folders[source]};
+		while (!paths.isEmpty()) {
+			const QString prefix = names.takeFirst();
+			for (const QFileInfo& info : QDir(paths.takeFirst()).entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
+				if (info.isDir()) {
+					// not the links: a loop would not end, and the export leaves them out
+					if (info.isSymLink()) {
+						continue;
+					}
+					const QString name = prefix + info.fileName();
+					names << name + Separator;
+					paths << info.absoluteFilePath();
+					if (const QString key = ResourceKey(name); !subfolders.contains(key)) {
+						subfolders.insert(key);
+						found.folders.append({ name, info, source, 0 });
+					}
+					continue;
+				}
+				const int rank = info.suffix().isEmpty() ? -1 : static_cast<int>(extensions.indexOf(QLatin1Char('.') + info.suffix().toLower()));
+				if (rank < 0) {
+					continue;
+				}
+				const Resource file{ prefix + info.completeBaseName(), info, source, rank };
+				const QString key = ResourceKey(file.name);
+				const auto it = files.constFind(key);
+				if (it == files.constEnd()) {
+					files.insert(key, found.files.size());
+					found.files.append(file);
+				} else if (found.files[*it].source == source && rank < found.files[*it].rank) {
+					found.files[*it] = file;
+				}
+			}
+		}
+	}
+	return found;
 }
 
 FileFinder::ProjectType FileFinder::GetProjectType(const QDir& directory) {

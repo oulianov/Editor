@@ -22,7 +22,6 @@
 #include <QFileInfo>
 #include <QSettings>
 #include <algorithm>
-#include <map>
 
 #include <lcf/rpg/system.h>
 
@@ -41,26 +40,6 @@ using Section = AudioListModel::Section;
 QString formatOf(const QString& path) {
 	const QString suffix = QFileInfo(path).suffix().toUpper();
 	return suffix == QLatin1String("MID") ? QStringLiteral("MIDI") : suffix;
-}
-
-/** The audio files of a folder, by lower case base name (what RPG Maker searches) */
-std::map<QString, QString> audioFiles(const QString& dir, const QStringList& suffixes) {
-	std::map<QString, QString> files;
-	if (dir.isEmpty()) {
-		return files;
-	}
-	for (const QFileInfo& info : QDir(dir).entryInfoList(QDir::Files | QDir::Readable)) {
-		if (suffixes.contains('.' + info.suffix().toLower())) {
-			// a.mid and a.wav: the first in RPG Maker's order wins, like Project::findFile
-			const QString key = info.completeBaseName().toLower();
-			auto found = files.find(key);
-			if (found == files.end() || suffixes.indexOf('.' + info.suffix().toLower())
-					< suffixes.indexOf('.' + QFileInfo(found->second).suffix().toLower())) {
-				files[key] = info.absoluteFilePath();
-			}
-		}
-	}
-	return files;
 }
 
 // The music and sound effects of the System tab of the database
@@ -285,9 +264,9 @@ void AudioListModel::setFilter(const QString& text) {
 
 void AudioListModel::applyFilter() {
 	m_rows.clear();
-	const QString text = m_filter.trimmed();
+	const QString text = FileFinder::ResourceKey(m_filter.trimmed());
 	for (int i = 0; i < m_entries.size(); ++i) {
-		if (text.isEmpty() || m_entries[i].name.contains(text, Qt::CaseInsensitive)) {
+		if (text.isEmpty() || FileFinder::ResourceKey(m_entries[i].name).contains(text)) {
 			m_rows.append(i);
 		}
 	}
@@ -413,30 +392,24 @@ void AudioLibraryModel::fill(Kind kind) {
 	}
 	const QString folder = kind == Kind::Music ? QStringLiteral(MUSIC) : QStringLiteral(SOUND);
 	const auto type = kind == Kind::Music ? FileFinder::FileType::Music : FileFinder::FileType::Sound;
-	const QStringList suffixes = FileFinder::GetFiltersForType(type);
 
 	// The game's files, then the RTP's not replaced by one of the game (the game uses its own),
 	// those of the first RTP folder before those of the next ones
-	const QString gameDir = FileFinder::Find(QDir(m_gamePath), folder, FileFinder::FileType::Default, QDir::Dirs);
-	auto files = audioFiles(gameDir, suffixes);
-	const int gameCount = static_cast<int>(files.size());
-	std::map<QString, bool> fromRtp;
+	QStringList dirs{ FileFinder::Find(QDir(m_gamePath), folder, FileFinder::FileType::Default, QDir::Dirs) };
 	for (const QString& rtp : m_rtpPaths) {
-		const QString rtpDir = FileFinder::Find(QDir(rtp), folder, FileFinder::FileType::Default, QDir::Dirs);
-		for (const auto& [key, path] : audioFiles(rtpDir, suffixes)) {
-			if (files.emplace(key, path).second) {
-				fromRtp[key] = true;
-			}
-		}
+		dirs << FileFinder::Find(QDir(rtp), folder, FileFinder::FileType::Default, QDir::Dirs);
 	}
 
 	// sorted by the list (setEntries)
 	QList<AudioListModel::Entry> entries;
-	for (const auto& [key, path] : files) {
+	int gameCount = 0;
+	int rtpCount = 0;
+	for (const FileFinder::Resource& file : FileFinder::ListResources(dirs, FileFinder::GetFiltersForType(type)).files) {
 		AudioListModel::Entry line;
-		line.name = QFileInfo(path).completeBaseName();
-		line.path = path;
-		line.origin = fromRtp.count(key) > 0 ? Origin::Rtp : Origin::Game;
+		line.name = file.name;
+		line.path = file.file.absoluteFilePath();
+		line.origin = file.source > 0 ? Origin::Rtp : Origin::Game;
+		++(file.source > 0 ? rtpCount : gameCount);
 		entries.append(line);
 	}
 
@@ -447,6 +420,7 @@ void AudioLibraryModel::fill(Kind kind) {
 		}
 		// the game's file first, then the RTP's (as Project::findFile)
 		QString path = FileFinder::Find(QDir(m_gamePath), folder, file.name, type);
+		const bool inGame = !path.isEmpty();
 		for (const QString& rtp : m_rtpPaths) {
 			if (path.isEmpty()) {
 				path = FileFinder::Find(QDir(rtp), folder, file.name, type);
@@ -455,9 +429,7 @@ void AudioLibraryModel::fill(Kind kind) {
 		AudioListModel::Entry line;
 		line.name = QStringLiteral("%1: %2").arg(QCoreApplication::translate("JukeboxDialog", file.label), file.name);
 		line.path = path;
-		line.origin = path.isEmpty() ? Origin::Missing
-			: QFileInfo(path).absolutePath() != QFileInfo(gameDir).absoluteFilePath() ? Origin::Rtp
-			: Origin::Game;
+		line.origin = path.isEmpty() ? Origin::Missing : inGame ? Origin::Game : Origin::Rtp;
 		line.section = Section::System;
 		line.settings = true;
 		line.fadein = file.fadein;
@@ -466,7 +438,7 @@ void AudioLibraryModel::fill(Kind kind) {
 		line.balance = file.balance;
 		entries.append(line);
 	}
-	lines->setEntries(entries, gameCount, static_cast<int>(files.size()) - gameCount);
+	lines->setEntries(entries, gameCount, rtpCount);
 }
 
 AudioLibraryModel::Kind AudioLibraryModel::kind() const {

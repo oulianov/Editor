@@ -18,6 +18,10 @@
 #pragma once
 
 #include <QDir>
+#include <QFileInfo>
+#include <QList>
+#include <QString>
+#include <QStringList>
 
 namespace FileFinder {
 	enum class FileType {
@@ -37,8 +41,54 @@ namespace FileFinder {
 		Legacy
 	};
 
+	/**
+	 * Between the subfolders and the file in the names of the data
+	 * ("heroes\Alex" in CharSet): RPG_RT.exe joins the paths of Windows with
+	 * it; EasyRPG Player reads it and / on every system. The names chosen in
+	 * the Editor have it, both are read.
+	 */
+	inline constexpr QLatin1Char Separator('\\');
+
+	/**
+	 * The file of a folder named as in the data, whatever its case, with the
+	 * first extension of its type that has one; empty when there is none. The
+	 * name can have subfolders ("heroes\Alex", "heroes/Alex"), .. does not
+	 * leave the folder (the base folder, with a subDir), as in the Player.
+	 */
 	QString Find(const QDir& directory, const QString& filename, FileType type = FileType::Default, QDir::Filter filter = QDir::Files);
 	QString Find(const QDir& baseDir, const QString& subDir, const QString& filename, FileType type = FileType::Default, QDir::Filter filter = QDir::Files);
+
+	/** The folders and the file of a name of the data, .. resolved as the Player does (never out of the first folder) */
+	QStringList SplitPath(const QString& path);
+	/** The same for two names of the same file: any case, / or \ */
+	QString ResourceKey(const QString& name);
+
+	/** A file (or a subfolder) of a resource folder: CharSet, Music... */
+	struct Resource {
+		/** As the data names it: without its extension, after its subfolders ("heroes\Alex") */
+		QString name;
+		QFileInfo file;
+		/** The folder listed it is in, by its place in the list */
+		int source = 0;
+		/** Its extension's place in the order the Player tries them */
+		int rank = 0;
+	};
+	struct Resources {
+		QList<Resource> files;
+		/** The subfolders at every level, the empty ones too */
+		QList<Resource> folders;
+	};
+
+	/**
+	 * The files of a resource folder with those of its subfolders, one per
+	 * name: those of the first folder (the game's) hide the ones of the next
+	 * folders (the RTP's); in one folder, the extension the Player tries first
+	 * wins
+	 *
+	 * @param folders The folder in the game, then in each RTP (empty: none there)
+	 * @param extensions Those of its files, in the Player's order (".bmp", ".png"...)
+	 */
+	Resources ListResources(const QStringList& folders, const QStringList& extensions);
 
 	ProjectType GetProjectType(const QDir& directory);
 

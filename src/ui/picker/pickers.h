@@ -46,7 +46,8 @@ namespace lcf::rpg {
 namespace Pickers {
 	using Preview = FilePickerModel::Preview;
 
-	/** A file (its name, without its extension) and what is chosen with it */
+	/** A file (its name as the data has it: without its extension, after its
+	 *  subfolders, "heroes\Alex") and what is chosen with it */
 	struct FileChoice {
 		QString name;
 		/** The character of a CharSet, the face of a FaceSet */
@@ -199,6 +200,15 @@ public:
 	}
 signals:
 	void applied(const QVariant& value);
+};
+
+/** The folder and the subfolders of a file picker (Ez.FilePickerModel.folders) */
+struct FilePickerFoldersForeign
+{
+	Q_GADGET
+	QML_FOREIGN(FilePickerFolders)
+	QML_NAMED_ELEMENT(FilePickerFolders)
+	QML_UNCREATABLE("The folders are a picker's")
 };
 
 /** The model of the file pickers (PickerBase.qml, made by Pickers::pickFile): its enums, Ez.FilePickerModel.CharSet... */

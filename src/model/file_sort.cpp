@@ -19,6 +19,7 @@
 #include <QSettings>
 #include <QStringList>
 #include <iterator>
+#include "common/filefinder.h"
 
 namespace {
 	const char* const kColumnNames[] = { "name", "format", "source" };
@@ -48,6 +49,24 @@ FileSort FileSort::clicked(const QString& column) const
 	}
 	const Column chosen = static_cast<Column>(found);
 	return chosen == m_column ? FileSort(m_column, !m_ascending) : FileSort(chosen, true);
+}
+
+int FileSort::compareNames(const QCollator& collator, QStringView a, QStringView b)
+{
+	for (;;) {
+		const qsizetype folder_a = a.indexOf(FileFinder::Separator);
+		const qsizetype folder_b = b.indexOf(FileFinder::Separator);
+		if (folder_a < 0 && folder_b < 0) {
+			return collator.compare(a, b);
+		} else if (folder_a < 0 || folder_b < 0) {
+			return folder_a < 0 ? -1 : 1;
+		}
+		if (const int order = collator.compare(a.left(folder_a), b.left(folder_b)); order != 0) {
+			return order;
+		}
+		a = a.mid(folder_a + 1);
+		b = b.mid(folder_b + 1);
+	}
 }
 
 FileSort FileSort::load(const QString& key)

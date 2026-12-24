@@ -74,43 +74,28 @@ FileFinder::FileType typeOf(const QString& folder)
 }
 
 /**
- * The files of the folders of a game or of the RTP, by lowercase name, as
+ * The files of the folders of a game or of the RTP with their subfolders, as
  * the Player finds them: whatever the case, the extension given or tried.
+ * A file is given by its path from the base, its resource folder as asked
+ * ("CharSet/heroes/Alex.png").
  */
 class ResourceIndex
 {
 public:
 	explicit ResourceIndex(const QString& base) : m_base(base) {}
 
-	/** The real name of the folder in the base, empty if none */
-	QString folder(const QString& name)
-	{
-		if (m_base.isEmpty()) {
-			return QString();
-		}
-		if (!m_folders.contains(name.toLower())) {
-			QString real;
-			for (const QString& entry : QDir(m_base).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
-				if (entry.compare(name, Qt::CaseInsensitive) == 0) {
-					real = entry;
-					break;
-				}
-			}
-			m_folders.insert(name.toLower(), real);
-		}
-		return m_folders.value(name.toLower());
-	}
-
-	/** The files of a folder: lowercase name -> real name */
+	/** The files of a folder: lowercase path from the folder -> path from the base */
 	const QHash<QString, QString>& files(const QString& folder_name)
 	{
 		const QString key = folder_name.toLower();
 		if (!m_files.contains(key)) {
 			QHash<QString, QString> files;
-			const QString real = folder(folder_name);
-			if (!real.isEmpty()) {
-				for (const QString& file : QDir(m_base + QLatin1Char('/') + real).entryList(QDir::Files)) {
-					files.insert(file.toLower(), file);
+			if (const QString real = realFolder(folder_name); !real.isEmpty()) {
+				const QDir dir(real);
+				QDirIterator it(real, QDir::Files, QDirIterator::Subdirectories);
+				while (it.hasNext()) {
+					const QString file = dir.relativeFilePath(it.next());
+					files.insert(file.toLower(), folder_name + QLatin1Char('/') + file);
 				}
 			}
 			m_files.insert(key, files);
@@ -118,11 +103,16 @@ public:
 		return m_files[key];
 	}
 
-	/** The real file name of a resource, empty if not there */
+	/** The file of a resource named as in the data ("heroes\Alex"), empty if not there */
 	QString find(const QString& folder_name, const QString& name)
 	{
-		const auto& list = files(folder_name);
-		const QString lower = name.toLower();
+		QStringList parts = FileFinder::SplitPath(folder_name + QLatin1Char('/') + name);
+		if (parts.size() < 2) {
+			return QString();
+		}
+		const QString folder = parts.takeFirst();
+		const QString lower = parts.join(QLatin1Char('/')).toLower();
+		const auto& list = files(folder);
 		for (const QString& ext : FileFinder::GetFiltersForType(typeOf(folder_name))) {
 			auto it = list.constFind(lower + ext);
 			if (it != list.constEnd()) {
@@ -133,12 +123,36 @@ public:
 		return list.value(lower);
 	}
 
-	QString path(const QString& folder_name, const QString& file) const
+	/** A file found here, on the disk */
+	QString path(const QString& file)
 	{
-		return m_base + QLatin1Char('/') + m_folders.value(folder_name.toLower()) + QLatin1Char('/') + file;
+		return realFolder(file.section(QLatin1Char('/'), 0, 0)) + QLatin1Char('/') + file.section(QLatin1Char('/'), 1);
+	}
+
+	/** Where a file of another base goes in this one: in the folders it already has, whatever their case */
+	QString place(const QString& file)
+	{
+		QStringList parts = file.split(QLatin1Char('/'));
+		QString dir = realFolder(parts.first());
+		for (qsizetype i = 0; i + 1 < parts.size() && !dir.isEmpty(); ++i) {
+			parts[i] = QFileInfo(dir).fileName();
+			dir = i + 2 < parts.size() ? FileFinder::Find(QDir(dir), parts[i + 1], FileFinder::FileType::Default, QDir::Dirs) : QString();
+		}
+		return parts.join(QLatin1Char('/'));
 	}
 
 private:
+	/** The folder in the base, empty if none */
+	QString realFolder(const QString& name)
+	{
+		const QString key = name.toLower();
+		if (!m_folders.contains(key)) {
+			m_folders.insert(key, m_base.isEmpty() ? QString()
+				: FileFinder::Find(QDir(m_base), name, FileFinder::FileType::Default, QDir::Dirs));
+		}
+		return m_folders.value(key);
+	}
+
 	QString m_base;
 	QHash<QString, QString> m_folders;
 	QHash<QString, QHash<QString, QString>> m_files;
@@ -465,15 +479,14 @@ bool GameExporter::prepare()
 		rtps.emplace_back(QDir(folder).absolutePath());
 	}
 	QStringList from_rtp;
-	auto addRtp = [&](ResourceIndex& rtp, const QString& folder, const QString& file) {
-		const QString game_folder = game.folder(folder).isEmpty() ? folder : game.folder(folder);
-		const QString path = game_folder + QLatin1Char('/') + file;
+	auto addRtp = [&](ResourceIndex& rtp, const QString& file) {
+		const QString path = game.place(file);
 		if (from_rtp.contains(path, Qt::CaseInsensitive)) {
 			return;
 		}
 		from_rtp << path;
 		if (m_settings.include_rtp) {
-			m_files << PlannedFile{ rtp.path(folder, file), path };
+			m_files << PlannedFile{ rtp.path(file), path };
 			log(tr("RTP file added: %1").arg(path), Added);
 		}
 	};
@@ -489,27 +502,32 @@ bool GameExporter::prepare()
 			for (ResourceIndex& rtp : rtps) {
 				const QString file = rtp.find(f.key(), name);
 				if (!file.isEmpty()) {
-					addRtp(rtp, f.key(), file);
+					addRtp(rtp, file);
 					found = true;
 					break;
 				}
 			}
 			if (!found) {
-				missing << f.key() + QLatin1Char('/') + name;
+				missing << f.key() + QLatin1Char('/') + QString(name).replace(FileFinder::Separator, QLatin1Char('/'));
 			}
 		}
 	}
 	// picture names completed by a variable: every RTP picture starting the same way
 	for (auto f = refs.filePrefixes.constBegin(); f != refs.filePrefixes.constEnd(); ++f) {
-		for (const QString& prefix : f.value()) {
+		for (const QString& given : f.value()) {
+			const QString prefix = FileFinder::ResourceKey(given);
 			QSet<QString> taken;
 			for (ResourceIndex& rtp : rtps) {
-				for (const QString& file : rtp.files(f.key())) {
-					const QString name = QFileInfo(file).completeBaseName();
-					if (file.startsWith(prefix, Qt::CaseInsensitive) && game.find(f.key(), name).isEmpty()
-							&& !taken.contains(name.toLower())) {
-						taken.insert(name.toLower());
-						addRtp(rtp, f.key(), file);
+				const auto& files = rtp.files(f.key());
+				for (auto file = files.constBegin(); file != files.constEnd(); ++file) {
+					// in the subfolder of the prefix, not under it: the variable is a number
+					if (!file.key().startsWith(prefix) || file.key().indexOf(QLatin1Char('/'), prefix.size()) >= 0) {
+						continue;
+					}
+					const QString name = file.key().left(file.key().lastIndexOf(QLatin1Char('.')));
+					if (game.find(f.key(), name).isEmpty() && !taken.contains(name)) {
+						taken.insert(name);
+						addRtp(rtp, file.value());
 					}
 				}
 			}

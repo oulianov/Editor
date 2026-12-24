@@ -13,6 +13,11 @@ import org.easyrpg.editor as Ez
  * text), the current one highlighted, dense as RPG Maker's lists. The
  * current row is the one clicked or reached with the keys (picked);
  * activated: a double-click or Return on a row.
+ *
+ * With a depthRole the lines are those of a tree: indented by their depth,
+ * with an arrow on the ones holding others (the roles hasChildren and
+ * expanded of the model), which expands or collapses them (toggled), as a
+ * double-click and the right and left arrow keys.
  */
 Rectangle {
     id: root
@@ -33,11 +38,17 @@ Rectangle {
      * from on (wrapping), -1 for none. null: no search
      */
     property var findRow: null
+    /** The role of the depth of a line in a tree, 0 at the top; "": a plain list */
+    property string depthRole: ""
+    readonly property bool tree: depthRole !== ""
+
     /** The letters typed so far (a pause starts a new search) */
     property string typed: ""
 
     signal picked(int row)
     signal activated(int row)
+    /** A line of a tree is to be expanded or collapsed */
+    signal toggled(int row, bool expanded)
 
     /** Shows a row, in the middle of the list when it was not shown */
     function show(row) {
@@ -65,7 +76,7 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 1
         clip: true
-        focus: true
+        focus: !root.tree
         activeFocusOnTab: true
         keyNavigationEnabled: true
         highlightMoveDuration: 0
@@ -87,6 +98,18 @@ Rectangle {
         }
         Keys.onReturnPressed: root.activated(currentIndex)
         Keys.onEnterPressed: root.activated(currentIndex)
+        Keys.onRightPressed: event => {
+            event.accepted = root.tree
+            if (root.tree) {
+                root.toggled(currentIndex, true)
+            }
+        }
+        Keys.onLeftPressed: event => {
+            event.accepted = root.tree
+            if (root.tree) {
+                root.toggled(currentIndex, false)
+            }
+        }
         Keys.onPressed: event => {
             if (!root.findRow || event.text === "" || event.text.charCodeAt(0) < 32
                     || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
@@ -113,6 +136,8 @@ Rectangle {
             required property var model
             readonly property bool highlighted: ListView.isCurrentItem
             readonly property string text: model[root.textRole] ?? ""
+            /** Of a tree: as the location picker's */
+            readonly property int indent: root.tree ? 14 * (model[root.depthRole] + 1) : 0
 
             width: ListView.view.width - (bar.visible ? bar.width : 0)
             height: label.implicitHeight + 2
@@ -126,8 +151,8 @@ Rectangle {
             }
             Text {
                 id: label
-                x: 4
-                width: parent.width - 8
+                x: 4 + line.indent
+                width: parent.width - 8 - line.indent
                 anchors.verticalCenter: parent.verticalCenter
                 text: line.text
                 elide: Text.ElideRight
@@ -140,7 +165,23 @@ Rectangle {
                     list.forceActiveFocus()
                     list.currentIndex = line.index
                 }
-                onDoubleClicked: root.activated(line.index)
+                onDoubleClicked: root.tree ? root.toggled(line.index, !line.model.expanded) : root.activated(line.index)
+            }
+            // the arrow of a line holding others
+            Text {
+                x: line.indent - width
+                width: 14
+                height: parent.height
+                visible: root.tree && line.model.hasChildren
+                text: visible && line.model.expanded ? "▾" : "▸"
+                font: Ez.Metrics.font
+                color: label.color
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.toggled(line.index, !line.model.expanded)
+                }
             }
         }
     }

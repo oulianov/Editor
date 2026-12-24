@@ -19,6 +19,7 @@
 
 #include <QCollator>
 #include <QString>
+#include <QStringView>
 #include <algorithm>
 
 /**
@@ -26,7 +27,8 @@
  * pickers): by one of its columns, then by name (natural, any case, as the
  * file windows of the systems). The default is RPG Maker 2003's: the game's
  * own files, then the RTP's. A column reversed keeps the names of each of
- * its groups in order; only the Name column reverses the names.
+ * its groups in order; only the Name column reverses the names. The names
+ * with subfolders ("heroes\Alex") come after the files beside their folder.
  */
 class FileSort
 {
@@ -71,12 +73,15 @@ public:
 			if (order != 0) {
 				return order * sign < 0;
 			}
-			order = collator.compare(name(a), name(b));
+			order = compareNames(collator, name(a), name(b));
 			return (m_column == Column::Name ? order * sign : order) < 0;
 		});
 	}
 
 private:
+	/** Two names: folder by folder, the files of a folder before those of its subfolders */
+	static int compareNames(const QCollator& collator, QStringView a, QStringView b);
+
 	Column m_column = Column::Source;
 	bool m_ascending = true;
 };

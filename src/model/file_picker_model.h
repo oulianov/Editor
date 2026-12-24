@@ -18,6 +18,7 @@
 #pragma once
 
 #include <QAbstractListModel>
+#include <QHash>
 #include <QList>
 #include <QSize>
 #include <QString>
@@ -26,11 +27,87 @@
 class AudioPlayer;
 
 /**
+ * The folder a picker lists and its subfolders (of the game and of the
+ * RTP), as the lines of a list indented by their depth, each with the
+ * number of its files (those of its subfolders too: what the list of the
+ * picker shows for it). The current one is the folder shown.
+ */
+class FilePickerFolders : public QAbstractListModel
+{
+	Q_OBJECT
+	/** The line of the folder shown */
+	Q_PROPERTY(int currentRow READ currentRow WRITE setCurrentRow NOTIFY currentRowChanged)
+
+public:
+	enum Role {
+		/** 0: the folder of the game (DisplayRole: "heroes [12]") */
+		DepthRole = Qt::UserRole + 1,
+		HasChildrenRole,
+		ExpandedRole,
+		/** Only the RTP has it */
+		RtpRole,
+	};
+
+	// QAbstractItemModel
+	int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+	QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+	QHash<int, QByteArray> roleNames() const override;
+
+	int currentRow() const;
+	void setCurrentRow(int row);
+	/** Expands or collapses the folder of a line; one collapsed on the folder shown is shown instead */
+	Q_INVOKABLE void setExpanded(int row, bool expanded);
+
+signals:
+	void currentRowChanged();
+
+private:
+	friend class FilePickerModel;
+	explicit FilePickerFolders(QObject* parent);
+
+	struct Folder {
+		/** From the first one, as the names of the data ("heroes\old"); the first one: its own name */
+		QString path;
+		int parent = -1;
+		int depth = 0;
+		int files = 0;
+		bool rtp = false;
+		bool expanded = false;
+		bool children = false;
+	};
+
+	/** The folder and its subfolders (FileFinder::ListResources), collapsed, the first one shown */
+	void setFolders(const QString& name, QList<FileFinder::Resource> subfolders);
+	/** One file more in a folder ("" the first one, "heroes\old"): the folder */
+	int addFile(const QString& folder);
+	/** Shows a folder, with the ones it is in expanded */
+	void show(int folder);
+	/** The folder is the one shown or in it */
+	bool shows(int folder) const;
+	bool isIn(int folder, int parent) const;
+	void updateRows();
+
+	/** A folder comes after the one it is in */
+	QList<Folder> m_folders;
+	/** By FileFinder::ResourceKey */
+	QHash<QString, int> m_index;
+	QList<int> m_rows;
+	int m_current = 0;
+	/** The lines are changing: the view's current line is not a choice */
+	bool m_updating = false;
+};
+
+/**
  * A resource picker without its window (the "..." of a graphic, a music, a
  * movie): the files of a folder of the game and of the RTP, one per name
  * (the game's hide the RTP's, the extension the Player tries first wins),
  * the game's first, then the RTP's, as RPG Maker lists them, each sorted
  * as the file windows of the systems (natural, any case).
+ *
+ * The files of the subfolders too, named as the data does ("heroes\Alex",
+ * FileFinder::Separator): the list shows those of the folder chosen in
+ * folders, its own then its subfolders' by their path from it. It opens on
+ * the folder of the current file.
  *
  * A file of the list is always selected: the current one, else the first
  * of the list (no file yet, or a missing one).
@@ -43,9 +120,12 @@ class FilePickerModel : public QAbstractListModel
 	Q_OBJECT
 	/** The folder of the game listed (CharSet...) */
 	Q_PROPERTY(QString folder READ folder NOTIFY filesChanged)
+	/** The folder and its subfolders; the picker shows them when it has some */
+	Q_PROPERTY(FilePickerFolders* folders READ folders CONSTANT)
+	Q_PROPERTY(bool hasSubfolders READ hasSubfolders NOTIFY filesChanged)
 	Q_PROPERTY(Preview preview READ preview CONSTANT)
 	Q_PROPERTY(int currentRow READ currentRow WRITE setCurrentRow NOTIFY currentChanged)
-	/** The file selected, without its extension (as the data names it); empty when none */
+	/** The file selected as the data names it: without its extension, after its subfolders; empty when none */
 	Q_PROPERTY(QString currentName READ currentName NOTIFY currentChanged)
 	Q_PROPERTY(QString currentPath READ currentPath NOTIFY currentChanged)
 	Q_PROPERTY(bool currentIsRtp READ currentIsRtp NOTIFY currentChanged)
@@ -97,9 +177,9 @@ public:
 	Q_ENUM(Preview)
 
 	enum Role {
-		/** Without its extension ("Actor1") */
+		/** As the data names it ("Actor1", "heroes\Alex") */
 		NameRole = Qt::UserRole + 1,
-		/** With its extension ("Actor1.png"; DisplayRole: "Actor1.png (RTP)" for the RTP's) */
+		/** From the folder shown, with its extension ("Actor1.png"; DisplayRole: "Actor1.png (RTP)" for the RTP's) */
 		FileNameRole,
 		PathRole,
 		/** A file of the RTP, not of the game */
@@ -121,20 +201,23 @@ public:
 	 * @param folder The folder of the game (CharSet...), which says the kind of files
 	 * @param gamePath The folder of the game (empty: none)
 	 * @param rtpPaths The RTP folders, in order: the first one having a file gives it
-	 * @param current The file of the data, without its extension
+	 * @param current The file of the data
 	 */
 	void open(const QString& folder, const QString& gamePath, const QStringList& rtpPaths, const QString& current);
 
 	QString folder() const { return m_folder; }
+	FilePickerFolders* folders() const { return m_folders; }
+	bool hasSubfolders() const { return m_folders->m_folders.size() > 1; }
 	Preview preview() const { return m_preview; }
 	/** The kind of files listed (from the folder) */
 	FileFinder::FileType fileType() const { return m_type; }
 
-	int currentRow() const { return m_current; }
+	int currentRow() const;
 	void setCurrentRow(int row);
 	/** The row of a file (any case), -1 when it is not listed */
 	Q_INVOKABLE int rowOf(const QString& name) const;
-	/** The first row from the row from on (wrapping) whose file starts with text (any case), -1 when none */
+	/** The first row from the row from on (wrapping) whose file starts with text (any case), its path
+	 *  from the folder shown or its own name; -1 when none */
 	Q_INVOKABLE int rowStartingWith(const QString& text, int from) const;
 	QString currentName() const;
 	QString currentPath() const;
@@ -181,20 +264,30 @@ private:
 		QString name;
 		QString path;
 		bool rtp = false;
-		/** The extension's place in the Player's order */
-		int rank = 0;
-		/** The folder it is in: 0 the game's, then the RTP's in order */
-		int source = 0;
+		/** In m_folders */
+		int folder = 0;
 	};
 
+	/** With its extension, from the folder shown */
+	QString fileName(const Entry& entry) const;
+	/** The files of the folder shown: the same one selected, else the first */
+	void listFolder();
 	void updateCurrent();
 	AudioPlayer* player();
 
 	Preview m_preview;
 	FileFinder::FileType m_type = FileFinder::FileType::Image;
 	QString m_folder;
+	FilePickerFolders* m_folders;
+	/** Every file; the rows: those of the folder shown */
 	QList<Entry> m_entries;
+	QList<int> m_rows;
+	/** In m_entries */
 	int m_current = -1;
+	/** The folder the rows are of, in m_folders */
+	int m_listed = -1;
+	/** The rows are changing: the view's current line is not a choice */
+	bool m_listing = false;
 	QString m_info;
 	QSize m_imageSize;
 

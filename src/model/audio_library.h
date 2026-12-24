@@ -47,7 +47,8 @@ public:
 	Q_ENUM(Section)
 
 	enum Role {
-		/** The file's name; "Battle: Battle1" for the database's (DisplayRole too) */
+		/** The file's name, after its subfolders ("Variated\cardplace1");
+		 *  "Battle: Battle1" for the database's (DisplayRole too) */
 		NameRole = Qt::UserRole + 1,
 		/** Empty when the game and the RTP have no such file */
 		PathRole,
