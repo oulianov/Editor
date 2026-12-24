@@ -261,11 +261,17 @@ qreal MapEditor::snapScale(qreal scale) const
 }
 
 namespace {
+	/** The power of two nearest to a scale in device pixels */
+	double powerDevice(double device)
+	{
+		return std::exp2(std::round(std::log2(std::clamp(device, 1.0 / 8, 16.0))));
+	}
+
 	/** The device scale of the 3/4 ratio: halfway between the 1/2 and 1/1
 	 *  ones, three times a power of two (whole pixels, sharp too) */
 	double threeQuarterDevice(qreal dpr)
 	{
-		return 1.5 * std::exp2(std::round(std::log2(MapEditor::HalfRatio * dpr)));
+		return 1.5 * powerDevice(MapEditor::HalfRatio * dpr);
 	}
 }
 
@@ -277,16 +283,19 @@ qreal MapEditor::snappedScale(qreal scale, qreal device_pixel_ratio)
 	// ratio
 	const qreal dpr = device_pixel_ratio > 0 ? device_pixel_ratio : 1.0;
 	const double device = std::clamp(scale * dpr, 1.0 / 8, 16.0);
-	const double power = std::exp2(std::round(std::log2(device)));
+	const double power = powerDevice(device);
 	const double three = threeQuarterDevice(dpr);
 	return (std::abs(std::log2(device / three)) < std::abs(std::log2(device / power)) ? three : power) / dpr;
 }
 
 qreal MapEditor::ratioScale(qreal ratio) const
 {
-	// the 3/4 ratio: itself where the screen's scaling rounds 3 elsewhere
+	// each ratio its own scale: the 3/4 one, a power of two for the others.
+	// Not snapScale, which rounds 1/2 to 3/4 on a screen scaled at 125 %,
+	// and 1/1 at 150 %: the steps of the zoom then stopped there
 	const qreal dpr = m_devicePixelRatio > 0 ? m_devicePixelRatio : 1.0;
-	return ratio > HalfRatio && ratio < FullRatio ? threeQuarterDevice(dpr) / dpr : snapScale(ratio);
+	const bool three = ratio > HalfRatio && ratio < FullRatio;
+	return (three ? threeQuarterDevice(dpr) : powerDevice(ratio * dpr)) / dpr;
 }
 
 qreal MapEditor::devicePixelRatio() const
@@ -727,6 +736,14 @@ void MapEditor::onDoubleClick(int x, int y, Qt::MouseButton button)
 			m_picking = true;
 			updateBrush();
 		}
+		return;
+	}
+	if (button == Qt::MiddleButton)
+	{
+		// to the event layer, and back to the tiles edited before it; not
+		// while another button draws or drags
+		if (!m_drawing && !m_picking && !m_itemsSelecting && !m_itemsMoving)
+			m_state.setLayer(m_state.layer() == EditorState::EVENT ? m_state.tileLayer() : EditorState::EVENT);
 		return;
 	}
 	if (button != Qt::LeftButton || m_state.layer() != EditorState::EVENT)

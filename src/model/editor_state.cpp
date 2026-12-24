@@ -32,7 +32,14 @@ EditorState::Layer EditorState::layer() const
 void EditorState::setLayer(Layer current_layer)
 {
 	m_layer = current_layer;
+	if (m_layer != EVENT)
+		m_tileLayer = m_layer;
 	emit layerChanged();
+}
+
+EditorState::Layer EditorState::tileLayer() const
+{
+	return m_tileLayer;
 }
 
 EditorState::Tool EditorState::tool() const
@@ -140,6 +147,8 @@ void EditorState::restoreEditingState(const QVariantMap& state)
 	m_lowerSelW = m_lowerSelH = m_upperSelW = m_upperSelH = 1;
 	m_eventSel = static_cast<short>(state.value("event_tile", 10000).toInt());
 	m_layer = static_cast<Layer>(std::clamp(state.value("layer", LOWER).toInt(), static_cast<int>(LOWER), static_cast<int>(EVENT)));
+	if (m_layer != EVENT)
+		m_tileLayer = m_layer;
 	m_tool = static_cast<Tool>(std::clamp(state.value("tool", PENCIL).toInt(), static_cast<int>(ZOOM), static_cast<int>(SELECT)));
 	for (const auto layer : {LOWER, UPPER}) {
 		QVariantMap brush = state.value(layer == LOWER ? "lower" : "upper").toMap();

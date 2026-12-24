@@ -50,6 +50,8 @@ class TilePalette : public QObject
 	Q_PROPERTY(QList<int> tiles READ tiles NOTIFY tilesChanged)
 	Q_PROPERTY(int columns READ columns CONSTANT)
 	Q_PROPERTY(int rows READ rows NOTIFY tilesChanged)
+	/** The tiles shown are the upper layer's */
+	Q_PROPERTY(bool upper READ upper NOTIFY tilesChanged)
 	Q_PROPERTY(QRect selection READ selection NOTIFY selectionChanged)
 	Q_PROPERTY(bool picking READ isPicking NOTIFY pickingChanged)
 

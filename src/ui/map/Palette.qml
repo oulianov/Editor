@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls as Controls
+import org.kde.kirigami as Kirigami
 import org.easyrpg.editor as Ez
 
 /**
@@ -137,6 +138,17 @@ FocusScope {
         }
 
         MouseArea {
+            id: sideArea
+
+            /** The pointer is on the first row: the eraser, no tile of the chipset */
+            readonly property bool onEraser: containsMouse && !pressed && mouseY < tiles.cellSize
+
+            Controls.ToolTip.visible: onEraser
+            Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+            Controls.ToolTip.text: side.picker.upper
+                ? qsTr("Eraser: removes the tiles of the upper layer")
+                : qsTr("Eraser: puts the empty tile of the lower layer back, the water a new map is filled with")
+
             function cellAt(x, y) {
                 return Qt.point(Math.floor((x - side.leftReach) / tiles.cellSize), Math.floor(y / tiles.cellSize))
             }
@@ -145,6 +157,7 @@ FocusScope {
             anchors.leftMargin: -side.leftReach
             anchors.rightMargin: -side.rightReach
             enabled: root.chipsetId >= 0
+            hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             // a drag picks, it does not scroll; it stays on the side it
             // started on (the tiles of a layer), whose cells TilePalette keeps

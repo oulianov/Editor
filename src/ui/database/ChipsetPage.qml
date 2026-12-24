@@ -14,7 +14,8 @@ import org.easyrpg.editor as Ez
  * A chipset: its name and graphic, its tiles edited in a mode (their
  * terrain, passability, the directions the hero can walk out of them as
  * RPG Maker 2003's arrows and dots, counters) on the lower or upper layer,
- * and the animation of its water.
+ * zoomed by its buttons, Ctrl + wheel or a pinch, and the animation of its
+ * water.
  */
 DatabaseEntryPage {
     id: root
@@ -23,17 +24,34 @@ DatabaseEntryPage {
 
     readonly property alias canvas: canvas
 
-    /** What the window remembers of it: the layer and the mode */
+    /** Pixels per pixel of a tile: from RPG Maker's own size to six times it */
+    readonly property int minimumZoom: 1
+    readonly property int maximumZoom: 6
+
+    /** Zooms the tiles; the point at x, y of their view (by default its middle) stays in place */
+    function setZoom(zoom, x, y) {
+        const view = scroll.contentItem as Flickable
+        const before = canvas.cellSize
+        const anchorX = x ?? view.width / 2
+        const anchorY = y ?? view.height / 2
+        const tileX = (view.contentX + anchorX) / before
+        const tileY = (view.contentY + anchorY) / before
+        canvas.zoom = Math.max(minimumZoom, Math.min(maximumZoom, zoom))
+        view.contentX = Math.max(0, Math.min(canvas.implicitWidth - view.width, tileX * canvas.cellSize - anchorX))
+        view.contentY = Math.max(0, Math.min(canvas.implicitHeight - view.height, tileY * canvas.cellSize - anchorY))
+    }
+
+    /** What the window remembers of it: the layer, the mode and the zoom */
     function viewState() {
-        return { layer: layer.currentIndex, mode: canvas.mode }
+        return { layer: layer.currentIndex, mode: canvas.mode, zoom: canvas.zoom }
     }
     function restoreViewState(state) {
         if (state) {
             layer.currentIndex = state.layer ?? 0
             canvas.mode = state.mode ?? 1
+            canvas.zoom = Math.max(minimumZoom, Math.min(maximumZoom, state.zoom ?? 3))
         }
     }
-
 
     RowLayout {
         Layout.fillWidth: true
@@ -42,8 +60,13 @@ DatabaseEntryPage {
 
         // the tiles of a layer
         ColumnLayout {
+            id: tilesColumn
+            // the tiles and their scroll bar, in the room the settings leave
+            readonly property real room: root.width - 2 * Ez.Metrics.pagePadding - settings.implicitWidth - Ez.Metrics.sectionSpacing
             spacing: 0
+            Layout.fillWidth: false
             Layout.fillHeight: true
+            Layout.preferredWidth: Math.max(frame.implicitWidth, Math.min(room, canvas.implicitWidth + scroll.effectiveScrollBarWidth + 2))
 
             Controls.TabBar {
                 id: layer
@@ -62,14 +85,50 @@ DatabaseEntryPage {
                 }
             }
             Rectangle {
+                id: frame
                 Kirigami.Theme.colorSet: Kirigami.Theme.View
                 Kirigami.Theme.inherit: false
                 color: Kirigami.Theme.backgroundColor
                 border.color: Ez.Metrics.sectionBorderColor
-                // as wide as the tiles: the whole chipset does not make the page as tall
+                // at least RPG Maker's tiles: the whole chipset does not make the page as tall
                 implicitWidth: 6 * 32 + scroll.effectiveScrollBarWidth + 2
                 implicitHeight: 160
+                Layout.fillWidth: true
                 Layout.fillHeight: true
+
+                WheelHandler {
+                    // the turns not zoomed yet (a notch is 120)
+                    property real turned: 0
+
+                    target: null
+                    // the mice of XWayland too, which Qt takes for touchpads (Linux)
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    acceptedModifiers: Qt.ControlModifier
+                    onWheel: (event) => {
+                        turned += event.angleDelta.y
+                        const steps = Math.trunc(turned / 120)
+                        turned -= steps * 120
+                        if (steps !== 0) {
+                            root.setZoom(Math.round(canvas.zoom) + steps, point.position.x, point.position.y)
+                        }
+                    }
+                }
+                PinchHandler {
+                    property real startZoom: 1
+
+                    target: null
+                    onActiveChanged: {
+                        if (active) {
+                            startZoom = canvas.zoom
+                        }
+                    }
+                    onActiveScaleChanged: {
+                        const zoom = Math.max(root.minimumZoom, Math.min(root.maximumZoom, Math.round(startZoom * activeScale)))
+                        if (active && zoom !== canvas.zoom) {
+                            root.setZoom(zoom, centroid.position.x, centroid.position.y)
+                        }
+                    }
+                }
 
                 Controls.ScrollView {
                     id: scroll
@@ -77,7 +136,6 @@ DatabaseEntryPage {
                     anchors.margins: 1
                     contentWidth: canvas.implicitWidth
                     contentHeight: canvas.implicitHeight
-                    Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
 
                     Ez.ChipsetCanvas {
                         id: canvas
@@ -85,6 +143,7 @@ DatabaseEntryPage {
                         entry: root.entry
                         lowerLayer: layer.currentIndex === 0
                         mode: 1
+                        zoom: 3
                         // RPG Maker's modes: the terrain on the lower layer, the counters on the upper one
                         onLowerLayerChanged: if (mode === (lowerLayer ? 3 : 0)) mode = 1
                         onTerrainPicked: id => terrain.currentIndex = Math.max(0, terrain.indexOfValue(id))
@@ -95,10 +154,27 @@ DatabaseEntryPage {
                     }
                 }
             }
+            RowLayout {
+                spacing: Ez.Metrics.columnSpacing
+                Layout.topMargin: Ez.Metrics.rowSpacing
+                Ez.Button {
+                    objectName: "pushZoomOut"
+                    text: qsTranslate("PreviewZoom", "Zoom Out")
+                    enabled: canvas.zoom > root.minimumZoom
+                    onClicked: root.setZoom(Math.round(canvas.zoom) - 1)
+                }
+                Ez.Button {
+                    objectName: "pushZoomIn"
+                    text: qsTranslate("PreviewZoom", "Zoom In")
+                    enabled: canvas.zoom < root.maximumZoom
+                    onClicked: root.setZoom(Math.round(canvas.zoom) + 1)
+                }
+            }
         }
 
         // its settings
         ColumnLayout {
+            id: settings
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true

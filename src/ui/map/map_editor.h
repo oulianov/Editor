@@ -206,7 +206,8 @@ public:
 	/** The left button on the event layer edits the event of the cell, or
 	 *  makes one. The right button switches between the lower and the upper
 	 *  layer, as in RPG Maker 2003 (not with the zoom tool, nor from the
-	 *  event layer) */
+	 *  event layer). The middle button goes to the event layer, and from it
+	 *  back to the layer of tiles edited before */
 	Q_INVOKABLE void doubleClick(int x, int y, Qt::MouseButton button = Qt::LeftButton);
 	/**
 	 * The pointer pressed went past the platform's drag distance: what the

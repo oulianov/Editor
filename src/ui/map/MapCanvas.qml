@@ -535,9 +535,10 @@ FocusScope {
                 }
             }
             // the left button's opens an event, the right one's switches the
-            // layer (MapEditor::doubleClick); the middle one's does nothing
+            // layer of tiles, the middle one's goes to the events and back
+            // (MapEditor::doubleClick)
             onDoubleClicked: (mouse) => {
-                if (root.editor && mouse.button !== Qt.MiddleButton) {
+                if (root.editor) {
                     const cell = root.cellAt(mouse.x, mouse.y)
                     root.editor.doubleClick(cell.x, cell.y, mouse.button)
                 }

@@ -25,6 +25,8 @@
 #include "qmlbinding/database_entry.h"
 #include "render/chipset_editor_painter.h"
 #include <QPainter>
+#include <QQuickWindow>
+#include <algorithm>
 
 ChipsetCanvas::ChipsetCanvas(QQuickItem* parent) : QQuickPaintedItem(parent)
 {
@@ -111,6 +113,46 @@ void ChipsetCanvas::setBackground(const QColor& color)
 	}
 }
 
+qreal ChipsetCanvas::zoom() const
+{
+	return m_zoom;
+}
+
+void ChipsetCanvas::setZoom(qreal zoom)
+{
+	if (zoom > 0 && zoom != m_zoom) {
+		m_zoom = zoom;
+		emit zoomChanged();
+		updateCell();
+	}
+}
+
+qreal ChipsetCanvas::cellSize() const
+{
+	return m_cell / m_pixelRatio;
+}
+
+void ChipsetCanvas::updateCell()
+{
+	const qreal ratio = window() ? window()->effectiveDevicePixelRatio() : 1.0;
+	const int cell = 16 * std::max(1, qRound(m_zoom * ratio));
+	if (cell == m_cell && ratio == m_pixelRatio) {
+		return;
+	}
+	m_cell = cell;
+	m_pixelRatio = ratio;
+	emit cellSizeChanged();
+	render();
+}
+
+void ChipsetCanvas::itemChange(ItemChange change, const ItemChangeData& data)
+{
+	QQuickPaintedItem::itemChange(change, data);
+	if (change == ItemSceneChange || change == ItemDevicePixelRatioHasChanged) {
+		updateCell();
+	}
+}
+
 void ChipsetCanvas::findChipset()
 {
 	const DatabaseEntry found = DatabaseEntry::of(m_entry);
@@ -142,24 +184,48 @@ void ChipsetCanvas::render()
 {
 	if (!m_editor.chipset()) {
 		m_rendered = QImage();
-		setImplicitSize(ChipsetEditor::Columns * ChipsetEditorPainter::Cell, 0);
+		setImplicitSize(ChipsetEditor::Columns * cellSize(), 0);
 		update();
 		return;
 	}
-	const QSize size = ChipsetEditorPainter::size(m_editor);
-	m_rendered = QImage(size, QImage::Format_ARGB32_Premultiplied);
+	const QSize size = ChipsetEditorPainter::size(m_editor, m_cell);
+	if (m_rendered.size() != size) {
+		m_rendered = QImage(size, QImage::Format_ARGB32_Premultiplied);
+	}
 	m_rendered.fill(m_background);
 	QPainter painter(&m_rendered);
-	ChipsetEditorPainter::paint(painter, m_editor, m_graphic);
+	ChipsetEditorPainter::paint(painter, m_editor, m_graphic, m_cell);
 	painter.end();
-	setImplicitSize(size.width(), size.height());
+	setImplicitSize(size.width() / m_pixelRatio, size.height() / m_pixelRatio);
 	update();
+}
+
+void ChipsetCanvas::renderTile(int tile)
+{
+	if (tile < 0 || m_rendered.isNull()) {
+		return;
+	}
+	QPainter painter(&m_rendered);
+	const QRect rect = ChipsetEditorPainter::tileRect(tile, m_cell);
+	painter.fillRect(rect, m_background);
+	ChipsetEditorPainter::paint(painter, m_editor, m_graphic, m_cell, tile);
+	update();
+}
+
+void ChipsetCanvas::renderHover(int left)
+{
+	const int tile = m_editor.hover().tile;
+	if (left != tile) {
+		renderTile(left);
+	}
+	renderTile(tile);
 }
 
 void ChipsetCanvas::paint(QPainter* painter)
 {
 	if (!m_rendered.isNull()) {
-		painter->drawImage(0, 0, m_rendered);
+		// pixel for pixel: the painter is in the pixels of the screen
+		painter->drawImage(QRectF(0, 0, m_rendered.width() / m_pixelRatio, m_rendered.height() / m_pixelRatio), m_rendered);
 	}
 }
 
@@ -220,7 +286,7 @@ int ChipsetCanvas::terrain(int index) const
 
 QPointF ChipsetCanvas::tilePoint(const QPointF& pos) const
 {
-	return pos / ChipsetEditorPainter::Cell;
+	return pos / cellSize();
 }
 
 void ChipsetCanvas::mousePressEvent(QMouseEvent* event)
@@ -254,12 +320,13 @@ void ChipsetCanvas::mouseDoubleClickEvent(QMouseEvent* event)
 void ChipsetCanvas::mouseMoveEvent(QMouseEvent* event)
 {
 	const QPointF pos = tilePoint(event->position());
+	const int left = m_editor.hover().tile;
 	const bool hover_changed = m_editor.hoverAt(pos);
 	// dragging paints what the click did on the other tiles
 	if (m_editor.dragging() && m_editor.drag(pos)) {
 		changed();
 	} else if (hover_changed) {
-		render();
+		renderHover(left);
 	}
 }
 
@@ -278,14 +345,16 @@ void ChipsetCanvas::mouseUngrabEvent()
 
 void ChipsetCanvas::hoverMoveEvent(QHoverEvent* event)
 {
+	const int left = m_editor.hover().tile;
 	if (m_editor.hoverAt(tilePoint(event->position()))) {
-		render();
+		renderHover(left);
 	}
 }
 
 void ChipsetCanvas::hoverLeaveEvent(QHoverEvent*)
 {
+	const int left = m_editor.hover().tile;
 	if (m_editor.clearHover()) {
-		render();
+		renderHover(left);
 	}
 }

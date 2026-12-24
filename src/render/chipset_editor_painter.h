@@ -26,27 +26,28 @@ class ChipsetEditor;
 
 /**
  * Draws the tiles of a chipset as its database page shows them: the tiles
- * of the editor's layer, 6 per row at twice their size, with the marks of
- * its mode (the terrain; ○ × ☆ for the passability; the RPG Maker 2003
- * Directions arrows and dots; □ for a counter). QPainter only: the Qt
- * Quick item (ChipsetCanvas) and the tests draw the same.
+ * of the editor's layer, 6 per row, with the marks of its mode (the terrain;
+ * ○ × ☆ □ for the passability; the RPG Maker 2003 Directions arrows and
+ * dots; ◇ for a counter). The marks are shapes, not characters of a font:
+ * the same on every system, sharp at any size.
  */
 namespace ChipsetEditorPainter {
 
-/** The size a tile is drawn at, in pixels */
-inline constexpr int Cell = 32;
+/** The size of all the tiles of the editor's layer, cell pixels a tile */
+QSize size(const ChipsetEditor& editor, int cell);
 
-/** The size of all the tiles of the editor's layer */
-QSize size(const ChipsetEditor& editor);
+/** The rectangle of a tile */
+QRect tileRect(int tile, int cell);
 
 /**
  * Draws the tiles from the top-left corner of the painter, on the
- * background already there. graphic: the chipset image, null for the
- * marks alone. The mark of the tile under the pointer (ChipsetEditor::hover)
- * is paler, the same size (in the Directions mode, the side under the
- * pointer is yellow).
+ * background already there, cell pixels a tile (a multiple of 16: the
+ * pixels of the tiles stay even). graphic: the chipset image, null for the
+ * marks alone. only: this tile alone, -1 for all. The mark of the tile
+ * under the pointer (ChipsetEditor::hover) is paler, the same size (in the
+ * Directions mode, the side under the pointer is yellow).
  */
-void paint(QPainter& painter, const ChipsetEditor& editor, const QPixmap& graphic);
+void paint(QPainter& painter, const ChipsetEditor& editor, const QPixmap& graphic, int cell, int only = -1);
 
 /**
  * A mark of the Directions mode, as RPG Maker 2003 draws it in a square of

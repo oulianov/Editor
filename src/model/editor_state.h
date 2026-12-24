@@ -68,6 +68,8 @@ public:
 
 	Layer layer() const;
 	void setLayer(Layer layer);
+	/** The layer of tiles (lower or upper) edited last: where to go back from the event layer */
+	Layer tileLayer() const;
 
 	Tool tool() const;
 	void setTool(Tool tool);
@@ -108,6 +110,7 @@ signals:
 
 private:
 	Layer m_layer = LOWER;
+	Layer m_tileLayer = LOWER;
 	Tool m_tool = PENCIL;
 	std::vector<short> m_lowerSel{0};
 	std::vector<short> m_upperSel{10000};
