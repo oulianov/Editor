@@ -2,104 +2,47 @@
 
 User feedback to look at.
 
-## 2026-11-18 (a tester coming from the Maniacs editor, Linux AppImage)
-
-### Pictures
-
-- [ ] Picture effects: Rotation and Waver refuse negative values. The Maniacs editor takes
-  them (check RPG Maker 2003 and the Player); a variable works around it for now.
-- [ ] Values out of range, at the user's own risk: typed by hand, a number field takes any
-  value (negative rotation or waver, the negative indices the Maniac Patch uses for self
-  switches and variables...); the sliders and arrows stay within the range. A value out of
-  range gets a badge beside it, as the M/E/P ones, saying the engine may not run it and
-  things may break.
-
-### More EasyRPG-only database options
-
-- [ ] Edit more of the options only EasyRPG Player reads, which today need lcf2xml: the
-  tester names the number of save files (System easyrpg_max_savefiles) and fixed enemy
-  facing directions in RPG Maker 2003 battles (BattleCommands
-  easyrpg_fixed_enemy_facing_direction). Fields of liblcf's fields_easyrpg.csv that no
-  QML page or model uses yet:
-  - System: easyrpg_battle_options, easyrpg_max_savefiles, easyrpg_variable_min_value,
-    easyrpg_variable_max_value, easyrpg_default_actorai, easyrpg_default_enemyai
-  - BattleCommands: easyrpg_default_atb_mode, easyrpg_enable_battle_row_command,
-    easyrpg_sequential_order, easyrpg_disable_row_feature,
-    easyrpg_fixed_actor_facing_direction, easyrpg_fixed_enemy_facing_direction
-  - Actor: easyrpg_actorai, easyrpg_unarmed_state_chance
-  - Enemy: easyrpg_enemyai, easyrpg_hit, easyrpg_state_chance, easyrpg_super_guard
-  - Skill: easyrpg_battle2k3_message, easyrpg_ignore_reflect, easyrpg_state_hit,
-    easyrpg_attribute_hit, easyrpg_ignore_restrict_skill, easyrpg_ignore_restrict_magic,
-    easyrpg_enable_stat_absorbing, easyrpg_affected_by_evade_all_physical_attacks,
-    easyrpg_critical_hit_chance, easyrpg_affected_by_row_modifiers, easyrpg_hp_type,
-    easyrpg_hp_percent, easyrpg_hp_cost
-  - Item: easyrpg_using_message, easyrpg_max_count
-  - Terrain: easyrpg_damage_in_percent, easyrpg_damage_can_kill
-
-### Resources
-
-- [ ] Subfolders of the resource folders: let the file pickers choose files in subfolders
-  (`CharSet/heroes/x.png`, `Sound/Variated/cardplace1`). EasyRPG Player plays them, RPG
-  Maker 2009 Ultimate offered it (so RPG_RT.exe reads them too, to check). The Maniacs
-  editor: the picture picker has a folder tree on the left (the project's folders with
-  their file count, "Project [0]", "BattleCharSet [64]", subfolders expandable, "Show RTP"
-  and "Open folder" below), the file list (RTP files marked `<RTP>`) and the preview; the
-  sound picker lists the subfolders' files by path in the same list ("Variated\cardplace1").
-
-## 2026-11-19 (Zoe On The Loose, tester)
-
-### Pictures
-
-- [ ] Show Picture: the preview shows a spritesheet's frame; it could also play the
-  spritesheet's animation (animation mode, its speed).
-
-### Map
-
-- [ ] Ctrl + mouse wheel zooms in, but zooms out only down to 1/2; 1/4 and 1/8 need the
-  buttons. The wheel should reach every zoom level.
-- [ ] What are the tiles at the top of the tile selection (chipset) window? Explain them
-  (help, tooltip) or check they should be there.
-- [ ] A double right-click switches between the map layers, and choosing a tile switches to
-  tile editing; there is no quick way back to the event layer but its button. Idea: a
-  double middle-click switches to the event layer.
-
-### Database
-
-- [ ] Chipset tab: a lot of unused space. Let the user zoom into the tileset there; bigger
-  tiles would also make the passability markers easier to tell apart.
-- [ ] Chipset tab, Linux: every passability symbol (counter, arrows, star...) looks broken.
-  The markers are pixel-exact icons scaled by a non-integer factor with nearest-neighbour
-  interpolation, so their few pixels stretch unevenly. Scale them by an integer factor (or
-  draw them as vectors) so they stay crisp.
-
-### Call Command (Maniac Patch)
-
-- [ ] Load a command into Call Command. The Maniacs editor's Call Command window has "Load
-  Command Data from Clipboard": copy a command (as for copy and paste) and the button fills
-  Call Command with its code, its string and its number arguments. Under Wine it does not
-  work (no access to the clipboard there). The use: make a command with many parameters
-  (Show Picture has more than 20, Show String Picture...) in its own editor, load it into
-  Call Command, then replace some values with variables or pointers the command's own
-  editor does not offer. Typing them all by hand is tedious and error-prone. In the
-  Editor: load the command copied in the Editor's own event commands (the Maniacs editor's
-  clipboard format may differ), or a "Convert to Call Command" on a command of the list.
-- [ ] Call Command: show the name of the command its code stands for, and choose a command
-  by its name ("By Command Name" in the Maniacs editor). Today the Editor has a number field
-  only (Command code).
-- [ ] The other way: turn a Call Command into the command it calls. The Maniacs editor's
-  "Generate Command instead of Call (@raw)" writes the regular command (its own editor, its
-  own line in the list) instead of the Call Command. It refuses when the values are not all
-  fixed or all variables, so the tester rarely finds it useful as is; but it shows which
-  value does what in the resulting command. In the Editor: convert when every value is
-  fixed, and otherwise show, beside each parameter of Call Command, what it is in the
-  command called (its field's name in that command's editor).
-- Reference, the Maniacs editor's window: Command Code (Fixed, Variable, Variable ID; By
-  Command Name), String Argument (Fixed, Variable, Variable ID), Number Arguments in tabs
-  (Fixed: comma-separated numbers, `v[number]`, `v[v[number]]`; Expression; Variable Array),
-  "Align elements", "Generate Command instead of Call (@raw)", "Load Command Data from
-  Clipboard".
+Nothing open.
 
 ## Addressed
+
+### After 0.2.27 (feedback of 2026-11-18 and 2026-11-19)
+
+Pictures:
+
+- [x] Picture effects: Rotation and Waver refused negative values. In the games of the Maniac
+  Patch they go from -10000 to 10000: below 0, the picture turns the other way.
+- [x] Values out of range: in the games of the Maniac Patch, the windows of the commands take
+  any 32-bit number typed, as the patch's editor does (its fields go from -2147483648 to
+  2147483647). A number out of the usual range has a red "!" beside it; the buttons, the
+  wheel and the sliders stay within the range.
+- [x] The negative indices of self switches and variables: in the games of the Maniac Patch, -1
+  is self switch (variable, string variable) 1 of the event, as the test suite's map 31 uses
+  them. Typed in the search of a list, and shown by name: "-0001: Self switch 1".
+- [x] Show Picture's preview plays the animation of a spritesheet, at its speed in the game.
+
+EasyRPG-only database options:
+
+- [x] Every easyrpg_ field of the database can be edited: the EasyRPG Properties of heroes,
+  monsters, skills, items, conditions and terrains; Save files and More Options... on the
+  System page; the facing directions, gauges and rows on the Battle Screen page.
+
+Resources:
+
+- [x] Subfolders of the resource folders, in the pickers (a tree of folders with their number of
+  files), the Resource Manager, the Jukebox, the previews, the export and Import Project. The
+  names chosen have a \ (`Variated\cardplace1`), as the Maniacs editor writes them; those
+  with a / are read too.
+
+Call Command (Maniac Patch):
+
+- [x] Load a command: "Load Copied Command" in the window, or "Convert to Call Command" in the
+  right-click menu of the list.
+- [x] Choose the command by its name; the name of each parameter in the command called is beside
+  its value.
+- [x] The other way: "Convert to <the command>", when every value is a constant; else the menu
+  says which value is not.
+
 
 ### 2026-11-09 (0.2.14)
 
@@ -166,6 +109,24 @@ Fixed in 0.2.21 (feedback of 2026-11-18).
   looked for them on Flow & System (and is not used to the tabs' layout yet). Editor
   Settings › Display › Event Commands window: "By topic" moves them, with Timer Operations,
   to Flow & System; RPG Maker 2003's order (1.0.8) stays the default.
+
+### Map (feedback of 2026-11-19)
+
+- [x] Ctrl + mouse wheel zoomed out only down to 1/2. On a screen scaled at 125 % the ratios
+  1/2 and 3/4 were rounded to the same zoom, and the wheel stopped there (at 150 %, zooming
+  in stopped before 1/1). Each ratio has a zoom of its own now, whatever the scaling.
+- [x] What are the tiles at the top of the palette? The eraser: its tooltip and the help say
+  what it does on each layer.
+- [x] A quick way back to the event layer: a double click with the middle button goes to it,
+  and from it back to the layer of tiles edited before.
+
+### Chipset tab (feedback of 2026-11-19)
+
+- [x] Zoom into the tileset: Zoom In and Zoom Out, Ctrl + wheel, a pinch. The page opens with
+  bigger tiles and remembers its zoom.
+- [x] The passability symbols looked broken on Linux. They were characters of the fonts
+  installed, drawn at one size then stretched to the screen's scaling. They are shapes now,
+  drawn at the resolution of the screen, over tiles kept to whole pixels.
 
 ### New Project (feedback of 2026-11-19)
 

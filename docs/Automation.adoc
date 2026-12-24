@@ -255,7 +255,14 @@ page of the database (`tab tabOld_Pages 14`), section `groupEasyRpgPlayer`:
 writes `easyrpg_use_rpg2k_battle_commands` the same, and
 `easyrpg_battle_use_rpg2ke_strings` in a database of version 1),
 `checkRpg2kBattleCommands`, `comboExperienceCurve` (the engine's, RPG
-Maker 2000's, RPG Maker 2003's: `easyrpg_alternative_exp` 0, 1, 2).
+Maker 2000's, RPG Maker 2003's: `easyrpg_alternative_exp` 0, 1, 2),
+`spinSaveFiles`, and `pushEasyRpgOptions`, which opens
+`SystemEasyRpgDialog`: `spinMaxLevel`, `spinMaxActorHp`, `spinMaxActorSp`,
+`spinMaxExp`, `spinMaxItemCount`, `spinMaxEnemyHp`, `spinMaxEnemySp`,
+`spinMaxDamage`, `spinMaxStatBase`, `spinMaxStatBattle` (0: the engine's),
+`spinVariableMin`, `spinVariableMax` (0 too), `checkCommandFight`, `...Auto`,
+`...Escape`, `...Win`, `...Lose`, `comboDefaultActorAi`,
+`comboDefaultEnemyAi`, `checkRpg2keStrings`.
 
 OK with an add-on turned off that the game uses (`patchManiac off`,
 `patchEasyRPG`, `patchRPG2k3Commands`, `patchDynRPG`, `patchKeyPatch`,
@@ -290,7 +297,16 @@ nothing matches), with Array Size at the bottom (`searchArraySize`, then
 `spinArraySize`). Typing on a closed box opens the search with what is
 typed, except on a box with "..." (its `NAME` + `Pick`): there it renames
 the entry shown, in the field `NAME` + `Name` (`F2`: the name alone),
-written by `Return`.
+written by `Return`. In the windows of the commands of a game with the Maniac
+Patch, a switch, variable or string variable the list does not have, typed in
+the search, has a line after the matches (`expect searchNumber -0003: Self
+switch 3`, `9999: ?`), chosen by `Return` when nothing else matches.
+
+A number out of its range (`Ez.SpinBox`'s and `Ez.RefComboBox`'s `openRange`:
+the windows of the commands, with the Maniac Patch) has a badge, `NAME` + `Range`: `expect
+pictureEffectPowerRange !`, `expect-visible pictureEffectPowerRange off`. It is
+typed (`focus NAME`, `key Ctrl+A`, `type 123456`, `key Tab`); `set-control`
+stays within the range, as the buttons of the spin box.
 
 What the Maniac Patch adds to the database is greyed in a game without it
 (`expect-enabled NAME off`), and follows `game-patch Maniac 1` at once:
@@ -303,8 +319,31 @@ Settings' `checkUnavailableShown` off they are hidden instead (the
 triggers left out of the list, the Vocabulary's messages as RPG Maker's),
 except a value the game has, shown greyed (`inspect-controls` tells
 `visible`; `hover NAME` fails for a hidden one). The EasyRPG
-Properties of a hero (`pushEditCustom`, `ActorEasyRpgDialog`:
-`checkPreventCritical`..., `spinUnarmedHit`) are enabled in every game.
+Properties of an entry (`pushEditCustom`) are enabled in every game. Each
+opens a window with `pushDefaults`; a number left to the engine is at its
+lowest position (`expect spinUnarmedHit Default (90%)`):
+
+* Heroes, `ActorEasyRpgDialog`: `checkPreventCritical`,
+  `checkRaiseEvasion`, `checkImmuneAttributeDownshifts`, `comboActorAi`,
+  `checkIgnoreEvasion`, `checkDualAttack`, `checkAttackAll`,
+  `spinUnarmedHit`, `listUnarmedAttributes` (`checkUnarmedAttributeN`),
+  `spinUnarmedStateChance`, `listUnarmedStates` (`checkUnarmedStateN`).
+* Skills, `SkillEasyRpgDialog`: `comboHpType`, `spinHpCost`,
+  `spinHpPercent`, `checkIgnoreRestrictSkill`, `checkIgnoreRestrictMagic`,
+  `lineBattle2k3Message` and, for a normal skill, `spinStateHit`,
+  `spinAttributeHit`, `spinCriticalHit` (-1: as the user's attacks),
+  `checkStatAbsorbing`, `checkIgnoreReflect`, `checkAffectedByEvadeAll`,
+  `checkAffectedByRows`.
+* Items, `ItemEasyRpgDialog`: `spinMaxCount`, `lineUsingMessage`.
+* Monsters, `EnemyEasyRpgDialog`: the defenses of the heroes,
+  `checkSuperGuard`, `comboEnemyAi`, `checkIgnoreEvasion`,
+  `checkAttackAll`, `spinHit`, `listAttackAttributes`
+  (`checkAttackAttributeN`), `spinStateChance`, `listAttackStates`
+  (`checkAttackStateN`).
+* Hero Status, `StateEasyRpgDialog`: `listImmuneStates`
+  (`checkImmuneStateN`).
+* Terrain, `TerrainEasyRpgDialog`: `checkDamageInPercent`,
+  `checkDamageCanKill`.
 
 New Project (`actionProjectNew`, with no project open) is
 `NewProjectDialog`, in two tabs (`tabs`): General, `lineGameFolder`,
@@ -384,12 +423,15 @@ The pages with pictures and command lists, and the windows they open:
   `6`, `listCommands`, `pushAddCommand`, `pushRemoveCommand`,
   `lineCommandName`, `comboCommandType`, `comboDeathEvent`,
   `checkDeathTeleport`, `comboDeathMap`, `spinDeathX`, `spinDeathY`,
-  `comboDeathFacing`.
+  `comboDeathFacing`, and EasyRPG Player's `comboMonsterFacing`,
+  `comboHeroFacing`, `comboAtbMode`, `checkSequentialOrder`,
+  `checkRowCommand`, `checkDisableRows`.
 * Chipset: `tabLayer` (lower, upper), the tiles `viewTiles` (`view-click`
   sets a tile in the editing mode chosen), `lineChipsetFile`,
   `pushChipsetFile`, `radioTerrain`, `comboTerrain`, `pushUniformTerrain`
   (`SetUniformTerrainDialog`: `comboUniformTerrain`), `radioPassability`,
-  `radioDirections`, `radioCounter`.
+  `radioDirections`, `radioCounter`, `pushZoomIn` and `pushZoomOut` (a tile
+  is 48 points wide at first, 16 to 96).
 * Common events: `lineName`, `comboTrigger`, `comboSwitch` and `commands`.
 * The curves of a hero or a class open `CurveDialog` (`tabParameters`,
   `graphParameter`, `spinLevel`, `spinValue`, `tableValues`,
@@ -397,9 +439,7 @@ The pages with pictures and command lists, and the windows they open:
   `pushOutstanding`, `pushAboveAverage`, `pushAverage`, `pushBelowAverage`),
   their experience `ExperienceDialog` (`tabExperience`,
   `tableTotalExperience`, `tableExperiencePerLevel`, `sliderExpBase`,
-  `spinExpBase`, `sliderExpInflation`... `spinExpCorrection`), and a hero's
-  EasyRPG settings `ActorEasyRpgDialog` (`spinUnarmedHit` and a check box
-  per setting).
+  `spinExpBase`, `sliderExpInflation`... `spinExpCorrection`).
 
 The questions of
 `dialog-service` show their text in `messageText`; their buttons are found
@@ -426,7 +466,15 @@ game without the Maniac Patch). In the window of a command (`CommandEditor`),
 the tag of a field or an option of an add-on is named after its control
 with `Tag` (`erasePictureModeTag`, `conditionType12Tag`, its text `M`,
 `E`, `M!`...), and `commandWarning` says what the game does with a command
-of an add-on it does not run. The move route window `MoveRouteDialog` (`listMoves`, a
+of an add-on it does not run. The menu of the command list
+(`context-menu commands`) has `actionConvertCommand` (`menu Convert to Call
+Command`, or on a Call Command `menu Convert to Show Picture`...). The window
+of Call Command has `codeMode`, `code`, `codeName` (the same code by its name),
+`codeVariable`, `textMode`, `textText`, `loadCopied` (Load Copied Command),
+`convertToCommand`, `firstMode`, and for its value N (from 0) `valueN`,
+`valueNMode`, `valueNVariable`, `valueNName` (what it is in the command
+called), `valueNMeaning` (what its constant stands for) and `valueNRemove`,
+then `addValue`, or `expressions`. The move route window `MoveRouteDialog` (`listMoves`, a
 button per move by its text, `pushDelete`, `pushClear`, `checkRepeat`,
 `checkSkippable`; for Move Event `moveTarget`, searched as the lists of the
 database, and `moveFrequency`), the window of the triggers of a battle page
@@ -435,7 +483,9 @@ database, and `moveFrequency`), the window of the triggers of a battle page
 the first troop (`lineTrigger`, `pushTrigger`, `commands`).
 
 The pickers are QML windows: the resource picker (`PickerDialog`: the
-list `filesystemView`, the current file starting with `> `, `labelInfo`,
+list `filesystemView`, the current file starting with `> `; when the folder
+has subfolders, their tree `treeFolders`, its lines with the number of
+files (`click-item treeFolders heroes [2]`); `labelInfo`,
 `pushZoomOut` and `pushZoomIn`; for a pose `radioFacing0` to `3` and
 `radioFrame0` to `2`; for a monster `sliderHue` and `spinHue`; for a music
 or sound `groupFadeIn`, `sliderFadeIn`, `sliderVolume`, `sliderTempo`,

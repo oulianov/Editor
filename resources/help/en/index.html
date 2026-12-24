@@ -83,6 +83,9 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <p>The Editor remembers window sizes and positions, docked panel sizes and placement, splitter widths, table columns, database and event pages, selections, scroll positions and each project's open maps, tile brushes, layers and zoom. In <b>Editor Settings</b>, choose <b>Reset local state</b> to restore these defaults immediately. Game files, unsaved edits, the Player path and RTP folders, language and other preferences are kept.</p>
 <p><b>Keyboard</b>: as in RPG Maker 2003, <b>Tab</b> moves through every control of a window (fields, buttons, check boxes, drop-down lists, lists), and <b>Shift+Tab</b> goes back. In a group of radio buttons, Tab stops on the one checked and the arrow keys choose another; <b>Space</b> presses the button or check box in focus.</p>
+<a name="numbers"></a>
+<p><b>Numbers out of range</b>: the buttons, the arrow keys, the mouse wheel and the sliders keep a number within its usual range. In a game of the Maniac Patch, the windows of the event commands also take any other whole number, typed, as the patch's own editor does: a red <b>!</b> after it says that it is out of the usual range; point at it to see the range.</p>
+<p><b>Self switches and variables</b> (Maniac Patch): a negative number is a switch, a variable or a string variable of the event itself: -1 is its self switch 1, -2 its self switch 2, and so on. In the search of a list, type the number and choose its line, <code>-0001: Self switch 1</code>. EasyRPG Player 0.8.2 does not have them: it reads the switch as OFF and the variable as 0, and ignores what is written to them.</p>
 
 <a name="new-project"></a>
 <h3>New project</h3>
@@ -172,7 +175,8 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li><b>Upper layer</b> (F6): decorations drawn over the ground (trees, furniture, roofs).</li>
 <li><b>Events</b> (F7): double-click a tile to create or edit an event, drag an event to move it, right-click to copy, paste or delete it.</li>
 </ul>
-<p>As in RPG Maker 2003, a double right-click on the map switches between the lower and the upper layer (not with the Zoom tool, nor from the event layer).</p>
+<p>As in RPG Maker 2003, a double right-click on the map switches between the lower and the upper layer (not with the Zoom tool, nor from the event layer). A double click with the middle button goes to the event layer, and from it back to the layer of tiles you were editing.</p>
+<p>The first row of the palette, crossed out in red, is the <b>eraser</b>: on the upper layer it removes the tiles you draw over; on the lower layer, which is never empty, it puts back the water a new map is filled with.</p>
 <p>Widen the palette (or zoom it out with Ctrl + wheel) until both fit, and it shows the lower tiles on the left and the upper tiles on the right. Picking tiles on a side switches to its layer, from the event layer too; the side of the other layer is faded and keeps its own tiles picked.</p>
 <p>Drawing tools: <b>Pen</b> draws tile by tile, <b>Rectangle</b> fills a rectangle, <b>Circle</b> fills an ellipse, <b>Fill</b> replaces a whole area of identical tiles. Pick tiles in the chipset palette; you can select several tiles at once to stamp a block. A right-click on the map picks the tile under the pointer, a right-drag a block of tiles. Use <b>Zoom In</b>, <b>Zoom Out</b> and <b>Zoom 100%</b>, or the ratios of the <b>Map Zoom</b> menu and the toolbar (1/1, 3/4, 1/2, 1/4, 1/8), to change the view, or Ctrl + mouse wheel (on macOS, Command or Control + wheel) over the map, which zooms around the pointer. Drag with the middle mouse button to scroll the map, whatever the tool. <b>Save Map</b> (Ctrl+S) writes your changes, <b>Revert Map</b> (Ctrl+R) discards them, Ctrl+Z undoes the last change.</p>
 
@@ -274,6 +278,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li>A new command opens with the settings last accepted in its window, in this game, also after a restart (the same variable and operation, the same condition, with or without an <i>else</i> part...). Messages, comments and choices start empty.</li>
 <li>The arrow keys go from command to command: the next lines of a message, <code>: Else</code> and <code>: End</code> are skipped, and <b>Left</b> and <b>Right</b> work like <b>Up</b> and <b>Down</b>. <b>Page Up</b> and <b>Page Down</b> move by half a list (pressed elsewhere in the window, they first go back to the list); <b>Ctrl+Tab</b> and <b>Ctrl+Shift+Tab</b> switch event pages (the Control key on macOS too). With <b>Shift</b>, the keys select several commands.</li>
 <li><b>Ctrl+C</b>, <b>Ctrl+X</b> and <b>Ctrl+V</b> copy, cut and paste whole commands; a branch, choice or loop is copied with everything inside it. The commands copied can also be pasted as text in a text editor, as the lines of the list.</li>
+<li>In a game with the Maniac Patch, <b>Convert to Call Command</b> in the right-click menu makes the command a <a href="#cmd-Maniac_CallCommand">Call Command</a> with the same settings, whose values can then come from variables. On a Call Command, the menu has <b>Convert to</b> the command it calls (Convert to Show Picture...). A conversion that is not possible is greyed: point at it to see why. <b>Ctrl+Z</b> undoes it.</li>
 </ul>
 <a name="command-tags"></a>
 <p><b>Tags</b>: a command that uses an add-on of the game has its tag at the right of its first line, in a column at the right of the list: <b>M</b> for the Maniac Patch, <b>E</b> for EasyRPG Player (its EasyRPG Extensions, or RPG Maker 2003's commands and options in an RPG Maker 2000 game), <b>P</b> for a patch (DynRPG: a comment starting with <code>@</code>; the Ineluki Key Patch: a sound named <code>.script</code>), <b>1.12</b> (blue) for a command or an option of RPG Maker 2003 1.12, the Steam version (Exit Game, Toggle Fullscreen, the variables and spritesheets of the pictures...): the older versions of RPG_RT.exe do not run them; the Maniac Patch's does, and EasyRPG Player when it runs the game as RPG Maker 2003 1.10-1.12 (found from RPG_RT.exe, or chosen in the Engine of <a href="#project-settings">Project Settings</a>, EasyRPG Player). What the game's own engine runs has none, but for 1.12. An exclamation mark after the letter means the game, as set up in <a href="#project-settings">Project Settings</a>, does not run it: the command stays as it is; point at the tag to see what it needs and where to turn it on. In the window of a command, the options and fields of an add-on have the same tags; those the game does not run are greyed, their tooltip saying what they need, and a value already set there stays as it is. Everything follows at once when an add-on is turned on or off. In the <b>Add-ons</b> options of the Editor Settings, the badges can be hidden (those with an exclamation mark stay), and what the game does not run can be hidden instead of greyed, in the Event Commands window and in the windows of the commands: what a command already has stays shown.</p>
@@ -314,7 +319,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li>Options: <b>Two weapons</b>, <b>Lock equipment</b>, <b>AI controlled</b> in battle, <b>Strong defense</b>.</li>
 <li><b>Parameter curves</b> for Max HP, Max MP, Attack, Defense, Spirit and Agility at each level.</li>
 <li><b>Initial equipment</b>, <b>Skills</b> learned at each level, <b>Attribute</b> and <b>Condition</b> resistance (A = most affected, E = least affected), unarmed battle animation, and in RPG Maker 2003 the <b>Battle commands</b>.</li>
-<li><b>EasyRPG Properties</b> (E): settings only EasyRPG Player reads, RPG_RT.exe ignoring them, editable in every game: protection from critical hits, raised evasion, immunity to attribute reductions, and the unarmed attacks (ignore evasion, attack twice, attack all enemies, hit rate).</li>
+<li><b>EasyRPG Properties</b> (E): settings only EasyRPG Player reads, RPG_RT.exe ignoring them, editable in every game: protection from critical hits, raised evasion, immunity to attribute reductions, how the AI chooses the hero's actions, and the unarmed attacks (ignore evasion, attack twice, attack all enemies, hit rate, their attributes, and the conditions they inflict with their probability). <b>Defaults</b> puts back RPG Maker's behavior. Skills, items, monsters, conditions and terrains have their own <b>EasyRPG Properties</b>.</li>
 </ul>
 
 <a name="database-classes"></a>
@@ -330,6 +335,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li><b>Effect rating</b> (base power), <b>Attack/Spirit influence</b>, <b>Variance</b>, <b>Success rate</b>, <b>Battle animation</b>.</li>
 <li>Affected parameters (HP, MP, Attack...), absorb or ignore defense, <b>Attributes</b> and <b>Conditions</b> it inflicts or cures.</li>
 <li><b>Calculate Hit Rate</b> (M, Maniac Patch): the target's evasion and conditions lower the success rate, as for an attack.</li>
+<li><b>EasyRPG Properties</b> (E, EasyRPG Player only): the <b>HP consumed</b> besides the MP (also as a % of max HP in RPG Maker 2003); skills usable whatever the conditions of the user prevent; the <b>message</b> shown in RPG Maker 2003 battles (empty: the one of the Vocabulary, else the skill's name); and for normal skills a <b>success rate</b> of its own for the conditions and for the resistances, <b>critical hits</b>, absorbing the statistics too, not being reflected, being evaded as an attack, and counting the rows.</li>
 </ul>
 
 <a name="database-items"></a>
@@ -338,6 +344,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li><b>Name</b>, <b>Description</b>, <b>Price</b> (0 = cannot be sold).</li>
 <li><b>Type</b>: Common item, Weapon, Shield, Armor, Helmet, Accessory, Medicine, Book (teaches a skill), Seed (raises a parameter), Special (uses a skill), Switch (turns a switch on).</li>
 <li><b>Uses</b> (0 = unlimited), which heroes (or classes in RPG Maker 2003) can use or equip it, parameter bonuses, hit rate and critical chance for weapons, attributes and conditions.</li>
+<li><b>EasyRPG Properties</b> (E, EasyRPG Player only): the most of it the party can carry (99 by default, or the limit of the System page), and the message shown when it is used in battle.</li>
 </ul>
 
 <a name="database-monsters"></a>
@@ -348,6 +355,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li>Attribute and condition resistance.</li>
 <li><b>Action patterns</b>: what the monster can do (attack, defend, skill, transform, escape...), each with a condition (turn, HP, MP, party level, switch) and a <b>priority</b>; actions with higher priority are chosen more often.</li>
 <li><b>Attack Animation</b> (M, Maniac Patch): the battle animation of its normal attacks.</li>
+<li><b>EasyRPG Properties</b> (E, EasyRPG Player only): the defenses of the heroes' ones and a <b>strong defense</b> (defending leaves a quarter of the damage), how it chooses its actions, and its normal attacks: ignore evasion, attack all heroes, hit rate, attributes, and the conditions they inflict with their probability.</li>
 </ul>
 
 <a name="database-monster-groups"></a>
@@ -367,6 +375,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li><b>Restriction</b>: none, cannot act, attacks enemies at random, attacks allies at random.</li>
 <li>Chance per letter A to E, parameter changes (×2, ×½), recovery chance each turn or when hit, HP and MP damage per turn or per step, skills blocked, and the messages shown.</li>
 <li>Condition 1 is always "Death".</li>
+<li><b>EasyRPG Properties</b> (E, EasyRPG Player only): the conditions this one removes and prevents while it lasts.</li>
 </ul>
 
 <a name="database-battle-animations"></a>
@@ -380,11 +389,13 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <a name="database-battle-screen"></a>
 <h3>Battle Screen (RPG Maker 2003)</h3>
 <p>The battle layout: <b>Battle type</b> Traditional, Alternative or Gauge, transparent windows, the window size, automatic or manual placement of heroes, and the list of <b>Battle commands</b> (Attack, Skill, Defend, Item, Escape, custom skill groups...) that heroes can have.</p>
+<p><b>EasyRPG Player</b> (E): what only EasyRPG Player reads, RPG_RT.exe ignoring it. <b>Monsters face</b> and <b>Heroes face</b>: the pictures turn toward the other side as the battlers move and attack, unless they are always or never mirrored (never: as they are drawn); back, pincer and surround attacks still turn them. In the Alternative and Gauge battles, <b>Gauges</b> is whether they go on (Active) or stop (Wait) while a command is chosen when a new game starts, and <b>Heroes choose in turn</b> opens the commands of the next hero ready by itself. <b>Row command in battle</b> can be removed, and <b>No front and back rows</b> removes the rows from the whole game.</p>
 
 <a name="database-terrain"></a>
 <h3>Terrain</h3>
 <ul>
 <li><b>Name</b>, <b>Damage</b> per step (positive hurts, like lava), <b>Encounter rate</b> multiplier.</li>
+<li><b>EasyRPG Properties</b> (E, EasyRPG Player only): the damage in percent of the maximum HP of each hero, and damage that can kill (else it leaves 1 HP).</li>
 <li><b>Battle background</b> used when a fight starts on this terrain (RPG Maker 2003 can also use two scrolling frames).</li>
 <li>Which vehicles can pass (boat, ship, airship) and whether the airship can land.</li>
 <li><b>Hero graphic</b>: normal, upper half transparent (bushes) or fully transparent; step sound (RPG Maker 2003).</li>
@@ -401,6 +412,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li><b>Counter</b> (upper layer): <b>◇</b> marks a counter; the hero can talk with an event on the other side of it, like a shop keeper.</li>
 <li><b>Water animation</b>: <b>Sequence</b> 1-2-3-2 or 1-2-3, and <b>Speed</b> slow or fast.</li>
 </ul>
+<p><b>Zoom In</b> and <b>Zoom Out</b> under the tiles, Ctrl + mouse wheel or a pinch on a trackpad change the size of the tiles.</p>
 
 <a name="database-vocabulary"></a>
 <h3>Vocabulary</h3>
@@ -415,7 +427,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <li>Music: title, battle, victory, inn, vehicles, game over.</li>
 <li>Sound effects: cursor, decision, cancel, buzzer, battle start, escape, attacks, damage, evasion, enemy death, item use.</li>
 <li><b>Screen transitions</b> for teleports and battles.</li>
-<li><b>EasyRPG Player</b> (E): options of the database that only EasyRPG Player reads, RPG_RT.exe ignoring them. <b>Battle system</b> (RPG Maker 2003 games): <b>RPG Maker 2000</b> runs the front view battles of RPG Maker 2000; <b>Party commands (Fight, Auto, Escape)</b> gives the party RPG Maker 2000's battle commands there (off: the heroes' commands of RPG Maker 2003). <b>Experience curve</b>: the formula of the experience heroes need for each level, the engine's or the one of RPG Maker 2000 or 2003. RPG Maker removes them from the database when it saves it.</li>
+<li><b>EasyRPG Player</b> (E): options of the database that only EasyRPG Player reads, RPG_RT.exe ignoring them. <b>Battle system</b> (RPG Maker 2003 games): <b>RPG Maker 2000</b> runs the front view battles of RPG Maker 2000; <b>Heroes' commands of RPG Maker 2000</b> gives every hero Attack, Skill, Defend and Item there (off: the battle commands each hero has in RPG Maker 2003). <b>Experience curve</b>: the formula of the experience heroes need for each level, the engine's or the one of RPG Maker 2000 or 2003. <b>Save files</b>: how many the save and load screens show, 3 to 99. <b>More Options...</b>: the highest level, HP, MP, experience and statistics, the most damage, how many items of a kind the party carries, the lowest and highest value of the variables (each the engine's by default); the commands of the party in battle (Fight, Auto, Escape, and Win and Lose to test the game); how the heroes in automatic battle and the monsters choose their actions; the names placed in the battle messages (%S...) of RPG Maker 2000. With a <b>Level</b> above the engine's (99, or 50 in RPG Maker 2000), the Heroes page lets heroes reach it, and only EasyRPG Player then reads their statistics. RPG Maker removes these options from the database when it saves it.</li>
 </ul>
 
 <a name="database-system2"></a>
@@ -434,7 +446,8 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="resource-picker"></a>
 <h3>Choose a graphic or sound</h3>
-<p>Select a file in the list to preview it. The picker includes files from your project and the configured RTP, your project's files first, then the RTP's, each by name, as in RPG Maker 2003; a project file takes priority when both have the same name. For a charset or faceset, click the character or face in the preview to choose it. For music or sound effects, use the preview controls to listen and adjust volume, tempo or balance.</p>
+<p>Select a file in the list to preview it. The picker includes files from your project and the configured RTP, your project's files first, then the RTP's, each by name, as in RPG Maker 2003; a project file takes priority when both have the same name. Type the first letters of a file to find it. For a charset or faceset, click the character or face in the preview to choose it. For music or sound effects, use the preview controls to listen and adjust volume, tempo or balance.</p>
+<p>The files can be sorted in subfolders of the game's folders (<code>CharSet/heroes/Alex.png</code>, <code>Sound/Variated/cardplace1.wav</code>), made in the file manager of the system. When the folder has some, the picker shows them on the left, each with its number of files; the arrow before a folder, or a double-click on it, shows the folders it holds. Click a folder to list its files, then those of its own subfolders by their path (<code>heroes\Alex.png</code>): the first folder lists them all. The picker opens on the folder of the file in use. The game keeps the path with the name, as <code>heroes\Alex</code>, which EasyRPG Player and RPG_RT.exe read: a file moved to another folder must be chosen again.</p>
 <p><b>OK</b> applies the selected file and closes the picker. <b>Apply</b> applies it while keeping the picker open. <b>Cancel</b> closes it without applying the current selection. Use the <a href="#resource-manager">Resource Manager</a> to import or export files.</p>
 
 <!-- ============================================================ -->
@@ -771,7 +784,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-ShowPicture"></a>
 <h3>Show Picture</h3>
-<p>Displays a numbered picture from the Picture folder. Everything is on one page. At the left, the picture itself, drawn as the game shows it: its transparent color, its transparency, the color tint and saturation, its flips, its width and height and its effect (when given as numbers: turning at its speed, waving, or turned by its fixed angle), with a point where the Maniac Patch's origin puts it when that is not its center; not the blend mode. Click it to choose the file (an empty one says <b>Click to choose a picture</b>). Under it, the <b>File</b> tab holds the picture number, the transparent color and, with RPG Maker 2003 1.12, <b>Replace the end of the name</b>: the value of a variable in place of the last characters of the file name, padded with zeros (<code>Number0000</code> with 4 characters and a variable at 25 shows <code>Number0025</code>). The <b>Advanced</b> tab, tagged <a href="#command-tags">1.12</a>, holds the spritesheet (columns, rows, the frame or the animation; the frames count from 1, the first one when columns are given, and the picture at the left shows the frame the game draws: the first one of an animation or of a frame in a variable) and the layers: what the picture is drawn above on the map and in battle, when it is erased, and whether the screen tint, flash and shake affect it. At the right: where the picture goes (fixed coordinates or variables), its magnification, and how it looks: transparency, color tint and rotation or waving. With RPG Maker 2003 1.12 the picture number, the magnification and the transparency can be given as <b>Constant</b> or <b>Variable</b>. RPG Maker 2003 before 1.10 also has a separate transparency for the bottom half. The options of the Maniac Patch (variable pointers, the origin, a separate height, flips, the blend mode, the name from a string, a tint from variables, a fixed angle) have their <a href="#command-tags">tag</a>.</p>
+<p>Displays a numbered picture from the Picture folder. Everything is on one page. At the left, the picture itself, drawn as the game shows it: its transparent color, its transparency, the color tint and saturation, its flips, its width and height and its effect (when given as numbers: turning at its speed, waving, or turned by its fixed angle), with a point where the Maniac Patch's origin puts it when that is not its center; not the blend mode. Click it to choose the file (an empty one says <b>Click to choose a picture</b>). Under it, the <b>File</b> tab holds the picture number, the transparent color and, with RPG Maker 2003 1.12, <b>Replace the end of the name</b>: the value of a variable in place of the last characters of the file name, padded with zeros (<code>Number0000</code> with 4 characters and a variable at 25 shows <code>Number0025</code>). The <b>Advanced</b> tab, tagged <a href="#command-tags">1.12</a>, holds the spritesheet (columns, rows, the frame or the animation; the frames count from 1, the first one when columns are given, and the picture at the left shows the frame the game draws, the first one for a frame in a variable; an animation plays there as in the game, each frame shown for as many 60ths of a second as its speed, and one played once starts again a moment after the game erases the picture) and the layers: what the picture is drawn above on the map and in battle, when it is erased, and whether the screen tint, flash and shake affect it. At the right: where the picture goes (fixed coordinates or variables), its magnification, and how it looks: transparency, color tint and rotation or waving (a negative speed turns the picture the other way). With RPG Maker 2003 1.12 the picture number, the magnification and the transparency can be given as <b>Constant</b> or <b>Variable</b>. RPG Maker 2003 before 1.10 also has a separate transparency for the bottom half. The options of the Maniac Patch (variable pointers, the origin, a separate height, flips, the blend mode, the name from a string, a tint from variables, a fixed angle) have their <a href="#command-tags">tag</a>.</p>
 
 <a name="cmd-MovePicture"></a>
 <h3>Move Picture</h3>
@@ -1049,7 +1062,16 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_CallCommand"></a>
 <h3>Call Command (Maniac Patch)</h3>
-<p>Runs any event command whose code and parameters come from variables.</p>
+<p>Runs another event command, whose code, text and parameters can come from variables. It gives any setting of any command a variable or a variable pointer, also where the command's own window only takes a number.</p>
+<ul>
+<li><b>Command code</b>: the command to run, by its number or by its name in the list beside it (type a part of the name, or the number, to search). It can also be in a variable.</li>
+<li><b>Text</b>: the text of the command (the file of Show Picture, the message...), or a string variable.</li>
+<li><b>Parameters</b>: the numbers of the command. <b>Values</b> are written one by one, each a constant, a variable or a variable pointer; <b>Expressions</b> are calculated, one per line; <b>Variables from</b> reads them from variables that follow each other.</li>
+</ul>
+<p>Beside each value is what it is in the command called: <i>X</i>, <i>Magnification</i>, <i>Effect</i>... After a constant is what it stands for (<i>None</i>, the name of a variable or a switch). It follows the values, as in the window of the command: the meaning of some depends on others. A value can hold several settings at once (options, or how the other values are given): point at its name to see them all. A value without a name is not used by the command, or not known.</p>
+<p>The easiest way to fill it is from the command itself: set the command up in its own window, then choose <b>Convert to Call Command</b> in the right-click menu of the list, or copy it and press <b>Load Copied Command</b> in the window of a Call Command (the first command copied that can be called). Then change the values that should come from variables.</p>
+<p><b>Convert to Command</b>, in the window or in the right-click menu, does the reverse: the command called takes the place of the Call Command, with the same settings. The code, the text and all the values must be constants; else it is greyed, its tooltip saying which one is not.</p>
+<p>Only a command of one line can be called: not a Conditional Branch, a Loop, Show Choices, or a battle, a shop or an inn with its own handlers, nor a message, a comment or a script of several lines.</p>
 
 <a name="cmd-Maniac_ControlTextProcessing"></a>
 <h3>Control Text Processing (Maniac Patch)</h3>
@@ -1069,8 +1091,8 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="resource-manager"></a>
 <h2>Resource Manager</h2>
-<p>Tools &gt; Resource Manager lists the files of the game, folder by folder (CharSet, ChipSet, Music...), with the files of the RTP marked <i>(RTP)</i>: a file of the game hides the RTP file of the same name, as in the games. A folder the game does not have is shown in italics. The game's own files are listed first, then the RTP's, each by name, as in RPG Maker 2003. Click a column title (<b>File</b>, <b>Format</b>, <b>Source</b>) to sort by that column, and click it again to reverse the order; the arrow after the title shows which column sorts and in which direction, and the Editor remembers the choice. The lists of the Jukebox sort the same way (the music and sounds of the database, in its <b>System</b> section, stay in the order of the System tab). The filter field narrows the list; the preview shows a picture with its transparent color, or plays a music or sound.</p>
-<p><b>Import</b> copies files into the selected folder (created if needed). A picture is checked against RPG Maker's sizes and kept with 256 colors (reduced if it has more, or kept in true color, which EasyRPG Player shows with its EasyRPG Extensions or the Maniac Patch, as the Maniac Patch's RPG_RT.exe does: in a game without either, <b>Keep all colors</b> is greyed, or left out as the <a href="#editor-settings">Editor Settings</a> choose); for the folders whose pictures have a transparent color, click that color in the picture. Pictures are saved as PNG or as XYZ. <b>Export</b> copies a file, of the game or of the RTP, elsewhere. <b>Delete</b> moves a file of the game to the trash (RTP files cannot be deleted).</p>
+<p>Tools &gt; Resource Manager lists the files of the game, folder by folder (CharSet, ChipSet, Music...), with the files of the RTP marked <i>(RTP)</i>: a file of the game hides the RTP file of the same name, as in the games. A folder the game does not have is shown in italics. The files in subfolders are listed too, with their path (<code>heroes\Alex</code>), after those of the folder itself. The game's own files are listed first, then the RTP's, each by name, as in RPG Maker 2003. Click a column title (<b>File</b>, <b>Format</b>, <b>Source</b>) to sort by that column, and click it again to reverse the order; the arrow after the title shows which column sorts and in which direction, and the Editor remembers the choice. The lists of the Jukebox sort the same way (the music and sounds of the database, in its <b>System</b> section, stay in the order of the System tab). The filter field narrows the list; the preview shows a picture with its transparent color, or plays a music or sound.</p>
+<p><b>Import</b> copies files into the selected folder (created if needed), not into its subfolders. A picture is checked against RPG Maker's sizes and kept with 256 colors (reduced if it has more, or kept in true color, which EasyRPG Player shows with its EasyRPG Extensions or the Maniac Patch, as the Maniac Patch's RPG_RT.exe does: in a game without either, <b>Keep all colors</b> is greyed, or left out as the <a href="#editor-settings">Editor Settings</a> choose); for the folders whose pictures have a transparent color, click that color in the picture. Pictures are saved as PNG or as XYZ. <b>Export</b> copies a file, of the game or of the RTP, elsewhere. <b>Rename</b> changes the name of a file of the game, in the subfolder it is in. <b>Delete</b> moves a file of the game to the trash (RTP files cannot be deleted). <b>Open Folder</b> shows the folder of the file in the file manager.</p>
 
 <p><a href="#top">Back to top</a></p>
 </body>

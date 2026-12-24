@@ -292,6 +292,38 @@
         <source>Default (90%)</source>
         <translation>Par défaut (90%)</translation>
     </message>
+    <message>
+        <source>Automatic Battle</source>
+        <translation>Combat automatique</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
+        <source>As on the System page</source>
+        <translation>Comme à la page Système</translation>
+    </message>
+    <message>
+        <source>How the actions are chosen for the hero: with the AI option, or Auto in battle</source>
+        <translation>Comment les actions du héros sont choisies : avec l&apos;option IA, ou Auto en combat</translation>
+    </message>
+    <message>
+        <source>Attributes of the Unarmed Attacks</source>
+        <translation>Attributs des attaques à mains nues</translation>
+    </message>
+    <message>
+        <source>Conditions of the Unarmed Attacks</source>
+        <translation>Statuts des attaques à mains nues</translation>
+    </message>
+    <message>
+        <source>Probability</source>
+        <translation>Probabilité</translation>
+    </message>
+    <message>
+        <source>The chance to inflict each condition checked below</source>
+        <translation>Les chances d&apos;infliger chaque statut coché ci-dessous</translation>
+    </message>
 </context>
 <context>
     <name>AnimationTools</name>
@@ -1513,6 +1545,90 @@
         <location line="+129"/>
         <source>The last command is always Row</source>
         <translation>La dernière commande est toujours Rangée</translation>
+    </message>
+    <message>
+        <source>EasyRPG Player</source>
+        <translation>EasyRPG Player</translation>
+    </message>
+    <message>
+        <source>Monsters face</source>
+        <translation>Sens des monstres</translation>
+    </message>
+    <message>
+        <source>Heroes face</source>
+        <translation>Sens des héros</translation>
+    </message>
+    <message>
+        <source>Gauges</source>
+        <translation>Jauges</translation>
+    </message>
+    <message>
+        <source>As RPG Maker</source>
+        <translation>Comme RPG Maker</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Actif</translation>
+    </message>
+    <message>
+        <source>Wait</source>
+        <translation>Attendre</translation>
+    </message>
+    <message>
+        <source>Whether the gauges stop while a command is chosen (Wait) when a new game starts; the menu and the events change it. As RPG Maker: Wait in version 1.10 and later, Active before</source>
+        <translation>Si les jauges s&apos;arrêtent pendant le choix d&apos;une commande (Attendre) au début d&apos;une nouvelle partie ; le menu et les évènements le changent. Comme RPG Maker : Attendre à partir de la version 1.10, Actif avant</translation>
+    </message>
+    <message>
+        <source>Heroes choose in turn</source>
+        <translation>Les héros choisissent à tour de rôle</translation>
+    </message>
+    <message>
+        <source>The commands of the next hero ready open by themselves, as in the Traditional battles</source>
+        <translation>Les commandes du prochain héros prêt s&apos;ouvrent d&apos;elles-mêmes, comme dans les combats normaux</translation>
+    </message>
+    <message>
+        <source>Row command in battle</source>
+        <translation>Commande Rangée en combat</translation>
+    </message>
+    <message>
+        <source>Off: the rows change in the menu only</source>
+        <translation>Désactivé : les rangées ne changent que dans le menu</translation>
+    </message>
+    <message>
+        <source>There are no rows</source>
+        <translation>Il n&apos;y a pas de rangées</translation>
+    </message>
+    <message>
+        <source>No front and back rows</source>
+        <translation>Pas de rangées avant et arrière</translation>
+    </message>
+    <message>
+        <source>The rows leave the menu, the status screen and the battles, and change no damage</source>
+        <translation>Les rangées disparaissent du menu, de l&apos;écran de statut et des combats, et ne changent aucun dégât</translation>
+    </message>
+    <message>
+        <source>Not in the battles of RPG Maker 2000 this game has (Battle system, on the System page)</source>
+        <translation>Pas dans les combats de RPG Maker 2000, ceux de ce jeu (Système de combat, à la page Système)</translation>
+    </message>
+    <message>
+        <source>Only in the Alternative and Gauge battles</source>
+        <translation>Seulement dans les combats alternés et à jauges</translation>
+    </message>
+    <message>
+        <source>The other side (RPG Maker)</source>
+        <translation>L&apos;autre camp (RPG Maker)</translation>
+    </message>
+    <message>
+        <source>Always mirrored</source>
+        <translation>Toujours retournés</translation>
+    </message>
+    <message>
+        <source>Never mirrored</source>
+        <translation>Jamais retournés</translation>
+    </message>
+    <message>
+        <source>Mirrored: the pictures turned left to right. Never mirrored: as they are drawn. Back, pincer and surround attacks turn them as RPG Maker anyway</source>
+        <translation>Retournés : les images inversées de gauche à droite. Jamais retournés : comme elles sont dessinées. Les attaques par derrière, en tenaille et encerclées les tournent toujours comme RPG Maker</translation>
     </message>
 </context>
 <context>
@@ -4013,6 +4129,45 @@ Les fichiers de RPG Maker 2000 sont dans :
     </message>
 </context>
 <context>
+    <name>EasyRpgOptionsDialog</name>
+    <message>
+        <source>Only in RPG Maker 2003 games</source>
+        <translation>Seulement dans les jeux RPG Maker 2003</translation>
+    </message>
+    <message>
+        <source>Only in the battles of RPG Maker 2003: this game has those of RPG Maker 2000 (Battle system, on the System page)</source>
+        <translation>Seulement dans les combats de RPG Maker 2003 : ce jeu a ceux de RPG Maker 2000 (Système de combat, à la page Système)</translation>
+    </message>
+    <message>
+        <source>Attacks hit 25% less often, as with armor that raises the evasion</source>
+        <translation>Les attaques touchent 25 % moins souvent, comme avec une armure qui augmente l&apos;esquive</translation>
+    </message>
+    <message>
+        <source>No skill reduces the resistance to attributes</source>
+        <translation>Aucun pouvoir ne baisse la résistance aux attributs</translation>
+    </message>
+    <message>
+        <source>RPG Maker&apos;s</source>
+        <translation>Celles de RPG Maker</translation>
+    </message>
+    <message>
+        <source>RPG Maker&apos;s, without its bugs</source>
+        <translation>Celles de RPG Maker, sans ses bugs</translation>
+    </message>
+    <message>
+        <source>Attacks only</source>
+        <translation>Attaques seulement</translation>
+    </message>
+    <message>
+        <source>Defaults</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>One command at least</source>
+        <translation>Une commande au moins</translation>
+    </message>
+</context>
+<context>
     <name>EditActions</name>
     <message>
         <location filename="../src/ui/event/CommandList.qml" line="+538"/>
@@ -4992,6 +5147,46 @@ Les fichiers de RPG Maker 2000 sont dans :
         <location line="-137"/>
         <source>Select Monster Graphic</source>
         <translation>Définir l&apos;apparence du monstre</translation>
+    </message>
+    <message>
+        <source>Strong defense</source>
+        <translation>Défense renforcée</translation>
+    </message>
+    <message>
+        <source>Defending leaves a quarter of the damage instead of half</source>
+        <translation>Se défendre laisse un quart des dégâts au lieu de la moitié</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
+        <source>As on the System page</source>
+        <translation>Comme à la page Système</translation>
+    </message>
+    <message>
+        <source>How the monster chooses among the actions of its behavior</source>
+        <translation>Comment le monstre choisit parmi ses attaques possibles</translation>
+    </message>
+    <message>
+        <source>Normal Attacks</source>
+        <translation>Attaques normales</translation>
+    </message>
+    <message>
+        <source>Attack all heroes</source>
+        <translation>Attaque tous les héros</translation>
+    </message>
+    <message>
+        <source>Default (%1%)</source>
+        <translation>Par défaut (%1 %)</translation>
+    </message>
+    <message>
+        <source>Attributes of the Normal Attacks</source>
+        <translation>Attributs des attaques normales</translation>
+    </message>
+    <message>
+        <source>Conditions of the Normal Attacks</source>
+        <translation>Statuts des attaques normales</translation>
     </message>
 </context>
 <context>
@@ -6012,6 +6207,14 @@ Les fichiers de RPG Maker 2000 sont dans :
         <location line="+8"/>
         <source>Open the script at the line of this command</source>
         <translation>Ouvrir le script à la ligne de cette commande</translation>
+    </message>
+    <message>
+        <source>Convert to %1</source>
+        <translation>Convertir en « %1 »</translation>
+    </message>
+    <message>
+        <source>Convert to Command</source>
+        <translation>Convertir en commande</translation>
     </message>
 </context>
 <context>
@@ -8505,6 +8708,30 @@ http://localhost:8000
         <location line="+30"/>
         <source>Options</source>
         <translation>Options</translation>
+    </message>
+    <message>
+        <source>Inventory</source>
+        <translation>Inventaire</translation>
+    </message>
+    <message>
+        <source>Most the party can carry</source>
+        <translation>Maximum que le groupe peut porter</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>Par défaut (%1)</translation>
+    </message>
+    <message>
+        <source>In battle</source>
+        <translation>En combat</translation>
+    </message>
+    <message>
+        <source>%S = User, %O = Item</source>
+        <translation>%S = Utilisateur, %O = Objet</translation>
+    </message>
+    <message>
+        <source>Empty: the message of the Vocabulary</source>
+        <translation>Vide : le message de Messages et dialogues</translation>
     </message>
 </context>
 <context>
@@ -11680,6 +11907,98 @@ Les réécrire dans la base de données ?</translation>
         <source>Wait for completion</source>
         <translation>Attendre la fin</translation>
     </message>
+    <message>
+        <source>Load Copied Command</source>
+        <translation>Charger la commande copiée</translation>
+    </message>
+    <message>
+        <source>Fills the code, the text and the parameters with those of the command copied in a list of commands</source>
+        <translation>Remplit le code, le texte et les paramètres avec ceux de la commande copiée dans une liste de commandes</translation>
+    </message>
+    <message>
+        <source>Convert to Command</source>
+        <translation>Convertir en commande</translation>
+    </message>
+    <message>
+        <source>Closes the window and writes the command called in place of this Call Command: %1</source>
+        <translation>Ferme la fenêtre et écrit la commande appelée à la place de cet appel : %1</translation>
+    </message>
+    <message>
+        <source>This command has a block (its branches, its handlers...): only a command of one line can be called</source>
+        <translation>Cette commande a un bloc (ses branches, ses cas...) : seule une commande d&apos;une ligne peut être appelée</translation>
+    </message>
+    <message>
+        <source>This command cannot be called: %1</source>
+        <translation>Cette commande ne peut pas être appelée : %1</translation>
+    </message>
+    <message>
+        <source>Moves</source>
+        <translation>Mouvements</translation>
+    </message>
+    <message>
+        <source>%1 (mode)</source>
+        <translation>%1 (mode)</translation>
+    </message>
+    <message>
+        <source>Unknown command</source>
+        <translation>Commande inconnue</translation>
+    </message>
+    <message>
+        <source>%1 (battle)</source>
+        <translation>%1 (combat)</translation>
+    </message>
+    <message>
+        <source>No command is there</source>
+        <translation>Aucune commande n&apos;est là</translation>
+    </message>
+    <message>
+        <source>This command has several lines of text: only a command of one line can be called</source>
+        <translation>Cette commande a plusieurs lignes de texte : seule une commande d&apos;une ligne peut être appelée</translation>
+    </message>
+    <message>
+        <source>The command code is in a variable: %1</source>
+        <translation>Le code de la commande est dans une variable : %1</translation>
+    </message>
+    <message>
+        <source>The text is in a string variable</source>
+        <translation>Le texte est dans une variable chaîne</translation>
+    </message>
+    <message>
+        <source>The parameters are expressions</source>
+        <translation>Les paramètres sont des expressions</translation>
+    </message>
+    <message>
+        <source>The parameters are in variables</source>
+        <translation>Les paramètres sont dans des variables</translation>
+    </message>
+    <message>
+        <source>No command is chosen</source>
+        <translation>Aucune commande n&apos;est choisie</translation>
+    </message>
+    <message>
+        <source>Parameter %1 is in a variable: %2</source>
+        <translation>Le paramètre %1 est dans une variable : %2</translation>
+    </message>
+    <message>
+        <source>Parameter %1 (%2) is in a variable: %3</source>
+        <translation>Le paramètre %1 (%2) est dans une variable : %3</translation>
+    </message>
+    <message>
+        <source>No command is copied: copy one in a list of commands first</source>
+        <translation>Aucune commande n&apos;est copiée : copiez-en une dans une liste de commandes</translation>
+    </message>
+    <message>
+        <source>None of the commands copied can be called</source>
+        <translation>Aucune des commandes copiées ne peut être appelée</translation>
+    </message>
+    <message>
+        <source>Call Command</source>
+        <translation>Appeler une commande</translation>
+    </message>
+    <message>
+        <source>Parameter %1</source>
+        <translation>Paramètre %1</translation>
+    </message>
 </context>
 <context>
     <name>ManiacCompat</name>
@@ -11738,6 +12057,50 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <source>Vehicle graphic</source>
         <translation>Graphisme du véhicule</translation>
+    </message>
+    <message>
+        <source>Battle options</source>
+        <translation>Options du combat</translation>
+    </message>
+    <message>
+        <source>Database: Battle Screen</source>
+        <translation>Base de données : écran de combat</translation>
+    </message>
+    <message>
+        <source>EasyRPG Properties</source>
+        <translation>Propriétés EasyRPG</translation>
+    </message>
+    <message>
+        <source>Skill %1: %2</source>
+        <translation>Pouvoir %1 : %2</translation>
+    </message>
+    <message>
+        <source>Item %1: %2</source>
+        <translation>Objet %1 : %2</translation>
+    </message>
+    <message>
+        <source>Condition %1: %2</source>
+        <translation>Statut %1 : %2</translation>
+    </message>
+    <message>
+        <source>Terrain %1: %2</source>
+        <translation>Terrain %1 : %2</translation>
+    </message>
+    <message>
+        <source>the limits of the variables</source>
+        <translation>les limites des variables</translation>
+    </message>
+    <message>
+        <source>the number of save files</source>
+        <translation>le nombre de sauvegardes</translation>
+    </message>
+    <message>
+        <source>the commands of the party in battle</source>
+        <translation>les commandes du groupe en combat</translation>
+    </message>
+    <message>
+        <source>the choice of the actions in battle</source>
+        <translation>le choix des actions en combat</translation>
     </message>
 </context>
 <context>
@@ -14076,6 +14439,17 @@ Les réécrire dans la base de données ?</translation>
     </message>
 </context>
 <context>
+    <name>Palette</name>
+    <message>
+        <source>Eraser: removes the tiles of the upper layer</source>
+        <translation>Gomme : enlève les carreaux de la couche supérieure</translation>
+    </message>
+    <message>
+        <source>Eraser: puts the empty tile of the lower layer back, the water a new map is filled with</source>
+        <translation>Gomme : remet le carreau vide de la couche inférieure, l&apos;eau dont une nouvelle carte est remplie</translation>
+    </message>
+</context>
+<context>
     <name>PanScreenWidget</name>
     <message>
         <location line="+1747"/>
@@ -15044,6 +15418,49 @@ Les réécrire dans la base de données ?</translation>
         <location line="-20"/>
         <source>Play Sound Effect</source>
         <translation>Jouer un effet sonore</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerCrashDialog</name>
+    <message>
+        <source>EasyRPG Player Crashed</source>
+        <translation>EasyRPG Player a planté</translation>
+    </message>
+    <message>
+        <source>Show in Finder</source>
+        <translation>Afficher dans le Finder</translation>
+    </message>
+    <message>
+        <source>Show in Explorer</source>
+        <translation>Afficher dans l&apos;Explorateur</translation>
+    </message>
+    <message>
+        <source>Show in Folder</source>
+        <translation>Afficher dans le dossier</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Copié</translation>
+    </message>
+    <message>
+        <source>Copy Report</source>
+        <translation>Copier le rapport</translation>
+    </message>
+    <message>
+        <source>Report on GitHub...</source>
+        <translation>Signaler sur GitHub...</translation>
+    </message>
+    <message>
+        <source>EasyRPG Player crashed during the test play (%1). Crash dump: %2.</source>
+        <translation>EasyRPG Player a planté pendant le test (%1). Fichier de plantage : %2.</translation>
+    </message>
+    <message>
+        <source>EasyRPG Player crashed during the test play (%1).</source>
+        <translation>EasyRPG Player a planté pendant le test (%1).</translation>
+    </message>
+    <message>
+        <source>Report on GitHub opens an issue with this report; attach the dump to it.</source>
+        <translation>Signaler sur GitHub ouvre un ticket avec ce rapport ; joignez-y le fichier de plantage.</translation>
     </message>
 </context>
 <context>
@@ -16710,6 +17127,13 @@ Cochez d&apos;abord « Utiliser le générateur de donjons aléatoires » dans l
     </message>
 </context>
 <context>
+    <name>RangeTag</name>
+    <message>
+        <source>Out of the usual range, %1 to %2</source>
+        <translation>En dehors de l&apos;intervalle habituel, %1 à %2</translation>
+    </message>
+</context>
+<context>
     <name>ResourceManagerDialog</name>
     <message>
         <location filename="../src/ui/other/ResourceManagerWindow.qml" line="-83"/>
@@ -17762,6 +18186,22 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
             <numerusform>%1 sur %n</numerusform>
             <numerusform>%1 sur %n</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Self switch %1</source>
+        <translation>Interrupteur local %1</translation>
+    </message>
+    <message>
+        <source>Self variable %1</source>
+        <translation>Variable locale %1</translation>
+    </message>
+    <message>
+        <source>Self string variable %1</source>
+        <translation>Variable chaîne locale %1</translation>
+    </message>
+    <message>
+        <source>Out of the list, 1 to %1</source>
+        <translation>En dehors de la liste, 1 à %1</translation>
     </message>
 </context>
 <context>
@@ -18844,6 +19284,126 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
         <source>Attack Attribute</source>
         <translation>Attribut d&apos;attaque</translation>
     </message>
+    <message>
+        <source>HP Consumed</source>
+        <translation>HP utilisés</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>Unité</translation>
+    </message>
+    <message>
+        <source>% of Max HP</source>
+        <translation>% des HP max</translation>
+    </message>
+    <message>
+        <source>Besides the MP. The skill cannot be used when it would take the last HP; the lists of skills show only the MP</source>
+        <translation>En plus des MP. Le pouvoir ne peut pas servir quand il prendrait les derniers HP ; les listes de pouvoirs ne montrent que les MP</translation>
+    </message>
+    <message>
+        <source>Conditions of the User</source>
+        <translation>Statuts de l&apos;utilisateur</translation>
+    </message>
+    <message>
+        <source>Usable whatever its attack influence</source>
+        <translation>Utilisable quelle que soit son influence de l&apos;attaque</translation>
+    </message>
+    <message>
+        <source>Not blocked by the conditions that prevent the skills with an attack influence</source>
+        <translation>N&apos;est pas bloqué par les statuts qui empêchent les pouvoirs influencés par l&apos;attaque</translation>
+    </message>
+    <message>
+        <source>Usable whatever its intelligence influence</source>
+        <translation>Utilisable quelle que soit son influence de l&apos;intelligence</translation>
+    </message>
+    <message>
+        <source>Not blocked by the conditions that prevent the skills with an intelligence influence</source>
+        <translation>N&apos;est pas bloqué par les statuts qui empêchent les pouvoirs influencés par l&apos;intelligence</translation>
+    </message>
+    <message>
+        <source>RPG Maker 2003 battles</source>
+        <translation>Combats de RPG Maker 2003</translation>
+    </message>
+    <message>
+        <source>%S = User, %O = Target, %U = Skill</source>
+        <translation>%S = Utilisateur, %O = Cible, %U = Pouvoir</translation>
+    </message>
+    <message>
+        <source>Shown at the top when the skill is used. Empty: the message of the Vocabulary, else the skill&apos;s name</source>
+        <translation>Affiché en haut quand le pouvoir est utilisé. Vide : le message de Messages et dialogues, sinon le nom du pouvoir</translation>
+    </message>
+    <message>
+        <source>Conditions</source>
+        <translation>Statuts</translation>
+    </message>
+    <message>
+        <source>As the skill</source>
+        <translation>Comme le pouvoir</translation>
+    </message>
+    <message>
+        <source>The chance to inflict or remove each condition, apart from the skill&apos;s success rate</source>
+        <translation>Les chances d&apos;infliger ou de retirer chaque statut, à part du taux de réussite du pouvoir</translation>
+    </message>
+    <message>
+        <source>Resistances</source>
+        <translation>Résistances</translation>
+    </message>
+    <message>
+        <source>The chance to change the resistance to each attribute, apart from the skill&apos;s success rate</source>
+        <translation>Les chances de changer la résistance à chaque attribut, à part du taux de réussite du pouvoir</translation>
+    </message>
+    <message>
+        <source>Critical hits</source>
+        <translation>Coups critiques</translation>
+    </message>
+    <message>
+        <source>As the user&apos;s attacks</source>
+        <translation>Comme les attaques de l&apos;utilisateur</translation>
+    </message>
+    <message>
+        <source>The chance of a critical hit (three times the damage); RPG Maker&apos;s skills have none</source>
+        <translation>Les chances d&apos;un coup critique (trois fois les dégâts) ; les pouvoirs de RPG Maker n&apos;en ont pas</translation>
+    </message>
+    <message>
+        <source>Effect</source>
+        <translation>Effet</translation>
+    </message>
+    <message>
+        <source>Absorb the statistics too</source>
+        <translation>Absorbe aussi les caractéristiques</translation>
+    </message>
+    <message>
+        <source>With Absorb: the attack, defense, intelligence and agility taken go to the user, not only the HP and MP</source>
+        <translation>Avec Absorbé : l&apos;attaque, la défense, l&apos;intelligence et l&apos;agilité prises vont à l&apos;utilisateur, pas seulement les HP et MP</translation>
+    </message>
+    <message>
+        <source>Cannot be reflected</source>
+        <translation>Ne peut pas être renvoyé</translation>
+    </message>
+    <message>
+        <source>The conditions that reflect skills let it through</source>
+        <translation>Les statuts qui renvoient les pouvoirs le laissent passer</translation>
+    </message>
+    <message>
+        <source>Can be evaded as an attack</source>
+        <translation>Peut être esquivé comme une attaque</translation>
+    </message>
+    <message>
+        <source>Misses the targets whose condition evades all attacks</source>
+        <translation>Manque les cibles dont le statut esquive toutes les attaques</translation>
+    </message>
+    <message>
+        <source>Rows change its effect</source>
+        <translation>Les rangées changent son effet</translation>
+    </message>
+    <message>
+        <source>Stronger from the front row, weaker on heroes in the back row, as an attack</source>
+        <translation>Plus fort depuis la rangée avant, plus faible sur les héros de la rangée arrière, comme une attaque</translation>
+    </message>
+    <message>
+        <source>Only for skills on enemies</source>
+        <translation>Seulement pour les pouvoirs sur les ennemis</translation>
+    </message>
 </context>
 <context>
     <name>SliderField</name>
@@ -19379,6 +19939,14 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <location filename="../src/ui/database/BattlerView.qml" line="+108"/>
         <source>Battle animation</source>
         <translation>Animation de combat</translation>
+    </message>
+    <message>
+        <source>Removes and Prevents</source>
+        <translation>Retire et empêche</translation>
+    </message>
+    <message>
+        <source>Under this condition, the conditions checked are removed and cannot be inflicted</source>
+        <translation>Sous ce statut, les statuts cochés sont retirés et ne peuvent pas être infligés</translation>
     </message>
 </context>
 <context>
@@ -22348,6 +22916,18 @@ Enregistrer maintenant remplace ces modifications.</translation>
             <numerusform>(%n derniers caractères : %1)</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Self switch %1</source>
+        <translation>Interrupteur local %1</translation>
+    </message>
+    <message>
+        <source>Self variable %1</source>
+        <translation>Variable locale %1</translation>
+    </message>
+    <message>
+        <source>Self string variable %1</source>
+        <translation>Variable chaîne locale %1</translation>
+    </message>
 </context>
 <context>
     <name>SwitchOperationsWidget</name>
@@ -22613,14 +23193,6 @@ Enregistrer maintenant remplace ces modifications.</translation>
     <message>
         <source>RPG Maker 2000: front view battles, the heroes&apos; commands in one window. RPG_RT.exe keeps the battles of RPG Maker 2003.</source>
         <translation>RPG Maker 2000 : combats vus de face, les commandes des héros dans une seule fenêtre. RPG_RT.exe garde les combats de RPG Maker 2003.</translation>
-    </message>
-    <message>
-        <source>Party commands (Fight, Auto, Escape)</source>
-        <translation>Commandes du groupe (Combattre, Auto, Fuir)</translation>
-    </message>
-    <message>
-        <source>RPG Maker 2000&apos;s battle commands. Off: the heroes&apos; commands of RPG Maker 2003.</source>
-        <translation>Les commandes de combat de RPG Maker 2000. Décoché : les commandes des héros de RPG Maker 2003.</translation>
     </message>
     <message>
         <source>Experience curve</source>
@@ -23009,6 +23581,186 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <source>Vehicles</source>
         <translation>Apparence des véhicules</translation>
     </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>Par défaut (%1)</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Highest Values of the Heroes</source>
+        <translation>Valeurs maximales des héros</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Niveau</translation>
+    </message>
+    <message>
+        <source>Above the engine&apos;s, the Characters page lets the heroes reach it: only EasyRPG Player then reads their statistics</source>
+        <translation>Au-dessus de celui du moteur, la page Héros laisse les héros l&apos;atteindre : seul EasyRPG Player lit alors leurs caractéristiques</translation>
+    </message>
+    <message>
+        <source>HP</source>
+        <translation>HP</translation>
+    </message>
+    <message>
+        <source>MP</source>
+        <translation>MP</translation>
+    </message>
+    <message>
+        <source>Experience</source>
+        <translation>Expérience</translation>
+    </message>
+    <message>
+        <source>Items of a kind</source>
+        <translation>Exemplaires d&apos;un objet</translation>
+    </message>
+    <message>
+        <source>Each item can have its own, in its EasyRPG Properties</source>
+        <translation>Chaque objet peut avoir le sien, dans ses propriétés EasyRPG</translation>
+    </message>
+    <message>
+        <source>Highest Values of the Monsters</source>
+        <translation>Valeurs maximales des monstres</translation>
+    </message>
+    <message>
+        <source>Highest Values in Battle</source>
+        <translation>Valeurs maximales en combat</translation>
+    </message>
+    <message>
+        <source>Damage</source>
+        <translation>Dégâts</translation>
+    </message>
+    <message>
+        <source>Of one hit, and healed by one skill</source>
+        <translation>D&apos;un coup, et soignés par un pouvoir</translation>
+    </message>
+    <message>
+        <source>Statistics</source>
+        <translation>Caractéristiques</translation>
+    </message>
+    <message>
+        <source>Attack, defense, intelligence and agility, equipment included</source>
+        <translation>Attaque, défense, intelligence et agilité, équipement compris</translation>
+    </message>
+    <message>
+        <source>Changed statistics</source>
+        <translation>Caractéristiques modifiées</translation>
+    </message>
+    <message>
+        <source>The same, once skills and conditions change them</source>
+        <translation>Les mêmes, une fois changées par les pouvoirs et les statuts</translation>
+    </message>
+    <message>
+        <source>Variables</source>
+        <translation>Variables</translation>
+    </message>
+    <message>
+        <source>Lowest</source>
+        <translation>Minimum</translation>
+    </message>
+    <message>
+        <source>Highest</source>
+        <translation>Maximum</translation>
+    </message>
+    <message>
+        <source>Commands of the Party</source>
+        <translation>Commandes du groupe</translation>
+    </message>
+    <message>
+        <source>Fight</source>
+        <translation>Attaquer</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Escape</source>
+        <translation>Fuir</translation>
+    </message>
+    <message>
+        <source>Win</source>
+        <translation>Victoire</translation>
+    </message>
+    <message>
+        <source>Kills the monsters: to test the game. Shown as Win, in English</source>
+        <translation>Tue les monstres : pour tester le jeu. Affiché « Win », en anglais</translation>
+    </message>
+    <message>
+        <source>Lose</source>
+        <translation>Défaite</translation>
+    </message>
+    <message>
+        <source>Loses the battle: to test the game. Shown as Lose, in English</source>
+        <translation>Perd le combat : pour tester le jeu. Affiché « Lose », en anglais</translation>
+    </message>
+    <message>
+        <source>The Traditional battles have none: only the Alternative and Gauge ones (Battle Screen page) and those of RPG Maker 2000</source>
+        <translation>Les combats normaux n&apos;en ont pas : seulement les combats alternés et à jauges (page Écran de combat) et ceux de RPG Maker 2000</translation>
+    </message>
+    <message>
+        <source>Choice of the Actions</source>
+        <translation>Choix des actions</translation>
+    </message>
+    <message>
+        <source>Heroes</source>
+        <translation>Héros</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>How the actions of the heroes are chosen in automatic battle. Default: RPG Maker&apos;s, unless EasyRPG Player is started with --autobattle-algo</source>
+        <translation>Comment les actions des héros sont choisies en combat automatique. Par défaut : comme RPG Maker, sauf si EasyRPG Player est lancé avec --autobattle-algo</translation>
+    </message>
+    <message>
+        <source>Monsters</source>
+        <translation>Monstres</translation>
+    </message>
+    <message>
+        <source>How the monsters choose among their actions. Default: RPG Maker&apos;s, unless EasyRPG Player is started with --enemyai-algo</source>
+        <translation>Comment les monstres choisissent parmi leurs actions. Par défaut : comme RPG Maker, sauf si EasyRPG Player est lancé avec --enemyai-algo</translation>
+    </message>
+    <message>
+        <source>RPG Maker 2000 Battles</source>
+        <translation>Combats de RPG Maker 2000</translation>
+    </message>
+    <message>
+        <source>Names placed in the messages (%S, %O...)</source>
+        <translation>Noms placés dans les messages (%S, %O...)</translation>
+    </message>
+    <message>
+        <source>The battle messages place the names with %S, %O, %V and %U, as RPG Maker 2000 1.61. Off: the names come first</source>
+        <translation>Les messages de combat placent les noms avec %S, %O, %V et %U, comme RPG Maker 2000 1.61. Désactivé : les noms sont au début</translation>
+    </message>
+    <message>
+        <source>Only with the battles of RPG Maker 2000 (Battle system, on the System page)</source>
+        <translation>Seulement avec les combats de RPG Maker 2000 (Système de combat, à la page Système)</translation>
+    </message>
+    <message>
+        <source>Heroes&apos; commands of RPG Maker 2000</source>
+        <translation>Commandes des héros de RPG Maker 2000</translation>
+    </message>
+    <message>
+        <source>Attack, Skill, Defend and Item for every hero. Off: the battle commands each hero has in RPG Maker 2003.</source>
+        <translation>Attaque, pouvoir, défense et objet pour chaque héros. Désactivé : les commandes de combat de chaque héros dans RPG Maker 2003.</translation>
+    </message>
+    <message>
+        <source>Save files</source>
+        <translation>Sauvegardes</translation>
+    </message>
+    <message>
+        <source>How many saved games the save and load screens show (15 unless changed). RPG_RT.exe keeps its 15.</source>
+        <translation>Combien de parties les écrans de sauvegarde et de chargement montrent (15 si rien ne change). RPG_RT.exe garde les siennes, 15.</translation>
+    </message>
+    <message>
+        <source>More Options...</source>
+        <translation>Plus d&apos;options...</translation>
+    </message>
 </context>
 <context>
     <name>TerrainWidget</name>
@@ -23196,6 +23948,22 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <location line="-269"/>
         <source>Shallow</source>
         <translation>Peu profonde</translation>
+    </message>
+    <message>
+        <source>In percent of the maximum HP</source>
+        <translation>En pourcentage des HP max</translation>
+    </message>
+    <message>
+        <source>Each step takes this part of the hero&apos;s maximum HP, 1 HP at least (or gives it back, when negative)</source>
+        <translation>Chaque pas prend cette part des HP max du héros, 1 HP au moins (ou la rend, si elle est négative)</translation>
+    </message>
+    <message>
+        <source>Can kill the heroes</source>
+        <translation>Peut tuer les héros</translation>
+    </message>
+    <message>
+        <source>Else it leaves them 1 HP. The whole party dead: Game Over</source>
+        <translation>Sinon il leur laisse 1 HP. Tout le groupe mort : Game Over</translation>
     </message>
 </context>
 <context>
@@ -24840,6 +25608,14 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <source>Accessory</source>
         <translation>Accessoire</translation>
     </message>
+    <message>
+        <source>%S = User, %O = Item</source>
+        <translation>%S = Utilisateur, %O = Objet</translation>
+    </message>
+    <message>
+        <source>%S = User, %O = Target, %U = Skill</source>
+        <translation>%S = Utilisateur, %O = Cible, %U = Pouvoir</translation>
+    </message>
 </context>
 <context>
     <name>WaitWidget</name>
@@ -24915,6 +25691,21 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <location line="+1"/>
         <source>Strong</source>
         <translation>Fort</translation>
+    </message>
+</context>
+<context>
+    <name>WhatsNewDialog</name>
+    <message>
+        <source>What&apos;s New in EasyRPG Editor %1</source>
+        <translation>Nouveautés de l&apos;éditeur EasyRPG %1</translation>
+    </message>
+    <message>
+        <source>Release Page</source>
+        <translation>Page de la version</translation>
+    </message>
+    <message>
+        <source>EasyRPG Editor is now version %1.</source>
+        <translation>L&apos;éditeur EasyRPG est maintenant en version %1.</translation>
     </message>
 </context>
 <context>
