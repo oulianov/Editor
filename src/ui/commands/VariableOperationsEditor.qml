@@ -211,7 +211,7 @@ ColumnLayout {
         Ez.SpinBox {
             objectName: argument.row.name
             visible: argument.mode === 0 && argument.row.choices === undefined
-            from: -2147483647
+            from: -2147483648
             to: 2147483647
             jsonData: root.session
             key: visible ? "/parameters/" + argument.row.index : ""
@@ -221,6 +221,7 @@ ColumnLayout {
             visible: argument.mode !== 0 && argument.row.choices === undefined
             database: root.session.database
             listKey: "variables"
+            openRange: root.session.maniac
             jsonData: root.session
             key: visible ? "/parameters/" + argument.row.index : ""
             Layout.fillWidth: true
@@ -268,6 +269,7 @@ ColumnLayout {
             visible: idArgument.mode !== 0
             database: root.session.database
             listKey: "variables"
+            openRange: root.session.maniac
             jsonData: root.session
             key: visible ? "/parameters/5" : ""
             Layout.fillWidth: true

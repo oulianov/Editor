@@ -28,6 +28,11 @@ import org.easyrpg.editor as Ez
  * text (the other fields: after their label, SchemaForm). The items of a
  * list the game does not run are greyed, with that tooltip, or hidden
  * (Editor Settings) unless the command has one.
+ *
+ * In the games of the Maniac Patch, a number that has its parameter to
+ * itself takes any one typed (openRange: a badge beside it when it is out of
+ * its range); so do the switches, variables and string variables, whose
+ * negative numbers are those of the event itself.
  */
 Loader {
     id: root
@@ -57,7 +62,13 @@ Loader {
     readonly property string key: bound ? shown.path : "/defaults/" + field.id
     /** The range of a number, the Maniac Patch's in its games */
     readonly property int minimum: (session.maniac ? shown.maniacMinimum : shown.minimum) ?? 0
-    readonly property int maximum: (session.maniac ? shown.maniacMaximum : shown.maximum) ?? 0
+    readonly property int maximum: eventsMap < 0 ? 9999 : (session.maniac ? shown.maniacMaximum : shown.maximum) ?? 0
+    /** A number out of its range can be typed: in the games of the Maniac Patch, whose editor takes
+     *  any 32-bit number; not in some bits of a parameter, cut there */
+    readonly property bool openRange: session.maniac && shown.index >= 0 && shown.bits >= 32
+    /** The range of its spin box: in some bits, wider for the value the command already has */
+    readonly property int lowest: openRange ? minimum : Math.min(minimum, Number(current.value ?? 0))
+    readonly property int highest: openRange ? maximum : Math.max(maximum, Number(current.value ?? 0))
     /** The map whose events an event field lists: 0 the map of the event; the
      *  map of its link (Clone Map Event's source map, 0: the current one); -1
      *  when a variable gives that map (an ID then) */
@@ -180,8 +191,9 @@ Loader {
             objectName: root.name
             jsonData: root.session
             key: root.key
-            from: Math.min(root.minimum, Number(current.value ?? 0))
-            to: Math.max(root.maximum, Number(current.value ?? 0))
+            from: root.lowest
+            to: root.highest
+            openRange: root.openRange
             stepSize: root.shown.step
             suffix: root.tr(root.shown.suffix)
         }
@@ -206,8 +218,9 @@ Loader {
                 objectName: root.name
                 jsonData: root.session
                 key: root.key
-                from: root.minimum
-                to: root.maximum
+                from: root.lowest
+                to: root.highest
+                openRange: root.openRange
                 stepSize: root.shown.step
                 suffix: root.tr(root.shown.suffix)
             }
@@ -381,6 +394,8 @@ Loader {
             noneValue: root.shown.none ? root.shown.none.value : 0
             jsonData: root.session
             key: root.key
+            // the negative IDs of the Maniac Patch, those past the end
+            openRange: root.openRange && ["Switch", "Variable", "StringId"].includes(root.shown.kind)
             // its "..." also on the line of a radio button not chosen (greyed): the
             // line keeps its width when the radio button is chosen
             pickable: true
@@ -551,8 +566,9 @@ Loader {
                 objectName: root.name
                 jsonData: root.session
                 key: root.key
-                from: Math.min(root.shown.minimum, Number(current.value ?? 0))
-                to: Math.max(root.shown.maximum, Number(current.value ?? 0))
+                from: root.lowest
+                to: root.highest
+                openRange: root.openRange
                 Layout.fillWidth: true
             }
             Ez.FieldButton {
@@ -869,8 +885,9 @@ Loader {
                 visible: !tileView.drawn
                 jsonData: root.session
                 key: root.key
-                from: Math.min(root.shown.minimum, Number(current.value ?? 0))
-                to: Math.max(root.shown.maximum, Number(current.value ?? 0))
+                from: root.lowest
+                to: root.highest
+                openRange: root.openRange
             }
             Ez.FieldButton {
                 objectName: root.name + "Picker"

@@ -60,6 +60,13 @@ namespace Stringizer {
 	};
 
 	// Common stringize operations
+	/** An id as the lines and the boxes show it: 0012, -0001 */
+	QString idNumber(int id);
+	/** A switch, variable or string variable of the event itself: in the
+	 *  games of the Maniac Patch, -1 is its first one, -2 its second one... */
+	bool isSelf(int id);
+	/** The names of the variables, string variables and switches; "Self
+	 *  variable 1" for -1 (isSelf) */
 	QString varName(int id);
 	/** The name of a string variable of the Maniac Patch (T[id]) */
 	QString stringVarName(int id);

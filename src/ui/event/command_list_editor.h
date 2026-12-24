@@ -129,6 +129,15 @@ public:
 	Q_INVOKABLE int addRaw(int line, QQuickItem* from);
 	/** The parameters of the command at line */
 	Q_INVOKABLE int editRaw(int line, QQuickItem* from);
+	/**
+	 * What the command at line can be converted to (CallCommand): a Call
+	 * Command of the Maniac Patch, or from one the command it calls:
+	 * {name: that command, call: to a Call Command, reason: why it cannot
+	 * ("": it can)}; empty for a line that is no command
+	 */
+	Q_INVOKABLE QVariantMap conversion(int line) const;
+	/** Converts it, in its place */
+	Q_INVOKABLE int convertCommand(int line);
 	Q_INVOKABLE int removeLines(int first, int end);
 	/** Copy (cut: and remove): to the clipboard of the lists, and as text to the system's */
 	Q_INVOKABLE int copyLines(int first, int end, bool cut);

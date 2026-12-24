@@ -151,6 +151,8 @@ public:
 	/** Pastes the lines copied before index; where they start, -1 when none */
 	int paste(int index);
 	static bool canPaste();
+	/** The lines copied (none: empty) */
+	static const Commands& copiedLines();
 	/** Commands as text: the lines of the list, as RPG Maker shows them */
 	static QString commandsText(const Commands& commands);
 

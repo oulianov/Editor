@@ -11,8 +11,10 @@ import org.easyrpg.editor as Ez
  * A graphic of the project's data drawn as the game does: a character of a
  * CharSet (and its pose), a face of a FaceSet, a monster with its hue, a
  * picture of a folder (preview "Image": at its size or magnified, smaller
- * when it does not fit; turned, turning or wavering as EasyRPG Player draws
- * a picture's effects: scaleX, scaleY, angle, turnSpeed, waver). A click
+ * when it does not fit; flipped, turned, turning or wavering as EasyRPG
+ * Player draws a picture's effects: scaleX, scaleY, flipX, flipY, angle,
+ * turnSpeed, waver; a frame of a spritesheet, or its frames played: columns,
+ * rows, frame, frameTime, once). A click
  * (or Space) opens the picker on it (Ez.Pickers.pickFile);
  * OK writes the file and the part chosen. Without a file it says so
  * (Ez.PickHint).
@@ -63,6 +65,23 @@ Rectangle {
     /** The picture (preview "Image") magnified across and down (1: its size; 0: not drawn) */
     property real scaleX: 1
     property real scaleY: 1
+    /** The picture (preview "Image") flipped across and down */
+    property bool flipX: false
+    property bool flipY: false
+    /** The picture (preview "Image") is a spritesheet of this many columns and rows (0: whole), only
+     *  one of its frames drawn: from 0, along the rows (one the sheet does not have: nothing) */
+    property int columns: 0
+    property int rows: 0
+    property int frame: 0
+    /** The frames of the spritesheet are played, each shown this many seconds (0: the frame given) */
+    property real frameTime: 0
+    /** Played once, the picture goes after the last frame; shown again a moment later */
+    property bool once: false
+    /** The frame drawn (-1: none, the frames played once) */
+    readonly property int shownFrame: frameTime <= 0 ? frame : player.at < player.count ? player.at : -1
+    /** Something of it can move: shown, in a window shown (a window closed keeps its items) */
+    readonly property bool live: visible && Window.window !== null && Window.window.visible
+
     /** The angle the picture is drawn at, its turn included: what is drawn over it turns as much */
     readonly property real shownAngle: preview === "Image" && graphic.item ? graphic.item.rotation : 0
 
@@ -149,6 +168,23 @@ Rectangle {
         path: root.hueKey
     }
 
+    // the frames of a spritesheet: the picture is loaded once, whole, and only moved
+    Timer {
+        id: player
+        /** The frame shown; count: none, for a moment (once) */
+        property int at: 0
+        readonly property real count: Math.max(1, root.columns * root.rows)
+        running: root.live && root.frameTime > 0 && root.fileName !== ""
+        repeat: true
+        // rounded down: at each frame of the screen for the fastest, not every other one
+        interval: at < count ? Math.max(1, Math.min(2147483647, Math.floor(root.frameTime * 1000))) : 1000
+        onTriggered: at = at + 1 < (root.once ? count + 1 : count) ? at + 1 : 0
+        onRunningChanged: if (!running) at = 0
+        onCountChanged: at = 0
+    }
+    // from the start with another speed
+    onFrameTimeChanged: player.at = 0
+
     Loader {
         id: graphic
         anchors.centerIn: parent
@@ -206,8 +242,8 @@ Rectangle {
             // for its effect: turning, its diagonal; turned, its corners;
             // wavering, the swing of its rows
             readonly property real fit: {
-                const w = image.implicitWidth * Math.abs(root.scaleX)
-                const h = image.implicitHeight * Math.abs(root.scaleY)
+                const w = frameWidth * Math.abs(root.scaleX)
+                const h = frameHeight * Math.abs(root.scaleY)
                 if (w <= 0 || h <= 0) {
                     return 1
                 }
@@ -228,8 +264,13 @@ Rectangle {
             /** A pixel of the picture in the field, across and down */
             readonly property real zoomX: Math.abs(root.scaleX) * fit
             readonly property real zoomY: Math.abs(root.scaleY) * fit
-            readonly property real paintedWidth: image.implicitWidth * zoomX
-            readonly property real paintedHeight: image.implicitHeight * zoomY
+            /** A spritesheet: the size of a frame, in its pixels (else the picture's) */
+            readonly property bool sheet: root.columns > 0 && root.rows > 0
+            readonly property int frameWidth: sheet ? Math.floor(image.implicitWidth / root.columns) : image.implicitWidth
+            readonly property int frameHeight: sheet ? Math.floor(image.implicitHeight / root.rows) : image.implicitHeight
+            // whole pixels for a frame: none of the next one beside it
+            readonly property real paintedWidth: sheet ? Math.floor(frameWidth * zoomX) : frameWidth * zoomX
+            readonly property real paintedHeight: sheet ? Math.floor(frameHeight * zoomY) : frameHeight * zoomY
             /** How far it turned (turnSpeed), and where its waver is */
             property real turned: 0
             property real phase: 0
@@ -238,17 +279,38 @@ Rectangle {
             rotation: root.angle + turned
             opacity: root.transparent ? 0.5 : 1
 
-            Image {
-                id: image
-                source: root.fileName === "" ? ""
-                      : "image://project/" + root.folder + "/" + root.fileName + (root.imageQuery !== "" ? "?" + root.imageQuery : "")
-                // a picture per value tried: not kept
-                cache: root.imageQuery === ""
+            // the picture, or the frame of the spritesheet: the whole sheet
+            // behind a window of the size of a frame
+            Item {
+                id: view
                 anchors.fill: parent
-                smooth: false
-                // loaded at once, not asynchronously: the project's images are
-                // read on this thread (ProjectImageProvider), and a load cut
-                // short by the window closing kept the Editor from quitting
+                clip: shown.sheet
+                Image {
+                    id: image
+                    readonly property int column: shown.sheet ? root.shownFrame % root.columns : 0
+                    readonly property int row: shown.sheet ? Math.floor(root.shownFrame / root.columns) : 0
+                    source: root.fileName === "" ? ""
+                          : "image://project/" + root.folder + "/" + root.fileName + (root.imageQuery !== "" ? "?" + root.imageQuery : "")
+                    // a picture per value tried: not kept
+                    cache: root.imageQuery === ""
+                    x: -column * shown.frameWidth * shown.zoomX
+                    y: -row * shown.frameHeight * shown.zoomY
+                    width: implicitWidth * shown.zoomX
+                    height: implicitHeight * shown.zoomY
+                    visible: shown.sheet ? root.shownFrame >= 0 && root.shownFrame < root.columns * root.rows
+                           : root.frameTime <= 0 || root.shownFrame >= 0
+                    smooth: false
+                    // flipped around the center of what is shown
+                    transform: Scale {
+                        origin.x: view.width / 2 - image.x
+                        origin.y: view.height / 2 - image.y
+                        xScale: root.flipX ? -1 : 1
+                        yScale: root.flipY ? -1 : 1
+                    }
+                    // loaded at once, not asynchronously: the project's images are
+                    // read on this thread (ProjectImageProvider), and a load cut
+                    // short by the window closing kept the Editor from quitting
+                }
             }
             // wavering: each row of pixels shifted as EasyRPG Player shifts
             // it (the rows of the field: as its own magnified)
@@ -256,7 +318,7 @@ Rectangle {
                 model: root.waver !== 0 && shown.zoomY > 0 ? Math.ceil(shown.height) : 0
                 ShaderEffectSource {
                     required property int index
-                    sourceItem: image
+                    sourceItem: view
                     hideSource: true
                     sourceRect: Qt.rect(0, index, shown.width, 1)
                     smooth: false
@@ -267,7 +329,7 @@ Rectangle {
                 }
             }
             FrameAnimation {
-                running: root.visible && (root.turnSpeed !== 0 || root.waver !== 0)
+                running: root.live && (root.turnSpeed !== 0 || root.waver !== 0)
                 onTriggered: {
                     shown.turned = (shown.turned + root.turnSpeed * frameTime) % 360
                     // a wave each 32 frames, 60 frames a second

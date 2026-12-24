@@ -241,6 +241,7 @@ ColumnLayout {
                             database: root.session.database
                             listKey: "maniac_string_variables"
                             pickable: true
+                            openRange: root.session.maniac
                             jsonData: root.session
                             key: visible ? "/parameters/22" : ""
                             Layout.fillWidth: true
@@ -251,6 +252,7 @@ ColumnLayout {
                             visible: root.modes[0] === 2
                             database: root.session.database
                             listKey: "variables"
+                            openRange: root.session.maniac
                             jsonData: root.session
                             key: visible ? "/parameters/22" : ""
                             Layout.fillWidth: true

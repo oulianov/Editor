@@ -32,8 +32,9 @@
  * size asked (sourceSize) scales the picture, without smoothing. What Show
  * Picture does to it, as the Player draws it: "tone=R,G,B,S" (percentages,
  * 100 unchanged: its tint and saturation), "opacity=TOP,BOTTOM" (of its
- * halves, percentages), "flip=x", "y" or "xy". A picture the game does not
- * have is an empty one (one transparent pixel).
+ * halves, percentages); Ez.SpriteField flips it and shows the frames of a
+ * spritesheet. A picture the game does not have is an empty one (one
+ * transparent pixel).
  *
  * The pictures are read on the thread of the windows (the finder reads the
  * project): an Image of the project is not asynchronous.

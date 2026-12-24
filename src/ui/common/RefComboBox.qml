@@ -40,6 +40,14 @@ import org.easyrpg.editor as Ez
  * leaving it writes the name to the list, Escape leaves it as it was.
  * Elsewhere typing opens the search with what is typed.
  *
+ * With openRange (the games of the Maniac Patch), a number typed in the
+ * search that no entry has gets a line of its own after the matches
+ * (searchNumber), chosen as an entry. A negative one is a switch, variable
+ * or string variable of the event itself: "-0003: Self switch 3". One past
+ * the end of the list ("9999: ?") has the badge of the numbers out of their
+ * range (Ez.RangeTag, objectName + "Range"). The box shows such an ID of the
+ * data the same way.
+ *
  * A list of heroes shows each hero's face before their name, small, in the
  * box and in its drop-down (objectName + "Face": the one of the box). The
  * same for the choices that have a graphic of a CharSet, the events of a map
@@ -80,6 +88,12 @@ Ez.ComboBox {
     /** Array Size in the drop-down: the whole list of the database is shown */
     property bool resizable: database !== null && listKey !== "" && !listKey.includes("/")
                              && choices === undefined && ids === undefined
+
+    /** An ID the list does not have can be chosen: the switches, variables and strings of the commands (jsonData) */
+    property bool openRange: false
+    /** The ID of the data the list does not have (openRange; null: none; 0 stays empty: none chosen) */
+    readonly property var unlisted: openRange && enabled && model && idField.valid && currentIndex < 0
+                                    && Number(idField.value) !== 0 ? Number(idField.value) : null
 
     /** Only the entries of these IDs (the equipment among the items...); undefined: all */
     property var ids: undefined
@@ -191,6 +205,23 @@ Ez.ComboBox {
             activated(row)
         }
     }
+    /** The number of a text searched that no entry has (openRange; null: none) */
+    function unlistedNumber(text) {
+        const typed = openRange && idField.valid ? /^\s*(-?\d+)\s*$/.exec(text) : null
+        const id = typed ? Number(typed[1]) : 0
+        return id !== 0 && id >= -2147483648 && id <= 2147483647 && found.sourceRowOfValue(id) < 0 ? id : null
+    }
+    /** An ID without an entry, as the lines of the list */
+    function unlistedText(id) {
+        const self = { switches: qsTr("Self switch %1"), variables: qsTr("Self variable %1"),
+                       maniac_string_variables: qsTr("Self string variable %1") }[listKey]
+        return (id < 0 ? "-" : "") + String(Math.abs(id)).padStart(4, "0") + ": " + (id < 0 && self ? self.arg(-id) : "?")
+    }
+    /** Chooses an ID the list does not have */
+    function chooseUnlisted(id) {
+        search.close()
+        idField.value = id
+    }
     /** Array Size of the list: the new entries (or the last one left) shown in the drop-down */
     function resizeList(count) {
         const list = database ? database.list(listKey) : null
@@ -243,6 +274,13 @@ Ez.ComboBox {
         }
     }
 
+    Ez.JsonField {
+        id: idField
+        source: root.openRange ? root.jsonData : null
+        path: root.key
+    }
+    displayText: unlisted !== null ? unlistedText(unlisted) : currentText
+
     model: choices !== undefined ? choiceList : ids === undefined ? entries : allowed
     // the lines of the box's own list: empty items, its drop-down being the
     // search below. The style's pop-up, made anyway under it (Breeze: a
@@ -257,7 +295,9 @@ Ez.ComboBox {
     // the arrow, counted while the box is hidden too (a page of tabs not
     // shown: its window opens as wide as that page needs)
     readonly property real indicatorPart: indicator ? indicator.width + 2 * spacing : 0
-    rightPadding: horizontalPadding + indicatorPart + pickPart
+    // the badge of an ID the list does not have, before them
+    readonly property real rangePart: badge.active ? badge.width + spacing : 0
+    rightPadding: horizontalPadding + indicatorPart + pickPart + rangePart
     leftPadding: horizontalPadding + facePart
     Binding {
         target: root.indicator
@@ -292,7 +332,7 @@ Ez.ComboBox {
         id: pick
         objectName: root.pickName
         visible: root.pickable
-        x: root.width - root.rightPadding + root.spacing
+        x: root.width - root.rightPadding + root.rangePart + root.spacing
         y: 1
         height: root.height - 2
         implicitWidth: Math.max(Math.ceil(pickLabel.implicitWidth) + 2 * root.spacing, Math.round(root.height * 0.9))
@@ -335,6 +375,23 @@ Ez.ComboBox {
             font: Ez.Metrics.font
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+        }
+    }
+
+    Loader {
+        id: badge
+        active: root.unlisted !== null && root.unlisted > 0
+        z: 1
+        x: root.width - root.rightPadding + root.spacing / 2
+        anchors.verticalCenter: parent.verticalCenter
+        sourceComponent: unlistedBadge
+    }
+    Component {
+        id: unlistedBadge
+        Ez.RangeTag {
+            objectName: root.objectName + "Range"
+            toolTip: qsTr("Out of the list, 1 to %1")
+                         .arg(root.database ? root.database.list(root.listKey).count : 0)
         }
     }
 
@@ -572,14 +629,16 @@ Ez.ComboBox {
                     }
                     Keys.onPressed: (event) => {
                         const rows = searchList.count
+                        // the line of a number no entry has: after the last one (-1)
+                        const offered = searchList.offered !== null
                         const page = Math.max(1, Math.floor(searchList.height / search.rowHeight) - 1)
                         // Home and End of the list; with Shift they select in the text
                         const plain = !(event.modifiers & Qt.ShiftModifier)
                         let row = searchList.currentIndex
                         if (event.key === Qt.Key_Up) {
-                            row = Math.max(0, row - 1)
+                            row = offered && row < 0 ? rows - 1 : Math.max(0, row - 1)
                         } else if (event.key === Qt.Key_Down) {
-                            row = Math.min(rows - 1, row + 1)
+                            row = offered && (row < 0 || row === rows - 1) ? -1 : Math.min(rows - 1, row + 1)
                         } else if (event.key === Qt.Key_PageUp) {
                             row = Math.max(0, row - page)
                         } else if (event.key === Qt.Key_PageDown) {
@@ -587,9 +646,13 @@ Ez.ComboBox {
                         } else if (event.key === Qt.Key_Home && plain) {
                             row = 0
                         } else if (event.key === Qt.Key_End && plain) {
-                            row = rows - 1
+                            row = offered ? -1 : rows - 1
                         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                            root.choose(found.sourceRow(searchList.currentIndex))
+                            if (offered && searchList.currentIndex < 0) {
+                                root.chooseUnlisted(searchList.offered)
+                            } else {
+                                root.choose(found.sourceRow(searchList.currentIndex))
+                            }
                             event.accepted = true
                             return
                         } else if (event.key === Qt.Key_Escape) {
@@ -604,13 +667,19 @@ Ez.ComboBox {
                             return
                         }
                         searchList.currentIndex = row
-                        searchList.positionViewAtIndex(row, ListView.Contain)
+                        if (row < 0) {
+                            searchList.positionViewAtEnd()
+                        } else {
+                            searchList.positionViewAtIndex(row, ListView.Contain)
+                        }
                     }
                 }
 
                 ListView {
                     id: searchList
                     objectName: "searchList"
+                    /** The number searched that no entry has (null: none): a line after the matches, the current one at -1 */
+                    readonly property var offered: root.count < 0 ? null : root.unlistedNumber(searchField.text)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     implicitHeight: Math.min(Math.max(1, root.count), search.maximumRows) * search.rowHeight
@@ -714,11 +783,45 @@ Ez.ComboBox {
                         }
                     }
 
+                    footer: Item {
+                        id: numberLine
+                        readonly property bool current: ListView.view !== null && ListView.view.currentIndex < 0
+                        visible: searchList.offered !== null
+                        width: searchList.width
+                        height: visible ? search.rowHeight : 0
+
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: numberLine.current
+                            color: Kirigami.Theme.highlightColor
+                        }
+                        Ez.Label {
+                            objectName: "searchNumber"
+                            x: Ez.Metrics.listTextPadding + root.facePart
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: searchList.offered !== null ? root.unlistedText(searchList.offered) : ""
+                            color: numberLine.current ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onPositionChanged: searchList.currentIndex = -1
+                            onClicked: root.chooseUnlisted(searchList.offered)
+                        }
+                        Loader {
+                            active: numberLine.visible && searchList.offered > 0
+                            anchors.right: parent.right
+                            anchors.rightMargin: Ez.Metrics.listTextPadding
+                            anchors.verticalCenter: parent.verticalCenter
+                            sourceComponent: unlistedBadge
+                        }
+                    }
+
                     Ez.Label {
                         objectName: "searchNothing"
                         anchors.centerIn: parent
                         width: parent.width - 2 * Ez.Metrics.listTextPadding
-                        visible: searchList.count === 0
+                        visible: searchList.count === 0 && searchList.offered === null
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
                         text: qsTr("No entry matches")

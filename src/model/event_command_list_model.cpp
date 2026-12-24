@@ -655,6 +655,11 @@ bool EventCommandListModel::canPaste()
 	return !clipboard().empty();
 }
 
+const EventCommandListModel::Commands& EventCommandListModel::copiedLines()
+{
+	return clipboard();
+}
+
 QString EventCommandListModel::commandsText(const Commands& commands)
 {
 	// the lines of the list, as RPG Maker shows them: "<>" before a command,

@@ -17,7 +17,9 @@
 
 #include <QObject>
 #include <algorithm>
+#include <cstdlib>
 #include "stringizer.h"
+#include "model/call_command.h"
 #include "model/event_command_defaults.h"
 #include "model/game_setup.h"
 #include "model/maniac_expression.h"
@@ -48,9 +50,9 @@ namespace
 	QString variable(int id, bool show_name = false)
 	{
 		if (show_name)
-			return QString("V[%1:%2]").arg(id, 4, 10, QChar('0')).arg(Stringizer::varName(id));
+			return QString("V[%1:%2]").arg(Stringizer::idNumber(id)).arg(Stringizer::varName(id));
 		else
-			return QString("V[%1]").arg(id, 4, 10, QChar('0'));
+			return QString("V[%1]").arg(Stringizer::idNumber(id));
 	}
 
 	QString valueOrVariable(bool is_variable, int value)
@@ -85,7 +87,7 @@ namespace
 		case 0:
 			return text;
 		case 1:
-			return QString("T[%1:%2]").arg(id, 4, 10, QChar('0')).arg(Stringizer::stringVarName(id));
+			return QString("T[%1:%2]").arg(Stringizer::idNumber(id)).arg(Stringizer::stringVarName(id));
 		case 2:
 			return QString("T[%1]").arg(variable(id));
 		default:
@@ -112,7 +114,7 @@ namespace
 
 	QString map(int id)
 	{
-		return QString("%1").arg(id, 4, 10, QChar('0')) + ":" + Stringizer::mapName(id);
+		return QString("%1").arg(Stringizer::idNumber(id)) + ":" + Stringizer::mapName(id);
 	}
 
 	QString tenthSeconds(int t)
@@ -167,7 +169,7 @@ namespace
 		case 2:
 			return QString("V[%1]").arg(variable(value));
 		case 3:
-			return QString("S[%1]").arg(value, 4, 10, QChar('0'));
+			return QString("S[%1]").arg(Stringizer::idNumber(value));
 		case 4:
 			return QString("S[%1]").arg(variable(value));
 		default:
@@ -338,15 +340,15 @@ namespace
 		switch (com.parameters[0])
 		{
 		case 0:
-			switches = QString("S[%1:%2]").arg(com.parameters[1], 4, 10, QChar('0'))
+			switches = QString("S[%1:%2]").arg(Stringizer::idNumber(com.parameters[1]))
 										  .arg(Stringizer::switchName(com.parameters[1]));
 			break;
 		case 1:
-			switches = QString("S[%1-%2]").arg(com.parameters[1], 4, 10, QChar('0'))
-										  .arg(com.parameters[2], 4, 10, QChar('0'));
+			switches = QString("S[%1-%2]").arg(Stringizer::idNumber(com.parameters[1]))
+										  .arg(Stringizer::idNumber(com.parameters[2]));
 			break;
 		case 2:
-			switches = QString("S[V%1]").arg(com.parameters[1], 4, 10, QChar('0'));
+			switches = QString("S[V%1]").arg(Stringizer::idNumber(com.parameters[1]));
 			break;
 		default:
 			switches = "S[????]";
@@ -421,8 +423,8 @@ namespace
 			variables = variable(p(1), true);
 			break;
 		case 1:
-			variables = QString("V[%1-%2]").arg(p(1), 4, 10, QChar('0'))
-										   .arg(p(2), 4, 10, QChar('0'));
+			variables = QString("V[%1-%2]").arg(Stringizer::idNumber(p(1)))
+										   .arg(Stringizer::idNumber(p(2)));
 			break;
 		case 2:
 			variables = QString("V[%1]").arg(variable(p(1)));
@@ -535,7 +537,7 @@ namespace
 				+ " " + heroField(p(6));
 			break;
 		case 10: // Maniac Patch: switch (0 or 1)
-			operand = p(6) ? QString("S[%1]").arg(variable(p(5))) : QString("S[%1]").arg(p(5), 4, 10, QChar('0'));
+			operand = p(6) ? QString("S[%1]").arg(variable(p(5))) : QString("S[%1]").arg(Stringizer::idNumber(p(5)));
 			break;
 		case 11:
 			operand = QString("pow(%1, %2)").arg(modeValue(modeOf(p(7), 0), p(5)), modeValue(modeOf(p(7), 1), p(6)));
@@ -1536,7 +1538,7 @@ namespace
 		QString condition;
 		switch(com.parameters[0]) {
 		case 0: // Switch
-			condition = QString("S[%1:%2]").arg(com.parameters[1], 4, 10, QChar('0'))
+			condition = QString("S[%1:%2]").arg(Stringizer::idNumber(com.parameters[1]))
 										   .arg(Stringizer::switchName(com.parameters[1])) + " "
 				+ (com.parameters[2] == 0 ? Stringizer::tr("ON") : Stringizer::tr("OFF"));
 			break;
@@ -1668,7 +1670,7 @@ namespace
 			break;
 		case 15: { // Maniac Patch: strings, T[x] or T[V[x]] against a text, T[x] or T[V[x]]
 			auto string = [](int mode, int id) {
-				return mode == 0 ? QString("T[%1]").arg(id, 4, 10, QChar('0')) : mode == 1 ? QString("T[%1]").arg(variable(id)) : "?";
+				return mode == 0 ? QString("T[%1]").arg(Stringizer::idNumber(id)) : mode == 1 ? QString("T[%1]").arg(variable(id)) : "?";
 			};
 			const int modes = com.parameters[1];
 			const int right = (modes >> 4) & 15;
@@ -1975,7 +1977,7 @@ namespace
 		case 0: return QString::number(value);
 		case 1: return variable(value);
 		case 2: return QString("V[%1]").arg(variable(value));
-		case 3: return QString("S[%1]").arg(value, 4, 10, QChar('0'));
+		case 3: return QString("S[%1]").arg(Stringizer::idNumber(value));
 		case 4: return QString("S[%1]").arg(variable(value));
 		default: return "?";
 		}
@@ -1989,7 +1991,7 @@ namespace
 
 	QString stringVariable(int id)
 	{
-		return QString("T[%1:%2]").arg(id, 4, 10, QChar('0')).arg(Stringizer::stringVarName(id));
+		return QString("T[%1:%2]").arg(Stringizer::idNumber(id)).arg(Stringizer::stringVarName(id));
 	}
 
 	/** A string variable given by a mode: 0 T[x], 1 T[V[x]] */
@@ -2044,7 +2046,7 @@ namespace
 		for (int i = 0; i < count && 6 + 2 * i < size; ++i) {
 			const int id = com.parameters[6 + 2 * i];
 			switch (com.parameters[5 + 2 * i]) {
-			case 0: targets << QString("S[%1]").arg(id, 4, 10, QChar('0')); break;
+			case 0: targets << QString("S[%1]").arg(Stringizer::idNumber(id)); break;
 			case 1: targets << QString("S[%1]").arg(variable(id)); break;
 			case 2: targets << variable(id); break;
 			case 3: targets << QString("V[%1]").arg(variable(id)); break;
@@ -2234,7 +2236,9 @@ namespace
 			}
 		}
 		case C::Maniac_CallCommand: {
-			QString result = Stringizer::tr("Call Command") + ": " + maniacValue(nibble(p(0), 0), p(1))
+			// a constant: the command it calls by its name
+			QString result = Stringizer::tr("Call Command") + ": "
+				+ (nibble(p(0), 0) == 0 ? CallCommand::codeText(p(1)) : maniacValue(nibble(p(0), 0), p(1)))
 				+ (nibble(p(0), 3) != 0 || !text.isEmpty() ? ", " + maniacString(nibble(p(0), 3), p(4), text) : QString());
 			switch (nibble(p(0), 1))
 			{
@@ -2272,7 +2276,7 @@ namespace
 			switch (mode)
 			{
 			case 0: target = stringVariable(p(1)); break;
-			case 1: target = QString("T[%1-%2]").arg(p(1), 4, 10, QChar('0')).arg(p(2), 4, 10, QChar('0')); break;
+			case 1: target = QString("T[%1-%2]").arg(Stringizer::idNumber(p(1))).arg(Stringizer::idNumber(p(2))); break;
 			case 2: target = QString("T[%1]").arg(variable(p(1))); break;
 			case 3: target = QString("T[%1-%2]").arg(variable(p(1)), variable(p(2))); break;
 			default: target = "T[?]";
@@ -2393,7 +2397,7 @@ namespace
 			switch (p(0))
 			{
 			case 0:
-				event = p(2) == 0 ? Stringizer::tr("None") : QString("%1:%2").arg(p(2), 4, 10, QChar('0')).arg(Stringizer::commonEventName(p(2)));
+				event = p(2) == 0 ? Stringizer::tr("None") : QString("%1:%2").arg(Stringizer::idNumber(p(2))).arg(Stringizer::commonEventName(p(2)));
 				break;
 			case 1:
 			case 2: event = maniacValue(p(0), p(2)); break;
@@ -2469,7 +2473,7 @@ namespace
 				case 0: return Stringizer::tr("Game");
 				case 1:
 					return Stringizer::tr("Common event") + " " + (nibble(modes, slot + 1) == 0
-						? QString("%1:%2").arg(p(event), 4, 10, QChar('0')).arg(Stringizer::commonEventName(p(event)))
+						? QString("%1:%2").arg(Stringizer::idNumber(p(event))).arg(Stringizer::commonEventName(p(event)))
 						: maniacValue(nibble(modes, slot + 1), p(event)));
 				case 2:
 					return Stringizer::tr("Map event") + " " + maniacValue(nibble(modes, slot + 1), p(event)) + " ("
@@ -2616,7 +2620,7 @@ namespace
 			if (p(4) != 0) {
 				target = Stringizer::tr("Kind %1").arg(maniacValue(p(4), p(5))) + " #" + id;
 			} else if (p(5) == 0) {
-				target = p(6) == 0 ? QString("S[%1:%2]").arg(p(7), 4, 10, QChar('0')).arg(Stringizer::switchName(p(7))) : "S[" + id + "]";
+				target = p(6) == 0 ? QString("S[%1:%2]").arg(Stringizer::idNumber(p(7))).arg(Stringizer::switchName(p(7))) : "S[" + id + "]";
 			} else if (p(5) == 1) {
 				target = p(6) == 0 ? variable(p(7), true) : "V[" + id + "]";
 			} else {
@@ -2662,8 +2666,20 @@ namespace Stringizer
 		scoped_database = m_previous;
 	}
 
+	QString idNumber(int id)
+	{
+		return (id < 0 ? "-" : "") + QString("%1").arg(std::abs(static_cast<qint64>(id)), 4, 10, QChar('0'));
+	}
+
+	bool isSelf(int id)
+	{
+		return id < 0 && GameSetup::instance().maniac();
+	}
+
 	QString varName(int id)
 	{
+		if (isSelf(id))
+			return tr("Self variable %1").arg(-static_cast<qint64>(id));
 		if (id < 1 || id > static_cast<int>(database().variables.size()))
 			return QString("<%1?>").arg(id);
 		return ToQString(database().variables[static_cast<size_t>(id)-1].name);
@@ -2672,6 +2688,8 @@ namespace Stringizer
 	QString stringVarName(int id)
 	{
 		const auto& strings = database().maniac_string_variables;
+		if (isSelf(id))
+			return tr("Self string variable %1").arg(-static_cast<qint64>(id));
 		if (id < 1 || id > static_cast<int>(strings.size()))
 			return QString("<%1?>").arg(id);
 		return ToQString(strings[static_cast<size_t>(id) - 1].name);
@@ -2679,6 +2697,8 @@ namespace Stringizer
 
 	QString switchName(int id)
 	{
+		if (isSelf(id))
+			return tr("Self switch %1").arg(-static_cast<qint64>(id));
 		if (id < 1 || id > static_cast<int>(database().switches.size()))
 			return QString("<%1?>").arg(id);
 		return ToQString(database().switches[static_cast<size_t>(id) - 1].name);
@@ -3106,7 +3126,7 @@ QString Stringizer::moveCommand(const lcf::rpg::MoveCommand& move)
 	switch (static_cast<Code>(move.command_id)) {
 		case Code::switch_on:
 		case Code::switch_off:
-			return text + QString(": [%1: %2]").arg(move.parameter_a, 4, 10, QChar('0')).arg(switchName(move.parameter_a));
+			return text + QString(": [%1: %2]").arg(Stringizer::idNumber(move.parameter_a)).arg(switchName(move.parameter_a));
 		case Code::change_graphic:
 			return text + QString(": %1, %2").arg(ToQString(move.parameter_string)).arg(move.parameter_a + 1);
 		case Code::play_sound_effect:

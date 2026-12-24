@@ -150,6 +150,8 @@ set(EDITOR_SOURCES
 	src/model/battleranimation.h
 	src/model/battler_animation_editor.cpp
 	src/model/battler_animation_editor.h
+	src/model/call_command.cpp
+	src/model/call_command.h
 	src/model/chipset.cpp
 	src/model/chipset.h
 	src/model/chipset_editor.cpp
@@ -415,6 +417,7 @@ set(EDITOR_QML_UI
 	src/ui/common/ProgressBar.qml
 	src/ui/common/RadioButton.qml
 	src/ui/common/RadioGroup.qml
+	src/ui/common/RangeTag.qml
 	src/ui/common/RefComboBox.qml
 	src/ui/common/Section.qml
 	src/ui/common/Slider.qml
@@ -577,6 +580,8 @@ set(EDITOR_QML_INTERFACE
 	src/qmlbinding/editor_bridge.h
 	src/qmlbinding/entry_filter_model.cpp
 	src/qmlbinding/entry_filter_model.h
+	src/qmlbinding/given_number.cpp
+	src/qmlbinding/given_number.h
 	src/qmlbinding/game_qml_types.h
 	src/qmlbinding/json.cpp
 	src/qmlbinding/json.h
@@ -633,6 +638,8 @@ set(EDITOR_QML_INTERFACE
 	src/ui/canvas/zoom_image_view.h
 	src/ui/event/battle_page.cpp
 	src/ui/event/battle_page.h
+	src/ui/event/call_command_link.cpp
+	src/ui/event/call_command_link.h
 	src/ui/event/command_list_editor.cpp
 	src/ui/event/command_list_editor.h
 	src/ui/event/event_qml_types.h

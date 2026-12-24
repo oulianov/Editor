@@ -18,16 +18,15 @@
 #include "project_image_provider.h"
 #include "common/image_loader.h"
 
-#include <QTransform>
 #include <QUrlQuery>
 
 #include <algorithm>
 
 namespace {
 
-/** A percentage of a command (100: unchanged) as a tone of the Player (128: unchanged) */
+/** A percentage of a command (100: unchanged; any number) as a tone of the Player (128: unchanged) */
 int toneOf(int percent) {
-	return std::clamp(percent * 128 / 100, 0, 255);
+	return static_cast<int>(std::clamp<qint64>(qint64(percent) * 128 / 100, 0, 255));
 }
 
 /** The hard light of a tone on a level, the Player's tint of a picture */
@@ -52,13 +51,12 @@ QList<int> numbersOf(const QUrlQuery& query, const QString& key) {
 /**
  * What Show Picture does to its picture, as the Player draws it (Bitmap::
  * ToneBlit, Sprite_Picture): the saturation, then the tint; each half's
- * opacity (the bottom one: its lower half, rounded down); the flips
+ * opacity (the bottom one: its lower half, rounded down)
  */
 void applyAppearance(QImage& image, const QUrlQuery& query) {
 	const QList<int> tone = numbersOf(query, QStringLiteral("tone"));
 	const QList<int> opacity = numbersOf(query, QStringLiteral("opacity"));
-	const QString flip = query.queryItemValue(QStringLiteral("flip"));
-	if (tone.size() != 4 && opacity.size() != 2 && flip.isEmpty()) {
+	if (tone.size() != 4 && opacity.size() != 2) {
 		return;
 	}
 	image = image.convertToFormat(QImage::Format_ARGB32);
@@ -91,9 +89,6 @@ void applyAppearance(QImage& image, const QUrlQuery& query) {
 			}
 			line[x] = qRgba(r, g, b, qAlpha(line[x]) * percent / 100);
 		}
-	}
-	if (!flip.isEmpty()) {
-		image = image.transformed(QTransform::fromScale(flip.contains(u'x') ? -1 : 1, flip.contains(u'y') ? -1 : 1));
 	}
 }
 
@@ -133,7 +128,8 @@ QImage ProjectImageProvider::load(const QString& path, bool transparent) {
 QPixmap ProjectImageProvider::requestPixmap(const QString& id, QSize* size, const QSize& requestedSize) {
 	// "CharSet/Hero?transparent=0"
 	const qsizetype question = id.indexOf(u'?');
-	const QString path = question < 0 ? id : id.left(question);
+	// a \ (a file of a subfolder) and a % of the name come encoded
+	const QString path = QUrl::fromPercentEncoding((question < 0 ? id : id.left(question)).toUtf8());
 	const QUrlQuery query(question < 0 ? QString() : id.mid(question + 1));
 	const qsizetype slash = path.indexOf(u'/');
 	if (slash <= 0 || slash == path.size() - 1 || !m_finder) {
@@ -147,22 +143,6 @@ QPixmap ProjectImageProvider::requestPixmap(const QString& id, QSize* size, cons
 		transparent = query.queryItemValue(QStringLiteral("transparent")) != QLatin1String("0");
 	}
 	QImage image = load(m_finder(folder, name), transparent);
-	// "frame=COLUMNS,ROWS,INDEX": the frame of a spritesheet (RPG Maker 2003
-	// 1.12), as the Player draws it (Sprite_Picture); none for a frame out of
-	// the sheet, which the Player does not draw
-	const QList<int> sheet = numbersOf(query, QStringLiteral("frame"));
-	if (!image.isNull() && sheet.size() == 3 && sheet[0] > 0 && sheet[1] > 0 && sheet[0] * sheet[1] > 1) {
-		const int columns = sheet[0];
-		const int rows = sheet[1];
-		const int index = sheet[2];
-		const int width = image.width() / columns;
-		const int height = image.height() / rows;
-		if (index < 0 || index >= columns * rows || width <= 0 || height <= 0) {
-			image = QImage();
-		} else {
-			image = image.copy(width * (index % columns), height * (index / columns % rows), width, height);
-		}
-	}
 	if (!image.isNull()) {
 		applyAppearance(image, query);
 	}

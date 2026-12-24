@@ -2403,9 +2403,10 @@ Fields pictureFields(bool move) {
 			{2, QT_TRANSLATE_NOOP("PictureWidget", "Waver")},
 			{3, QT_TRANSLATE_NOOP("PictureWidget", "Fixed Angle"), Flag::Maniac}}),
 		valueMode("powerMode", angleModes, 0, 4).enabledUnless("effect", {0}),
-		// the name of the power follows the effect
-		number("speed", 13, QT_TRANSLATE_NOOP("PictureWidget", "Speed"), 0, 10000).when("effect", {1}).when("powerMode", {0}),
-		number("magnitude", 13, QT_TRANSLATE_NOOP("PictureWidget", "Magnitude"), 0, 10000).unless("effect", {1, 3})
+		// the name of the power follows the effect. Below 0 (the Maniac
+		// Patch's): turning the other way, the wave the other way round
+		number("speed", 13, QT_TRANSLATE_NOOP("PictureWidget", "Speed"), 0, 10000).maniacRange(-10000, 10000).when("effect", {1}).when("powerMode", {0}),
+		number("magnitude", 13, QT_TRANSLATE_NOOP("PictureWidget", "Magnitude"), 0, 10000).maniacRange(-10000, 10000).unless("effect", {1, 3})
 			.enabledUnless("effect", {0}).when("powerMode", {0}),
 		number("angle", 13, QT_TRANSLATE_NOOP("PictureWidget", "Angle"), -10000, 10000).when("effect", {3}).when("powerMode", {0}).maniac(),
 		valueVariable("powerVariable", 13, "powerMode", pictureLabel(QT_TRANSLATE_NOOP("PictureWidget", "Magnitude")))

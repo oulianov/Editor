@@ -17,6 +17,7 @@
 
 #include "command_editor_registry.h"
 #include "common/dbstring.h"
+#include "model/call_command.h"
 #include "model/command_schema.h"
 #include "model/event_branches.h"
 #include "model/event_command_defaults.h"
@@ -358,6 +359,15 @@ bool applyCondition(QWindow* over, std::vector<Command>& list, int index, Comman
 bool applyEdit(QWindow* over, std::vector<Command>& list, int index, CommandEditSession& session, bool alone) {
 	const Command& edited = session.command();
 	const auto code = static_cast<Code>(edited.code);
+	if (code == Code::Maniac_CallCommand && session.extra(QStringLiteral("convert")).toBool()) {
+		// Convert to Command: the command it calls, in its place
+		const auto called = CallCommand::toCommand(edited);
+		if (!called) {
+			return false;
+		}
+		list[index] = *called;
+		return true;
+	}
 	if (code == Code::Maniac_CallCommand) {
 		Command called = edited;
 		if (!applyExpressions(over, called, session, callCommandMode(list[index]))) {

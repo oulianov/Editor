@@ -163,6 +163,7 @@ ColumnLayout {
                         enabled: root.ignoreMode === modelData && (modelData !== 2 || Ez.Origins.available("maniac"))
                         database: root.session.database
                         listKey: "variables"
+                        openRange: root.session.maniac
                         jsonData: root.session
                         key: root.ignoreMode === modelData ? "/parameters/12" : ""
                         Layout.row: modelData
@@ -272,6 +273,7 @@ ColumnLayout {
                     enabled: root.frequencyMode === 0
                     from: 1
                     to: 8
+                    openRange: root.session.maniac
                     value: root.frequencyMode === 0 ? root.frequency : 3
                     onValueModified: root.setFrequency(0, value)
                     Layout.row: 0
@@ -286,6 +288,7 @@ ColumnLayout {
                         enabled: root.frequencyMode === modelData && (modelData !== 2 || Ez.Origins.available("maniac"))
                         database: root.session.database
                         listKey: "variables"
+                        openRange: root.session.maniac
                         jsonData: root.session
                         key: root.frequencyMode === modelData ? "/parameters/" + (root.frequencyAt + 1) : ""
                         Layout.row: modelData

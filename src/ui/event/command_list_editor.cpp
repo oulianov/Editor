@@ -18,6 +18,8 @@
 #include "command_list_editor.h"
 #include "command_editing.h"
 #include "common/script_link.h"
+#include "model/call_command.h"
+#include "model/command_catalog.h"
 #include "model/command_colors.h"
 #include "model/event_command_defaults.h"
 #include "model/event_command_list_model.h"
@@ -398,6 +400,48 @@ int CommandListEditor::editRaw(int line, QQuickItem* from)
 	}
 	m_model->commandsEdited();
 	return std::min(line, lineCount());
+}
+
+QVariantMap CommandListEditor::conversion(int line) const
+{
+	if (!validLine(line)) {
+		return {};
+	}
+	const int start = m_model->commandStart(line);
+	const auto& command = (*commands())[static_cast<size_t>(start)];
+	const auto code = static_cast<Cmd>(command.code);
+	if (EventCommandDefaults::isStructural(code)) {
+		return {};
+	}
+	// the names of a database window's copy, as the lines
+	const Stringizer::DatabaseScope names(m_session ? &m_session->copy().database() : nullptr);
+	const bool call = code != Cmd::Maniac_CallCommand;
+	QString name = CommandCatalog::commandName(Cmd::Maniac_CallCommand);
+	if (!call) {
+		// the command called, when its code is a constant
+		const auto& parameters = command.parameters;
+		const bool constant = parameters.size() > 1 && (parameters[0] & 15) == 0;
+		name = constant && CallCommand::isCallable(parameters[1]) ? CommandCatalog::commandName(static_cast<Cmd>(parameters[1])) : QString();
+	}
+	return {{QStringLiteral("name"), name}, {QStringLiteral("call"), call},
+		{QStringLiteral("reason"), call ? CallCommand::whyNotCall(*commands(), start) : CallCommand::whyNotCommand(command)}};
+}
+
+int CommandListEditor::convertCommand(int line)
+{
+	const QVariantMap wanted = conversion(line);
+	if (wanted.isEmpty() || !wanted.value(QStringLiteral("reason")).toString().isEmpty()) {
+		return -1;
+	}
+	const int start = m_model->commandStart(line);
+	const lcf::rpg::EventCommand& command = (*commands())[static_cast<size_t>(start)];
+	const auto converted = wanted.value(QStringLiteral("call")).toBool() ? CallCommand::toCall(command) : CallCommand::toCommand(command);
+	if (!converted) {
+		return -1;
+	}
+	// one change of the list: one step of undo
+	m_model->replaceLines({start, start + 1}, {*converted});
+	return start;
 }
 
 int CommandListEditor::removeLines(int first, int end)

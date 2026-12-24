@@ -19,6 +19,14 @@ import org.easyrpg.editor as Ez
  * scrub it too; without it the drag selects the text. Escape during the
  * drag puts back the number it started with. Each number goes the way of
  * a typed one (valueModified, the data), within from and to.
+ *
+ * With openRange, a number out of from and to is taken too: typed (any
+ * 32-bit one), or given by the data. It has a badge in
+ * the frame, after it (Ez.RangeTag, objectName + "Range"). The buttons, the
+ * wheel, the arrow keys and the scrubbing stay within the range: from a
+ * number out of it they come back to its nearest end.
+ *
+ *   Ez.SpinBox { from: 0; to: 100; openRange: true; jsonData: page.entry; key: "price" }
  */
 Controls.SpinBox {
     id: root
@@ -27,6 +35,14 @@ Controls.SpinBox {
     property string key: ""
     property string prefix: ""
     property string suffix: ""
+
+    /** A number out of from and to can be typed, and is shown as it is in the data */
+    property bool openRange: false
+    /** from and to as the page gives them: the spin box's own make room for a number out of them */
+    readonly property int lowest: low.given
+    readonly property int highest: high.given
+    /** The number is out of them (openRange) */
+    readonly property bool outOfRange: openRange && value !== bounded(value)
 
     /** Pixels dragged for a step, near where the drag started */
     property real scrubPixels: 4
@@ -59,10 +75,95 @@ Controls.SpinBox {
         id: widest
         font: root.font
         text: {
-            const first = root.textFromValue(root.from, root.locale)
-            const last = root.textFromValue(root.to, root.locale)
-            return first.length > last.length ? first : last
+            const first = root.textFromValue(root.lowest, root.locale)
+            const last = root.textFromValue(root.highest, root.locale)
+            const longest = first.length > last.length ? first : last
+            // one out of the range is read whole too
+            return root.outOfRange && root.displayText.length > longest.length ? root.displayText : longest
         }
+    }
+
+    // The room of a number out of the range: Qt's spin box bounds its value
+    // to its from and to, which reach that number while there is one, and
+    // come back to the page's once it is in them again
+    Ez.GivenNumber on from {
+        id: low
+        passed: root.openRange ? Math.min(low.given, room.low) : low.given
+    }
+    Ez.GivenNumber on to {
+        id: high
+        passed: root.openRange ? Math.max(high.given, room.high) : high.given
+    }
+    Ez.GivenNumber on value {
+        id: number
+    }
+    QtObject {
+        id: room
+
+        /** The number being typed, or taken as it is (null: none) */
+        property var typed: null
+        readonly property int low: Math.min(number.given, root.value, typed ?? root.value)
+        readonly property int high: Math.max(number.given, root.value, typed ?? root.value)
+    }
+    onValueChanged: {
+        number.given = value
+        if (value !== room.typed) {
+            room.typed = null
+        }
+    }
+    Connections {
+        target: root.contentItem
+        enabled: root.openRange
+        function onTextEdited() {
+            room.typed = root.typedNumber()
+        }
+    }
+    // the digits of any 32-bit number, else of those of the range
+    validator: IntValidator {
+        locale: root.locale.name
+        bottom: root.openRange ? -2147483648 : Math.min(root.from, root.to)
+        top: root.openRange ? 2147483647 : Math.max(root.from, root.to)
+    }
+
+    /** The number within the range of the page */
+    function bounded(number) {
+        return Math.max(Math.min(lowest, highest), Math.min(Math.max(lowest, highest), number))
+    }
+    /** The number of the text of the box, taken or not (null: none) */
+    function typedNumber() {
+        const input = contentItem as TextInput
+        const typed = input ? valueFromText(input.text, locale) : NaN
+        return isNaN(typed) ? null : Math.max(-2147483648, Math.min(2147483647, Math.trunc(typed)))
+    }
+    /** Takes a number as typed by the user (out of the range too: openRange) */
+    function take(typed) {
+        room.typed = openRange ? typed : null
+        const taken = openRange ? typed : bounded(typed)
+        if (taken !== value) {
+            number.put(taken)
+            valueModified()
+        }
+        room.typed = null
+    }
+
+    // the badge of a number out of the range, between it and the "+"
+    Loader {
+        id: badge
+        active: root.outOfRange
+        z: 1
+        x: root.width - root.rightPadding
+        anchors.verticalCenter: parent.verticalCenter
+        sourceComponent: Ez.RangeTag {
+            objectName: root.objectName + "Range"
+            from: Math.min(root.lowest, root.highest)
+            to: Math.max(root.lowest, root.highest)
+        }
+    }
+    Binding {
+        target: root
+        property: "rightPadding"
+        value: (root.up.indicator ? root.up.indicator.width : 0) + badge.width + root.spacing / 2
+        when: root.outOfRange
     }
 
     Ez.JsonField {
@@ -78,6 +179,12 @@ Controls.SpinBox {
         restoreMode: Binding.RestoreNone
     }
     onValueModified: {
+        // a step from a number out of the range: back in it (before the
+        // handlers of the page, which run after this one)
+        if (outOfRange && value !== room.typed) {
+            number.put(bounded(value))
+        }
+        room.typed = null
         if (field.valid) {
             field.value = value
         }
@@ -105,7 +212,13 @@ Controls.SpinBox {
         if (suffix !== "" && text.endsWith(suffix)) {
             text = text.substring(0, text.length - suffix.length)
         }
-        return Number.fromLocaleString(locale, text)
+        try {
+            // no further than 32 bits: Qt's spin box would wrap it around
+            return Math.max(-2147483648, Math.min(2147483647, Number.fromLocaleString(locale, text)))
+        } catch (error) {
+            // "-": no number yet, as an empty text
+            return NaN
+        }
     }
 
     // the scrubbing: where the drag started, the number then, the steps
@@ -148,29 +261,18 @@ Controls.SpinBox {
             const now = Math.abs(right) >= Math.abs(up) ? right : up
             const factor = (point.modifiers & Qt.ShiftModifier) ? 10 : 1
             const step = Math.max(1, Math.abs(root.stepSize))
-            const low = Math.min(root.from, root.to)
-            const high = Math.max(root.from, root.to)
+            const low = Math.min(root.lowest, root.highest)
+            const high = Math.max(root.lowest, root.highest)
             steps += (curve(now) - curve(distance)) * factor
             distance = now
             // no further than from and to: back the other way at once
             steps = Math.max((low - start) / step, Math.min((high - start) / step, steps))
-            set(start + Math.trunc(steps) * step)
+            root.take(root.bounded(start + Math.trunc(steps) * step))
         }
 
         function cancel() {
             cancelled = true
-            set(start)
-        }
-
-        // as a typed number
-        function set(number) {
-            const low = Math.min(root.from, root.to)
-            const high = Math.max(root.from, root.to)
-            number = Math.max(low, Math.min(high, number))
-            if (number !== root.value) {
-                root.value = number
-                root.valueModified()
-            }
+            root.take(start)
         }
     }
 
@@ -182,24 +284,25 @@ Controls.SpinBox {
         event.accepted = false
         commitTyped()
     }
-    /** The number typed, not taken yet (no Return), becomes the value */
-    function commitTyped() {
+    /** The number typed, not taken yet (no Return), becomes the value (within: no further than the range) */
+    function commitTyped(within = false) {
         const input = contentItem as TextInput
         if (!editable || !input || input.text === textFromValue(value, locale)) {
             return
         }
-        const typed = valueFromText(input.text, locale)
-        if (!isNaN(typed)) {
-            scrub.set(Math.trunc(typed))
+        const typed = typedNumber()
+        if (typed !== null) {
+            take(within ? bounded(typed) : typed)
         }
     }
-    // + and - step from the number typed: Qt's spin box steps from the
-    // value it had, then shows it again over what was typed
+    // + and - step from the number typed (from the nearest end of the range
+    // when it is out of it): Qt's spin box steps from the value it had, then
+    // shows it again over what was typed
     Connections {
         target: root.up
         function onPressedChanged() {
             if (root.up.pressed) {
-                root.commitTyped()
+                root.commitTyped(true)
             }
         }
     }
@@ -207,7 +310,7 @@ Controls.SpinBox {
         target: root.down
         function onPressedChanged() {
             if (root.down.pressed) {
-                root.commitTyped()
+                root.commitTyped(true)
             }
         }
     }

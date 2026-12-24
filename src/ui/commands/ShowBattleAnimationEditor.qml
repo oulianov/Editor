@@ -145,6 +145,7 @@ ColumnLayout {
                 visible: root.targetMode !== 0
                 database: root.session.database
                 listKey: "variables"
+                openRange: root.session.maniac
                 jsonData: root.session
                 key: "/parameters/1"
                 Layout.fillWidth: true

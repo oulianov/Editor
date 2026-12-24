@@ -260,8 +260,9 @@ ColumnLayout {
                     Ez.SpinBox {
                         objectName: row.name
                         visible: row.kind === "Number"
-                        from: Math.min(row.modelData.min ?? 0, value)
-                        to: Math.max(row.modelData.max ?? 2147483647, value)
+                        from: row.modelData.min ?? 0
+                        to: row.modelData.max ?? 2147483647
+                        openRange: root.session.maniac
                         jsonData: root.session
                         key: visible ? row.valueKey : ""
                     }
@@ -271,6 +272,7 @@ ColumnLayout {
                         database: root.session.database
                         listKey: "maniac_string_variables"
                         pickable: true
+                        openRange: root.session.maniac
                         jsonData: root.session
                         key: visible ? row.valueKey : ""
                         Layout.fillWidth: true
@@ -281,6 +283,7 @@ ColumnLayout {
                         visible: row.kind === "Variable"
                         database: root.session.database
                         listKey: "variables"
+                        openRange: root.session.maniac
                         jsonData: root.session
                         key: visible ? row.valueKey : ""
                         Layout.fillWidth: true

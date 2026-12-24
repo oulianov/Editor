@@ -84,10 +84,16 @@ ColumnLayout {
     readonly property int sheetState: revision < 0 ? -1 : read("columns") > 0 ? 1 + read("frameMode") : 0
     property int lastSheetState: -1
     onSheetStateChanged: {
-        if (lastSheetState >= 0 && sheetState === 1 && read("frame") === 0) {
-            session.write("frame", 1)
+        if (lastSheetState >= 0 && sheetState === 1) {
+            // not now: the change that says so is still being read
+            Qt.callLater(root.startFrames)
         }
         lastSheetState = sheetState
+    }
+    function startFrames() {
+        if (sheetState === 1 && read("frame") === 0) {
+            session.write("frame", 1)
+        }
     }
     Component.onCompleted: lastSheetState = sheetState
     /** The options of Move Picture after waiting: the Maniac Patch's */
@@ -163,7 +169,8 @@ ColumnLayout {
 
         // the picture
         PictureColumn {
-            Layout.preferredWidth: 360
+            // wider for a value given by a variable, or out of its range
+            Layout.preferredWidth: Math.max(360, implicitWidth)
             Layout.fillWidth: false
 
             Loader {
@@ -698,7 +705,7 @@ ColumnLayout {
                 // as the Player draws it: the transparent color, the
                 // transparency (of each half before RPG Maker 2003 1.10), the
                 // tint and saturation of a constant color, the flips, the
-                // magnification and the effect when constant (not the blend mode)
+                // spritesheet, the magnification and the effect when constant (not the blend mode)
                 imageQuery: {
                     if (root.revision < 0) {
                         return ""
@@ -707,8 +714,9 @@ ColumnLayout {
                     if (root.read("transparentColor") === 0) {
                         parts.push("transparent=0")
                     }
-                    const top = root.read("topMode") === 0 ? root.read("top") : 0
-                    const bottom = root.bottomShown ? root.read("bottom") : top
+                    const percent = id => Math.max(0, Math.min(100, root.read(id)))
+                    const top = root.read("topMode") === 0 ? percent("top") : 0
+                    const bottom = root.bottomShown ? percent("bottom") : top
                     if (top !== 0 || bottom !== 0) {
                         parts.push("opacity=" + (100 - top) + "," + (100 - bottom))
                     }
@@ -718,19 +726,22 @@ ColumnLayout {
                             parts.push("tone=" + tone.join(","))
                         }
                     }
-                    const flip = (root.read("flipX") !== 0 ? "x" : "") + (root.read("flipY") !== 0 ? "y" : "")
-                    if (flip !== "") {
-                        parts.push("flip=" + flip)
-                    }
-                    // the frame of its spritesheet (RPG Maker 2003 1.12), as the
-                    // Player draws it: the one given (from 1), the first for an
-                    // animation or a frame in a variable
-                    if (root.runs112 && picture.columns > 0 && picture.rows > 0) {
-                        const frame = root.read("frameMode") === 0 ? root.read("frame") - 1 : 0
-                        parts.push("frame=" + picture.columns + "," + picture.rows + "," + frame)
-                    }
                     return parts.join("&")
                 }
+                flipX: root.read("flipX") !== 0
+                flipY: root.read("flipY") !== 0
+                // its spritesheet (RPG Maker 2003 1.12), as the Player draws it:
+                // the frame given (from 1), the first one for a frame in a
+                // variable, or the animation: a frame each so many 60ths of a
+                // second (0 or less: the first one stays), in a loop or once
+                // (the Player erases the picture then). The rows count only
+                // with columns: without, they hold what older versions left
+                // there (millions in real games)
+                columns: root.runs112 ? Math.max(0, root.read("columns")) : 0
+                rows: columns > 0 ? Math.max(0, root.read("rows")) : 0
+                frame: root.read("frameMode") === 0 ? root.read("frame") - 1 : 0
+                frameTime: columns > 0 && root.read("frameMode") === 2 ? Math.max(0, root.read("frame")) / 60 : 0
+                once: root.read("once") !== 0
                 // the power of the effect, unless a variable's (its modes:
                 // read by the Player in Maniac Patch games only)
                 readonly property int power: root.session.maniac && root.read("powerMode") !== 0 ? 0 : root.parameter(13)
@@ -748,8 +759,9 @@ ColumnLayout {
                 readonly property bool separateHeight: root.session.maniac && root.parameter(20) >= 16
                                                        && root.revision >= 0 && (root.session.value("/parameters") ?? []).length > 31
                 readonly property int heightPercent: !separateHeight ? widthPercent : root.read("heightMode") !== 0 ? 100 : root.read("height")
-                scaleX: Math.max(0, widthPercent) / 100
-                scaleY: Math.max(0, heightPercent) / 100
+                // no larger than the Player draws it
+                scaleX: Math.max(0, Math.min(2000, widthPercent)) / 100
+                scaleY: Math.max(0, Math.min(2000, heightPercent)) / 100
                 Layout.fillWidth: true
                 Layout.preferredHeight: 180
                 Controls.ToolTip.visible: pictureHover.hovered && pickable
@@ -760,12 +772,6 @@ ColumnLayout {
                     cursorShape: picture.pickable ? Qt.PointingHandCursor : Qt.ArrowCursor
                 }
 
-                // its spritesheet (RPG Maker 2003 1.12): the frame shown (the
-                // image's query). The rows count only with columns, as the
-                // Player reads them: without, they hold what older versions
-                // left there (millions in real games)
-                readonly property int columns: Math.max(0, root.read("columns"))
-                readonly property int rows: columns > 0 ? Math.max(0, root.read("rows")) : 0
                 // what is drawn over the picture turns with it (around its
                 // center, the field's)
                 Item {

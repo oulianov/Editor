@@ -213,6 +213,13 @@ FocusScope {
             }
         })
     }
+    /** To a Call Command of the Maniac Patch, or back (CommandListEditor.conversion) */
+    function convert(line) {
+        const converted = editor.convertCommand(line)
+        if (converted >= 0) {
+            selectIndex(converted)
+        }
+    }
     function remove(range) {
         const line = editor.removeLines(range[0], range[1])
         if (line >= 0) {
@@ -607,6 +614,9 @@ FocusScope {
          *  opening, the line may hold another command since (a paste) */
         property bool canEdit: false
         property string scriptReason: ""
+        /** What the command clicked can be converted to (none: empty): to a
+         *  Call Command, or from one the command it calls */
+        property var conversion: ({})
 
         font: Ez.Metrics.font
         onAboutToShow: {
@@ -614,6 +624,7 @@ FocusScope {
             range = line >= 0 ? root.rangeFor(line) : [-1, -1]
             canEdit = line >= 0 && root.editor.hasEditor(line)
             scriptReason = root.editor.scriptUnavailableReason()
+            conversion = root.editor.conversion(line)
         }
 
         Controls.MenuItem {
@@ -698,6 +709,32 @@ FocusScope {
             text: qsTr("Edit raw") + "..."
             visible: menu.line >= 0 && menu.line < root.editor.lineCount
             onTriggered: root.editRaw(menu.line)
+        }
+        Controls.MenuItem {
+            id: convert
+            objectName: "actionConvertCommand"
+            // to a Call Command: the Maniac Patch's, greyed in the other
+            // games (or left out: Editor Settings); one that is there
+            // becomes the command it calls in any game
+            readonly property string origin: menu.conversion.call ? "maniac" : ""
+            readonly property string reason: !Ez.Origins.available(origin) ? Ez.Origins.need(origin) : menu.conversion.reason ?? ""
+            text: menu.conversion.name ? qsTr("Convert to %1").arg(menu.conversion.name) : qsTr("Convert to Command")
+            visible: menu.conversion.call !== undefined && Ez.Origins.shown(origin)
+            enabled: reason === ""
+            rightPadding: leftPadding + (convertTag.shown ? convertTag.implicitWidth + Ez.Metrics.columnSpacing : 0)
+            onTriggered: root.convert(menu.line)
+            Ez.OriginTag {
+                id: convertTag
+                origin: convert.origin
+                toolTip: ""
+                anchors.right: parent.right
+                anchors.rightMargin: convert.leftPadding
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            // greyed: what stops it
+            Ez.OriginTip {
+                toolTip: convert.reason !== "" ? convert.reason : convert.origin !== "" ? Ez.Origins.about(convert.origin) : ""
+            }
         }
     }
 }
