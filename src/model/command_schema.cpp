@@ -3271,14 +3271,14 @@ Fields conditionFields(bool battle) {
 				{3, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "HP at least")},
 				{4, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Skill learned")},
 				{5, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Item equipped")},
-				{6, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Condition")}}).when("type", {5}),
+				{6, in("HeroCommandWidget", QT_TRANSLATE_NOOP("HeroCommandWidget", "Condition"))}}).when("type", {5}),
 			string("heroName", QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Name")).when("type", {5}).when("heroTest", {1}),
 			number("heroLevel", 3, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Level at least"), 1, 99).withDefault(1)
 				.when("type", {5}).when("heroTest", {2}),
 			number("heroHp", 3, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "HP at least"), 0, 9999999).when("type", {5}).when("heroTest", {3}),
 			ref(Kind::Skill, "heroSkill", 3, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Skill learned")).when("type", {5}).when("heroTest", {4}),
 			ref(Kind::Item, "heroItem", 3, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Item equipped")).when("type", {5}).when("heroTest", {5}),
-			ref(Kind::State, "heroCondition", 3, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Condition")).when("type", {5}).when("heroTest", {6}),
+			ref(Kind::State, "heroCondition", 3, in("HeroCommandWidget", QT_TRANSLATE_NOOP("HeroCommandWidget", "Condition"))).when("type", {5}).when("heroTest", {6}),
 			mode("characterMode", QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Given as"), 3, -1, numberModes()).when("type", {6}).maniac(),
 			character("character", 1, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Sprite"), {
 				{10001, QT_TRANSLATE_NOOP("ConditionalBranchWidget", "Hero")},
