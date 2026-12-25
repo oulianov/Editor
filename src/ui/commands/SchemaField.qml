@@ -81,7 +81,7 @@ Loader {
     /** The add-on the field comes from (Ez.Origins), "" for none */
     readonly property string origin: shown.origin ?? ""
     /** Its control takes the width of its row (the lists, the texts) */
-    readonly property bool wide: (shown.list !== "" || ["File", "String", "Map", "Character", "Choice", "Tile", "Expression", "Location"].includes(shown.kind))
+    readonly property bool wide: (shown.list !== "" || ["File", "String", "Map", "Character", "Choice", "Tile", "Expression", "Location", "Note"].includes(shown.kind))
                                  && !(shown.preview && shown.kind === "Tile") || (shown.kind === "Sample" && shown.link === "tint")
 
     /** A text of the schema in the language of the interface */
@@ -94,6 +94,8 @@ Loader {
     }
 
     Layout.fillWidth: wide
+    // a note wraps: the width of its text is not what it needs
+    Layout.preferredWidth: shown.kind === "Note" ? Math.min(implicitWidth, Ez.Metrics.noteWidth) : -1
 
     sourceComponent: modeShown ? withMode : control
     /** The control of the field shown */

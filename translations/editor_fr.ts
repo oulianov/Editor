@@ -11994,6 +11994,42 @@ Les réécrire dans la base de données ?</translation>
         <source>Parameter %1</source>
         <translation>Paramètre %1</translation>
     </message>
+    <message>
+        <source>Magnification (%, from 100)</source>
+        <translation>Agrandissement (%, à partir de 100)</translation>
+    </message>
+    <message>
+        <source>Zoomed up to layer</source>
+        <translation>Zoom jusqu&apos;à la couche</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation>Couches</translation>
+    </message>
+    <message>
+        <source>0: ends the zoom
+1: panorama
+2: lower tiles
+3: events below the hero
+4: hero and events at the same level
+5: upper tiles
+6: events above the hero
+7: weather
+8: battle animations
+9: windows
+10: timers</source>
+        <translation>0 : arrête le zoom
+1 : panorama
+2 : niveau inférieur
+3 : évènements sous le héros
+4 : héros et évènements au même niveau
+5 : niveau supérieur
+6 : évènements au-dessus du héros
+7 : effets météorologiques
+8 : animations de combat
+9 : fenêtres
+10 : chronos</translation>
+    </message>
 </context>
 <context>
     <name>ManiacCompat</name>

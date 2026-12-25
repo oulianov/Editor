@@ -102,7 +102,7 @@ ColumnLayout {
 
     /** A field whose control takes the width of its row */
     function isWide(field) {
-        return field.list !== "" || ["File", "String", "Map", "Character", "Choice", "Tile", "Location"].includes(field.kind)
+        return field.list !== "" || ["File", "String", "Map", "Character", "Choice", "Tile", "Location", "Note"].includes(field.kind)
     }
 
     /** A sample beside the fields of its section (RPG Maker's sample of a flash) */
@@ -177,7 +177,7 @@ ColumnLayout {
             readonly property real share: {
                 let widest = 0
                 for (const child of children) {
-                    if (child.visible && child.isSection) {
+                    if (child.visible && child.isSection && !child.explains) {
                         widest = Math.max(widest, child.implicitWidth)
                     }
                 }
@@ -202,6 +202,8 @@ ColumnLayout {
                                          : modelData.rows.some(row => root.session.isShown(row.field.id))
 
             readonly property bool isSection: true
+            /** Only a text (the layers of Zoom): as wide as it, the section beside takes the rest */
+            readonly property bool explains: modelData.rows.every(row => row.field.kind === "Note")
             /** The add-on all its fields come from: its tag on its title, none on them ("" for none, or several) */
             readonly property string origin: {
                 if (title === "") {
@@ -223,9 +225,9 @@ ColumnLayout {
 
             visible: shown
             spacing: 0
-            Layout.fillWidth: true
+            Layout.fillWidth: !explains || sectionRow.modelData.length === 1
             // side by side: the same width, their tops aligned
-            Layout.preferredWidth: sectionRow.modelData.length > 1 ? sectionRow.share : -1
+            Layout.preferredWidth: sectionRow.modelData.length > 1 && !explains ? sectionRow.share : -1
             Layout.alignment: Qt.AlignTop
 
             Ez.Section {

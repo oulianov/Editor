@@ -169,7 +169,7 @@ GridLayout {
             Item {
                 // the controls keep their width, the row reaches the end of the cell
                 Layout.fillWidth: !controls.modelData.fields.some(one => one.list !== ""
-                    || ["File", "String", "Map", "Character", "Choice", "Tile"].includes(one.kind))
+                    || ["File", "String", "Map", "Character", "Choice", "Tile", "Note"].includes(one.kind))
             }
         }
     }

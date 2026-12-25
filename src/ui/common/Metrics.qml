@@ -94,6 +94,8 @@ QtObject {
 
     /** The width of the column of a database page (wider windows leave the rest empty, as RPG Maker) */
     readonly property int pageColumnWidth: 545
+    /** The widest a note makes a window (Ez.Note in a form of a command): a longer one wraps */
+    readonly property int noteWidth: 320
 
     /**
      * A disabled control is drawn whole at this opacity (its text, frame, box

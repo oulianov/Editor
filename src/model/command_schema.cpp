@@ -190,6 +190,17 @@ Fields fields(const Parts&... parts) {
 	return list;
 }
 
+/** The section of the fields at the right of the section before it */
+Fields beside(Fields list) {
+	for (auto& one : list) {
+		if (one.kind == Kind::Section) {
+			one.flags |= Flag::Beside;
+			break;
+		}
+	}
+	return list;
+}
+
 /** Fields shown only when the field id has one of values */
 Fields onlyWhen(Fields list, const char* id, const std::vector<int>& values) {
 	for (auto& one : list) {
@@ -1542,18 +1553,21 @@ void addManiac(Table& table) {
 	), Flag::Maniac);
 
 	// Zoom: not run by EasyRPG Player; the modes of x, y, magnification,
-	// duration and layer in nibbles 0-4
+	// duration and layer in nibbles 0-4. Laid out as in the patch's editor:
+	// the values, the layers at their right (those of the pictures)
 	table.add(Code::Maniac_Zoom, context, palette(QT_TRANSLATE_NOOP("EventCommandPalette", "Zoom")), fields(
 		section(QT_TRANSLATE_NOOP("ManiacCommandWidget", "Zoom")),
 		int32Value("x", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Center X"), 0, 0, 1),
 		int32Value("y", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Center Y"), 0, 1, 2),
 		startingAt(int32Value("scale", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Magnification (%, from 100)"), 0, 2, 3), 100),
-		int32Value("duration", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Duration (frames)"), 0, 3, 4, numberModes(), 0, int32Max),
 		int32Value("layer", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Zoomed up to layer"), 0, 4, 5),
-		note(QT_TRANSLATE_NOOP("ManiacCommandWidget", "Layers, as those of pictures: 1 panorama, 2 lower tiles, 3 events below the hero, "
-			"4 events at the hero's level, 5 upper tiles, 6 events above the hero, 7 weather, 8 battle animations, 9 windows, "
-			"10 timers. 0 ends the zoom.")),
-		check("wait", 6, QT_TRANSLATE_NOOP("ManiacCommandWidget", "Wait for completion"))
+		int32Value("duration", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Duration (frames)"), 0, 3, 4, numberModes(), 0, int32Max),
+		check("wait", 6, QT_TRANSLATE_NOOP("ManiacCommandWidget", "Wait for completion")),
+		beside(fields(
+			section(QT_TRANSLATE_NOOP("ManiacCommandWidget", "Layers")),
+			note(QT_TRANSLATE_NOOP("ManiacCommandWidget", "0: ends the zoom\n1: panorama\n2: lower tiles\n3: events below the hero\n"
+				"4: hero and events at the same level\n5: upper tiles\n6: events above the hero\n7: weather\n"
+				"8: battle animations\n9: windows\n10: timers"))))
 	), Flag::Maniac);
 
 	// Console: the modes in nibbles 2 (the text, the string of the input,
@@ -3503,17 +3517,6 @@ Fields easyText(const char* id, Label group, int index, Fields text = {}) {
 	}
 	append(list, stringId(name(id, "String"), index + 1).withDefault(1).inlined().when(modeId, {1}));
 	append(list, variable(name(id, "Pointer"), index + 1).inlined().when(modeId, {2}));
-	return list;
-}
-
-/** The section of the fields at the right of the section before it */
-Fields beside(Fields list) {
-	for (auto& one : list) {
-		if (one.kind == Kind::Section) {
-			one.flags |= Flag::Beside;
-			break;
-		}
-	}
 	return list;
 }
 
