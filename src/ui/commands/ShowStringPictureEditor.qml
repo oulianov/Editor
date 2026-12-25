@@ -10,7 +10,8 @@ import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**
- * Show String Picture (Maniac Patch), in four tabs:
+ * Show String Picture (Maniac Patch), as in the patch's editor: tabs at the
+ * left, the text always at the right. They edit
  * the fields of the schema, and the three parts of the string of the
  * command, "\x01text\x01system\x01font", each after its mode + 1: a text, or
  * the ID of a string (or of a variable holding it). The text's string ID is
@@ -111,6 +112,7 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
+    Layout.fillHeight: true
 
     /** A column of a tab */
     component Column: ColumnLayout {
@@ -184,180 +186,170 @@ ColumnLayout {
         }
     }
 
-    Controls.TabBar {
-        id: tabs
-        objectName: "stringPictureTabs"
+    RowLayout {
+        spacing: 2 * Ez.Metrics.columnSpacing
         Layout.fillWidth: true
-        font: Ez.Metrics.font
-        Repeater {
-            model: [qsTr("Text"), qsTr("Window"), qsTr("Picture"), qsTr("Effects")]
-            Controls.TabButton {
-                required property string modelData
-                text: modelData
-                width: implicitWidth
+        Layout.fillHeight: true
+
+        ColumnLayout {
+            spacing: Ez.Metrics.sectionSpacing
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+
+            Controls.TabBar {
+                id: tabs
+                objectName: "stringPictureTabs"
+                Layout.fillWidth: true
                 font: Ez.Metrics.font
+                Repeater {
+                    model: [qsTr("Picture"), qsTr("Display"), qsTr("Effects"), qsTr("Window")]
+                    Controls.TabButton {
+                        required property string modelData
+                        text: modelData
+                        width: implicitWidth
+                        font: Ez.Metrics.font
+                    }
+                }
             }
-        }
-    }
 
-    StackLayout {
-        currentIndex: tabs.currentIndex
-        Layout.fillWidth: true
+            StackLayout {
+                currentIndex: tabs.currentIndex
+                Layout.fillWidth: true
 
-        // Text
-        RowLayout {
-            spacing: 2 * Ez.Metrics.columnSpacing
-            Column {
-                Ez.Section {
-                    title: qsTr("Text")
-                    Ez.Form {
-                        Ez.FormLabel {
-                            text: qsTr("Given as")
-                        }
-                        Ez.ComboBox {
-                            objectName: "stringPictureTextMode"
-                            model: root.stringModes
-                            currentIndex: root.modes[0]
-                            Layout.fillWidth: true
-                            onActivated: (index) => root.setPart(0, index, root.parts[0])
-                        }
+                // Picture
+                Column {
+                    FieldSection {
+                        title: qsTr("Picture")
+                        ids: ["pictureMode", "picture", "pictureVariable", "positionMode", "x", "xVariable", "y", "yVariable",
+                              "origin", "scroll"]
                     }
-                    Ez.TextArea {
-                        objectName: "stringPictureText"
-                        visible: root.modes[0] === 0
-                        text: root.parts[0]
-                        font: Ez.Metrics.monospaceFont
-                        wrapMode: TextEdit.NoWrap
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 120
-                        onTextChanged: if (activeFocus && text !== root.parts[0]) root.setPart(0, 0, text)
+                    FieldSection {
+                        title: qsTr("Size")
+                        ids: ["sizeMode", "width", "widthVariable", "height", "heightVariable"]
                     }
-                    RowLayout {
-                        visible: root.modes[0] !== 0
-                        spacing: Ez.Metrics.columnSpacing
-                        Ez.RefComboBox {
-                            objectName: "stringPictureTextIdString"
-                            visible: root.modes[0] === 1
-                            database: root.session.database
-                            listKey: "maniac_string_variables"
-                            pickable: true
-                            openRange: root.session.maniac
-                            jsonData: root.session
-                            key: visible ? "/parameters/22" : ""
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 200
-                        }
-                        Ez.RefComboBox {
-                            objectName: "stringPictureTextIdVariable"
-                            visible: root.modes[0] === 2
-                            database: root.session.database
-                            listKey: "variables"
-                            openRange: root.session.maniac
-                            jsonData: root.session
-                            key: visible ? "/parameters/22" : ""
-                            Layout.fillWidth: true
-                        }
-                        Item {
-                            Layout.fillWidth: true
-                        }
+                    FieldSection {
+                        title: qsTr("Magnification and Transparency")
+                        ids: ["magnificationMode", "magnification", "magnificationVariable", "separateHeight", "heightMode",
+                              "heightMagnification", "heightMagnificationVariable", "transparencyMode", "transparency",
+                              "transparencyVariable"]
+                    }
+                    Item {
+                        Layout.fillHeight: true
                     }
                 }
-                Item {
-                    Layout.fillHeight: true
-                }
-            }
-            Column {
-                FieldSection {
-                    title: qsTr("Font")
-                    ids: ["fontSizeMode", "fontSize", "fontSizeVariable", "letterSpacing", "lineSpacing", "bold", "noShadow",
-                          "noGradient"]
-                    NamePart {
-                        part: 2
-                        name: "stringPictureFont"
-                        label: qsTr("Font (empty: default)")
-                    }
-                }
-                Item {
-                    Layout.fillHeight: true
-                }
-            }
-        }
 
-        // Window
-        RowLayout {
-            spacing: 2 * Ez.Metrics.columnSpacing
-            Column {
-                FieldSection {
-                    title: qsTr("Window")
-                    ids: ["sizeMode", "width", "widthVariable", "height", "heightVariable", "background", "translucent",
-                          "noFrame", "noPadding"]
-                    NamePart {
-                        part: 1
-                        name: "stringPictureSystem"
-                        label: qsTr("System graphic (empty: default)")
+                // Display
+                Column {
+                    FieldSection {
+                        title: qsTr("Display")
+                        ids: ["mapLayer", "battleLayer", "eraseOnMapChange", "eraseOnBattleEnd", "tint", "flash", "shake"]
+                    }
+                    FieldSection {
+                        title: qsTr("Font")
+                        ids: ["fontSizeMode", "fontSize", "fontSizeVariable", "letterSpacing", "lineSpacing", "bold", "noShadow",
+                              "noGradient"]
+                        NamePart {
+                            part: 2
+                            name: "stringPictureFont"
+                            label: qsTr("Font (empty: default)")
+                        }
+                    }
+                    Item {
+                        Layout.fillHeight: true
                     }
                 }
-                Item {
-                    Layout.fillHeight: true
+
+                // Effects
+                Column {
+                    FieldSection {
+                        title: qsTr("Color")
+                        ids: ["red", "green", "blue", "saturation", "blend", "flipX", "flipY"]
+                    }
+                    FieldSection {
+                        title: qsTr("Effect")
+                        ids: ["effect", "power", "angleMode", "angle", "angleVariable", "divisorMode", "divisor", "divisorVariable"]
+                    }
+                    Item {
+                        Layout.fillHeight: true
+                    }
                 }
-            }
-            Column {
-                Item {
-                    Layout.fillHeight: true
+
+                // Window
+                Column {
+                    FieldSection {
+                        title: qsTr("Window")
+                        ids: ["background", "translucent", "noFrame", "noPadding"]
+                        NamePart {
+                            part: 1
+                            name: "stringPictureSystem"
+                            label: qsTr("System graphic (empty: default)")
+                        }
+                    }
+                    Item {
+                        Layout.fillHeight: true
+                    }
                 }
             }
         }
 
-        // Picture
-        RowLayout {
-            spacing: 2 * Ez.Metrics.columnSpacing
-            Column {
-                FieldSection {
-                    title: qsTr("Picture")
-                    ids: ["pictureMode", "picture", "pictureVariable", "positionMode", "x", "xVariable", "y", "yVariable",
-                          "origin", "scroll", "mapLayer", "battleLayer"]
+        // the text, beside every tab
+        Ez.Section {
+            title: qsTr("Text")
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumWidth: 300
+            Ez.Form {
+                Ez.FormLabel {
+                    text: qsTr("Given as")
                 }
-                FieldSection {
-                    title: qsTr("Magnification and Transparency")
-                    ids: ["magnificationMode", "magnification", "magnificationVariable", "separateHeight", "heightMode",
-                          "heightMagnification", "heightMagnificationVariable", "transparencyMode", "transparency",
-                          "transparencyVariable"]
-                }
-                Item {
-                    Layout.fillHeight: true
-                }
-            }
-            Column {
-                FieldSection {
-                    title: qsTr("Options")
-                    ids: ["eraseOnMapChange", "eraseOnBattleEnd", "tint", "flash", "shake"]
-                }
-                Item {
-                    Layout.fillHeight: true
+                Ez.ComboBox {
+                    objectName: "stringPictureTextMode"
+                    model: root.stringModes
+                    currentIndex: root.modes[0]
+                    Layout.fillWidth: true
+                    onActivated: (index) => root.setPart(0, index, root.parts[0])
                 }
             }
-        }
-
-        // Effects
-        RowLayout {
-            spacing: 2 * Ez.Metrics.columnSpacing
-            Column {
-                FieldSection {
-                    title: qsTr("Color")
-                    ids: ["red", "green", "blue", "saturation", "blend", "flipX", "flipY"]
+            Ez.TextArea {
+                objectName: "stringPictureText"
+                visible: root.modes[0] === 0
+                text: root.parts[0]
+                font: Ez.Metrics.monospaceFont
+                wrapMode: TextEdit.NoWrap
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredHeight: 120
+                onTextChanged: if (activeFocus && text !== root.parts[0]) root.setPart(0, 0, text)
+            }
+            RowLayout {
+                visible: root.modes[0] !== 0
+                spacing: Ez.Metrics.columnSpacing
+                Ez.RefComboBox {
+                    objectName: "stringPictureTextIdString"
+                    visible: root.modes[0] === 1
+                    database: root.session.database
+                    listKey: "maniac_string_variables"
+                    pickable: true
+                    openRange: root.session.maniac
+                    jsonData: root.session
+                    key: visible ? "/parameters/22" : ""
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 200
                 }
-                Item {
-                    Layout.fillHeight: true
+                Ez.RefComboBox {
+                    objectName: "stringPictureTextIdVariable"
+                    visible: root.modes[0] === 2
+                    database: root.session.database
+                    listKey: "variables"
+                    openRange: root.session.maniac
+                    jsonData: root.session
+                    key: visible ? "/parameters/22" : ""
+                    Layout.fillWidth: true
                 }
             }
-            Column {
-                FieldSection {
-                    title: qsTr("Effect")
-                    ids: ["effect", "power", "angleMode", "angle", "angleVariable", "divisorMode", "divisor", "divisorVariable"]
-                }
-                Item {
-                    Layout.fillHeight: true
-                }
+            Item {
+                visible: root.modes[0] !== 0
+                Layout.fillHeight: true
             }
         }
     }

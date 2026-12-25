@@ -196,6 +196,11 @@ namespace CommandSchema {
 		 *  version, 1.12: the variables and spritesheets of the pictures...):
 		 *  disabled in the games that do not run them (GameSetup::commands2k3e) */
 		Rpg2003E = 1 << 19,
+		/** Section: under the section before it, in its column (at the left or
+		 *  at the right of others: Beside) */
+		Below = 1 << 20,
+		/** Tile: its ID in the map (up to 10143), not its place in the chipset */
+		TileId = 1 << 21,
 	};
 	Q_DECLARE_FLAGS(Flags, Flag)
 	Q_FLAG_NS(Flags)
@@ -264,6 +269,10 @@ namespace CommandSchema {
 		/** The field this one replaces while its rules show it (the value of
 		 *  another mode: a variable in place of a hero); hidden itself */
 		const char* replaces = nullptr;
+		/** The field whose value this one shows under another label, when
+		 *  something else is chosen (the X of a picture, or its left edge):
+		 *  the value is kept from one to the other */
+		const char* relabels = nullptr;
 
 		/** The bits of the parameter it uses */
 		uint32_t mask() const;

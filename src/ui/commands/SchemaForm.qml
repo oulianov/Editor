@@ -150,18 +150,32 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
-    /** The sections shown, in rows: one marked beside goes at the right of the one before it */
+    /** The sections shown, in rows of columns: one marked beside begins a
+     *  column at the right of the one before it, one marked below goes under
+     *  it in its column */
     readonly property var sectionRows: {
         const shown = only ? session.schema.sections.filter((section, index) => only.includes(index)) : session.schema.sections
         const rows = []
         for (const section of shown) {
-            if (section.beside && rows.length > 0) {
-                rows[rows.length - 1].push(section)
+            const row = rows[rows.length - 1]
+            if (section.beside && row) {
+                row.push([section])
+            } else if (section.below && row) {
+                row[row.length - 1].push(section)
             } else {
-                rows.push([section])
+                rows.push([[section]])
             }
         }
         return rows
+    }
+    /** One of the fields of a section is shown */
+    function sectionShown(section) {
+        return session.revision < 0 ? false : section.rows.some(row => session.isShown(row.field.id))
+    }
+    /** A row as wide as its text: a note, a check box, radio buttons one under the other */
+    function isNarrow(row) {
+        return row.field.kind === "Note" || ((row.field.kind === "Check" || (row.field.radio && row.field.columns === 1))
+                                             && row.inline.length === 0)
     }
 
     Repeater {
@@ -171,21 +185,20 @@ ColumnLayout {
             id: sectionRow
 
             required property var modelData
-            /** Sections side by side: the width of the widest for each, so that a
+            /** Columns side by side: the width of the widest for each, so that a
              *  value shown (a longer name, another radio button chosen) does not
              *  move the line between them */
             readonly property real share: {
                 let widest = 0
                 for (const child of children) {
-                    if (child.visible && child.isSection && !child.explains) {
+                    if (child.visible && child.isColumn && !child.narrow) {
                         widest = Math.max(widest, child.implicitWidth)
                     }
                 }
                 return widest
             }
 
-            visible: root.session.revision < 0 ? false
-                     : modelData.some(one => one.rows.some(row => root.session.isShown(row.field.id)))
+            visible: modelData.some(column => column.some(one => root.sectionShown(one)))
             spacing: Ez.Metrics.sectionSpacing
             Layout.fillWidth: true
 
@@ -193,17 +206,29 @@ ColumnLayout {
             model: sectionRow.modelData
 
         delegate: ColumnLayout {
+            id: column
+
+            required property var modelData
+            readonly property bool isColumn: true
+            /** Only a list (the layers of Zoom, the options to choose from): as
+             *  wide as it, the columns beside take the rest */
+            readonly property bool narrow: modelData.every(one => one.rows.every(row => root.isNarrow(row)))
+
+            visible: modelData.some(one => root.sectionShown(one))
+            spacing: Ez.Metrics.sectionSpacing
+            Layout.fillWidth: !narrow || sectionRow.modelData.length === 1
+            // side by side: the same width, their tops aligned
+            Layout.preferredWidth: sectionRow.modelData.length > 1 && !narrow ? sectionRow.share : -1
+            Layout.alignment: Qt.AlignTop
+
+        Repeater {
+            model: column.modelData
+
+        delegate: ColumnLayout {
             id: section
 
             required property var modelData
             readonly property string title: root.tr(modelData.title)
-            /** One of its fields is shown */
-            readonly property bool shown: root.session.revision < 0 ? false
-                                         : modelData.rows.some(row => root.session.isShown(row.field.id))
-
-            readonly property bool isSection: true
-            /** Only a text (the layers of Zoom): as wide as it, the section beside takes the rest */
-            readonly property bool explains: modelData.rows.every(row => row.field.kind === "Note")
             /** The add-on all its fields come from: its tag on its title, none on them ("" for none, or several) */
             readonly property string origin: {
                 if (title === "") {
@@ -223,12 +248,9 @@ ColumnLayout {
             readonly property bool originWarning: origin !== "" && root.session.revision >= 0 && !Ez.Origins.available(origin)
                                                   && modelData.rows.some(row => root.session.isSet(row.field.id))
 
-            visible: shown
+            visible: root.sectionShown(modelData)
             spacing: 0
-            Layout.fillWidth: !explains || sectionRow.modelData.length === 1
-            // side by side: the same width, their tops aligned
-            Layout.preferredWidth: sectionRow.modelData.length > 1 && !explains ? sectionRow.share : -1
-            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
 
             Ez.Section {
                 id: box
@@ -450,6 +472,8 @@ ColumnLayout {
                 }
             }
             }
+        }
+        }
         }
         }
         }

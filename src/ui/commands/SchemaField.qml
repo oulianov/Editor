@@ -577,11 +577,12 @@ Loader {
                 objectName: root.name + "Picker"
                 text: qsTranslate("LocationCommandWidget", "Set")
                 visible: root.session.canPickTile
-                // the chipset of the map of the event
-                enabled: root.bound && root.session.eventMap > 0
+                // the chipset of the command (Edit Tile's), else of the map of the event
+                readonly property int chipset: root.valueOf("chipsetMode") === 0 ? root.valueOf("chipset") : 0
+                enabled: root.bound && (root.session.eventMap > 0 || chipset > 0)
                 onClicked: {
                     const layer = root.shown.link !== "" ? root.session.read(root.shown.link) : 0
-                    const chosen = root.session.pickTile(layer, Number(current.value), tileRow)
+                    const chosen = root.session.pickTile(layer, Number(current.value), tileRow, root.shown.tileId, chipset)
                     if (chosen !== null && chosen !== undefined) {
                         current.value = chosen
                     }

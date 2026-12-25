@@ -970,15 +970,15 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_GetSaveInfo"></a>
 <h3>Get Save Info (Maniac Patch)</h3>
-<p>Reads a save slot (number or variable) without loading it: its date and time, the level, HP and names of the heroes, into variables and strings, and shows their faces as pictures.</p>
+<p>Reads a save slot (number or variable) without loading it: its date and time, and the level, HP and name of the first member of the party, into variables and a string. The faces of the party can be shown as pictures: a picture number for each, 0 for none.</p>
 
 <a name="cmd-Maniac_Save"></a>
 <h3>Save Game (Maniac Patch)</h3>
-<p>Saves the game into a slot (number or variable) without the save screen; a switch can tell whether it worked.</p>
+<p>Saves the game into a slot (number or variable) without the save screen. With <b>Store the result in</b>, a variable tells whether it worked.</p>
 
 <a name="cmd-Maniac_Load"></a>
 <h3>Load Game (Maniac Patch)</h3>
-<p>Loads a slot (number or variable) without the load screen; a switch can tell whether the slot exists.</p>
+<p>Loads a slot (number or variable) without the load screen.</p>
 
 <a name="cmd-Maniac_EndLoadProcess"></a>
 <h3>End Load Process (Maniac Patch)</h3>
@@ -986,7 +986,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_ControlGlobalSave"></a>
 <h3>Control Global Save (Maniac Patch)</h3>
-<p>Reads and writes switches and variables kept in a file shared by all the saves (unlockables, settings...).</p>
+<p>Keeps switches, variables and strings in a file shared by all the saves (unlockables, settings...). <b>Open</b> it, copy values from it to the game or from the game to it, and <b>Save</b> it to write the file.</p>
 
 <a name="cmd-Maniac_GetMousePosition"></a>
 <h3>Get Mouse Position (Maniac Patch)</h3>
@@ -998,15 +998,15 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_KeyInputProcEx"></a>
 <h3>Key Input Processing Ex (Maniac Patch)</h3>
-<p>Reads the state of any keyboard key or mouse button into variables, beyond the keys of Key Input Processing.</p>
+<p>Reads the keyboard, the mouse buttons or the joypad, beyond the keys of Key Input Processing. All the keys at once go into variables that follow each other, in the order listed at the right: 1 for a key held down, 0 for the others. <b>One key, by its code</b> reads a single one into a variable. The joypad assignment is a variable for each joypad button, with the number of the key given to it (-1 for none): get it into variables, change them, and set it.</p>
 
 <a name="cmd-Maniac_ShowStringPicture"></a>
 <h3>Show String Picture (Maniac Patch)</h3>
-<p>Shows a text as a picture: the text (or a string variable), font, size, spacing, a window from the system graphic, and the effects of Show Picture.</p>
+<p>Shows a text as a picture. The text (typed, or a string variable) is at the right; the tabs at the left have the picture and its position, how the text is displayed (size, font, spacing), the effects of Show Picture, and the window drawn behind the text.</p>
 
 <a name="cmd-Maniac_GetPictureInfo"></a>
 <h3>Get Picture Info (Maniac Patch)</h3>
-<p>Stores the position, size, or the color of a pixel of a picture into variables.</p>
+<p>Stores the position and size of a picture into variables: those it was shown with, the current ones, or those it moves to. The position can be the center, the top left corner, or the four edges. <b>Pixels</b> stores the colors of an area of the picture instead, a variable for each pixel.</p>
 
 <a name="cmd-Maniac_ChangePictureId"></a>
 <h3>Change Picture ID (Maniac Patch)</h3>
@@ -1014,7 +1014,7 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_EditPicture"></a>
 <h3>Edit Picture (Maniac Patch)</h3>
-<p>Changes a shown picture: draws on it, copies parts of other pictures or of the screen.</p>
+<p>Draws on a shown picture: the pixels of the area take their colors from variables that follow each other, one for each pixel, as Get Picture Info stores them.</p>
 
 <a name="cmd-Maniac_WritePicture"></a>
 <h3>Write Picture (Maniac Patch)</h3>
@@ -1022,23 +1022,23 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_ControlBattle"></a>
 <h3>Control Battle (Maniac Patch)</h3>
-<p>Changes the running battle: pauses the gauges, forbids actions, sets the speed of the battle...</p>
+<p>Chooses a common event the battles call when something happens: a gauge increases, damage is shown, the targets of an action are chosen, a condition is given, or a parameter changes. What happened is in variables that follow each other, from <b>First variable</b>; the list at the right tells what each one is, and which ones the common event can change. The common event <b>(None)</b> stops the calls.</p>
 
 <a name="cmd-Maniac_ControlAtbGauge"></a>
 <h3>Control ATB Gauge (Maniac Patch)</h3>
-<p>Sets, adds to or reads the active time gauge of heroes or monsters (a value or a percentage).</p>
+<p>Sets, increases or decreases the active time gauge of heroes or monsters, by points or by a percentage of the gauge.</p>
 
 <a name="cmd-Maniac_ChangeBattleCommandEx"></a>
-<h3>Change Battle Command Ex (Maniac Patch)</h3>
-<p>Shows or hides the extra battle commands, such as Row and Fight / Auto Battle / Escape.</p>
+<h3>Change Battle Commands Ex (Maniac Patch)</h3>
+<p>Chooses which commands the battles show: Row for the heroes; Fight, Auto Battle, Escape, Win and Lose for the party. A box checked shows the command.</p>
 
 <a name="cmd-Maniac_GetBattleInfo"></a>
 <h3>Get Battle Info (Maniac Patch)</h3>
-<p>Stores information about a hero or monster in battle (state, position, gauge...) into variables.</p>
+<p>Stores information about a hero or monster in battle into variables that follow each other: the changes of its parameters, its conditions, its resistance to the attributes, or its position and state. For the whole party or all the monsters, it stores the list of the members. What each variable is, is listed at the right.</p>
 
 <a name="cmd-Maniac_ControlVarArray"></a>
 <h3>Control Variable Array (Maniac Patch)</h3>
-<p>Applies an operation to a range of variables at once: copy, swap, fill, sort, shuffle...</p>
+<p>Applies an operation to variables that follow each other, all at once: copy, swap, fill, sort, shuffle, or a calculation with the variables of a second range. <b>B in step</b>: the values of B move together with those of A.</p>
 
 <a name="cmd-Maniac_ControlStrings"></a>
 <h3>Control Strings (Maniac Patch)</h3>
@@ -1046,19 +1046,19 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_RewriteMap"></a>
 <h3>Rewrite Map (Maniac Patch)</h3>
-<p>Replaces the tiles of a rectangle of the map with other tiles, until the map is left.</p>
+<p>Replaces the tiles of a rectangle of the map with other tiles, until the map is left. <b>Set</b> chooses the tile in the chipset of the map; its number can also be in a variable, or each cell can have its own, from variables that follow each other.</p>
 
 <a name="cmd-Maniac_EditTile"></a>
 <h3>Edit Tile (Maniac Patch)</h3>
-<p>Changes one tile of the map (numbers or variables).</p>
+<p>Draws tiles of a chipset on a shown picture. The position is in pixels of the picture, the size in tiles. <b>Set</b> chooses the tile in the chipset; its number can also be in a variable, or each cell can have its own, from variables that follow each other.</p>
 
 <a name="cmd-Maniac_GetGameInfo"></a>
 <h3>Get Game Info (Maniac Patch)</h3>
-<p>Stores information about the game into variables: map size, tile ids, screen size, event positions, the number of the current map...</p>
+<p>Stores information about the game: the size of the map, its tiles, the size of the window, the pixels of the screen, the chipset, the face or the charset of a hero or an event, the position and the shake of the screen, or the music being played. Choose it at the left; what it needs and where it goes are at the right.</p>
 
 <a name="cmd-Maniac_SetGameOption"></a>
 <h3>Set Game Option (Maniac Patch)</h3>
-<p>Changes options of the game while it runs, such as the size of the face graphics or how messages are shown.</p>
+<p>Changes an option of the game while it runs, chosen at the left: whether it runs when its window is inactive, its speed, the number of pictures, the frame skip, the mouse in the messages, the origin of the battle screen, the number of battle animations, or the size of the faces.</p>
 
 <a name="cmd-Maniac_CallCommand"></a>
 <h3>Call Command (Maniac Patch)</h3>
@@ -1075,11 +1075,19 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="cmd-Maniac_ControlTextProcessing"></a>
 <h3>Control Text Processing (Maniac Patch)</h3>
-<p>Changes how the control codes of messages and strings (\V, \T...) are processed.</p>
+<p>Chooses a common event the messages call: at the control code <code>\e[]</code> in a text, when a message window is created or destroyed, or for each character drawn. The variables and strings chosen receive what each call gives, listed in the tabs; the common event can change those marked with *, to move the window or a character, for example.</p>
 
 <a name="cmd-Maniac_AddMoveRoute"></a>
 <h3>Add Move Route (Maniac Patch)</h3>
-<p>Adds moves to the route of an event. Its parameters are edited with Edit raw.</p>
+<p>Adds a step to the route of the Set Move Route command just before it. Unlike in that command, its settings (direction, number of steps, file name...) can come from variables.</p>
+
+<a name="cmd-Maniac_Script"></a>
+<h3>Script (Maniac Patch)</h3>
+<p>Runs a script written in JavaScript, typed in the window or taken from a string variable. The value the code ends with goes to the first target; an array gives a value to each target, in their order.</p>
+
+<a name="cmd-Maniac_Console"></a>
+<h3>Console (Maniac Patch)</h3>
+<p>Opens or closes a console beside the game, writes a text in it, reads a text typed in it into a string variable, or sets the colors of its text.</p>
 
 <a name="cmd-Maniac_Zoom"></a>
 <h3>Zoom (Maniac Patch)</h3>

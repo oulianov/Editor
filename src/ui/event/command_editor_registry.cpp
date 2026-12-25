@@ -68,6 +68,7 @@ const std::vector<std::pair<Code, const char*>>& editors() {
 		{Code::ShowBattleAnimation_B, "ShowBattleAnimationEditor"},
 		{Code::KeyInputProc, "KeyInputProcEditor"},
 		{Code::Maniac_ControlStrings, "ControlStringsEditor"},
+		{Code::Maniac_ControlTextProcessing, "ControlTextProcessingEditor"},
 		{Code::Maniac_ShowStringPicture, "ShowStringPictureEditor"},
 		{Code::Maniac_Script, "ScriptEditor"},
 		{Code::Maniac_Console, "ConsoleEditor"},

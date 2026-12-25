@@ -5993,7 +5993,7 @@ Les fichiers de RPG Maker 2000 sont dans :
         <location line="+1"/>
         <location filename="../src/model/command_schema.cpp" line="+191"/>
         <source>Edit Tile</source>
-        <translation>Modifier un carreau</translation>
+        <translation>Dessiner des carreaux</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6179,6 +6179,22 @@ Les fichiers de RPG Maker 2000 sont dans :
     <message>
         <source>Wait for Single Movement</source>
         <translation>Attendre le déplacement d&apos;un évènement</translation>
+    </message>
+    <message>
+        <source>Script</source>
+        <translation>Script</translation>
+    </message>
+    <message>
+        <source>Console</source>
+        <translation>Console</translation>
+    </message>
+    <message>
+        <source>Control Self Variable</source>
+        <translation>Modifier une variable propre</translation>
+    </message>
+    <message>
+        <source>Control Media Option</source>
+        <translation>Option d&apos;affichage et de son</translation>
     </message>
 </context>
 <context>
@@ -10849,7 +10865,7 @@ Les réécrire dans la base de données ?</translation>
         <location line="+31"/>
         <location line="+105"/>
         <source>Store In</source>
-        <translation>Enregistrer</translation>
+        <translation>Enregistrer dans</translation>
     </message>
     <message>
         <location line="-135"/>
@@ -10888,16 +10904,6 @@ Les réécrire dans la base de données ?</translation>
         <location line="+1"/>
         <source>Face %1</source>
         <translation>Visage %1</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Store the result in a variable</source>
-        <translation>Enregistrer le résultat dans une variable</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Result</source>
-        <translation>Résultat</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -10979,11 +10985,6 @@ Les réécrire dans la base de données ?</translation>
         <translation>Bords (gauche, haut, droite, bas)</translation>
     </message>
     <message>
-        <location line="-3"/>
-        <source>Position of</source>
-        <translation>Position de</translation>
-    </message>
-    <message>
         <location line="+4"/>
         <location line="+286"/>
         <source>With the effects (tone, flash...)</source>
@@ -11001,11 +11002,6 @@ Les réécrire dans la base de données ?</translation>
         <location line="+45"/>
         <source>First variable</source>
         <translation>Première variable</translation>
-    </message>
-    <message>
-        <location line="-53"/>
-        <source>Battle Event</source>
-        <translation>Évènement de combat</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11108,38 +11104,8 @@ Les réécrire dans la base de données ?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Remove the Row command</source>
-        <translation>Retirer la commande de rangée</translation>
-    </message>
-    <message>
-        <location line="+1"/>
         <source>Party Commands</source>
         <translation>Commandes de l&apos;équipe</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Remove Fight</source>
-        <translation>Retirer Attaquer</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Remove Auto Battle</source>
-        <translation>Retirer Auto-combattre</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Remove Escape</source>
-        <translation>Retirer Fuite</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Add Win</source>
-        <translation>Ajouter Victoire</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Add Lose</source>
-        <translation>Ajouter Défaite</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -11160,21 +11126,6 @@ Les réécrire dans la base de données ?</translation>
         <location line="+1"/>
         <source>Position and state</source>
         <translation>Position et état</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Number of members</source>
-        <translation>Nombre de membres</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Number of members alive</source>
-        <translation>Nombre de membres en vie</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Number of members able to act</source>
-        <translation>Nombre de membres capables d&apos;agir</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -11283,11 +11234,6 @@ Les réécrire dans la base de données ?</translation>
         <translation>Première valeur</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Keys</source>
-        <translation>Touches</translation>
-    </message>
-    <message>
         <location line="+2"/>
         <source>All keys (keyboard)</source>
         <translation>Toutes les touches (clavier)</translation>
@@ -11327,7 +11273,7 @@ Les réécrire dans la base de données ?</translation>
         <location line="+134"/>
         <location line="+57"/>
         <source>Tiles</source>
-        <translation>Nombre de carreaux</translation>
+        <translation>Carreaux</translation>
     </message>
     <message>
         <location line="-190"/>
@@ -11361,11 +11307,6 @@ Les réécrire dans la base de données ?</translation>
         <location line="+34"/>
         <source>Area</source>
         <translation>Zone</translation>
-    </message>
-    <message>
-        <location line="-189"/>
-        <source>Global Save</source>
-        <translation>Sauvegarde globale</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -11467,11 +11408,6 @@ Les réécrire dans la base de données ?</translation>
         <location line="+1"/>
         <source>Option</source>
         <translation>Option</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Run when inactive</source>
-        <translation>Exécuter lorsque la fenêtre est inactive</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -11601,12 +11537,12 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <location line="+0"/>
         <source>Top</source>
-        <translation>En haut</translation>
+        <translation>Haut</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bottom</source>
-        <translation>En bas</translation>
+        <translation>Bas</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -11671,12 +11607,12 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <location line="+1"/>
         <source>Face graphic</source>
-        <translation>Visage à afficher</translation>
+        <translation>Visage</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Character graphic</source>
-        <translation>Nouvelle apparence</translation>
+        <translation>Apparence</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -11742,21 +11678,6 @@ Les réécrire dans la base de données ?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Store from</source>
-        <translation>Enregistrer à partir de</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>File name in</source>
-        <translation>Nom de fichier dans</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Index in</source>
-        <translation>Index dans</translation>
-    </message>
-    <message>
-        <location line="+1"/>
         <source>Fade, volume, tempo, balance from</source>
         <translation>Fondu, volume, tempo et balance à partir de</translation>
     </message>
@@ -11788,7 +11709,7 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <location line="+5"/>
         <source>Opaque</source>
-        <translation>Désactivée</translation>
+        <translation>Opaque</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -12029,6 +11950,950 @@ Les réécrire dans la base de données ?</translation>
 8 : animations de combat
 9 : fenêtres
 10 : chronos</translation>
+    </message>
+    <message>
+        <source>The game</source>
+        <translation>Le jeu</translation>
+    </message>
+    <message>
+        <source>Map event</source>
+        <translation>Évènement de la carte</translation>
+    </message>
+    <message>
+        <source>Current event</source>
+        <translation>Évènement en cours</translation>
+    </message>
+    <message>
+        <source>Calling event</source>
+        <translation>Évènement appelant</translation>
+    </message>
+    <message>
+        <source>Event (10005: this event)</source>
+        <translation>Évènement (10005 : cet évènement)</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Carte</translation>
+    </message>
+    <message>
+        <source>Variables, from the First (0)</source>
+        <translation>Variables, à partir de la première (0)</translation>
+    </message>
+    <message>
+        <source>Date and Time</source>
+        <translation>Date et heure</translation>
+    </message>
+    <message>
+        <source>First Member</source>
+        <translation>Premier membre</translation>
+    </message>
+    <message>
+        <source>Name in a string</source>
+        <translation>Nom dans une chaîne</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Options</translation>
+    </message>
+    <message>
+        <source>Store the result in</source>
+        <translation>Résultat dans</translation>
+    </message>
+    <message>
+        <source>Do not black out the screen</source>
+        <translation>Ne pas noircir l&apos;écran</translation>
+    </message>
+    <message>
+        <source>Ignore the window size ratio</source>
+        <translation>Ignorer le rapport de taille de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Position Of</source>
+        <translation>Position de</translation>
+    </message>
+    <message>
+        <source>(None)</source>
+        <translation>(Aucun)</translation>
+    </message>
+    <message>
+        <source>0: side (0: party, 1: enemies)
+1: place in its group
+2: gauge
+3: increase (can be changed)</source>
+        <translation>0 : camp (0 : équipe, 1 : monstres)
+1 : place dans son groupe
+2 : jauge
+3 : augmentation (modifiable)</translation>
+    </message>
+    <message>
+        <source>0: side (0: party, 1: enemies)
+1: place in its group
+2: X
+3: Y
+4: kind (0: damage, 1: healing, 2: miss)
+5: value</source>
+        <translation>0 : camp (0 : équipe, 1 : monstres)
+1 : place dans son groupe
+2 : X
+3 : Y
+4 : genre (0 : dégâts, 1 : soin, 2 : raté)
+5 : valeur</translation>
+    </message>
+    <message>
+        <source>0: side of the user (0: party, 1: enemies)
+1: its place in its group
+2: action (0: basic, 1: skill, 2: transformation, 3: item)
+3: number of the action
+4: kind of target
+5: place of the target (can be changed)</source>
+        <translation>0 : camp de l&apos;utilisateur (0 : équipe, 1 : monstres)
+1 : sa place dans son groupe
+2 : action (0 : de base, 1 : pouvoir, 2 : transformation, 3 : objet)
+3 : numéro de l&apos;action
+4 : genre de cible
+5 : place de la cible (modifiable)</translation>
+    </message>
+    <message>
+        <source>0: side (0: party, 1: enemies)
+1: place in its group
+2: condition</source>
+        <translation>0 : camp (0 : équipe, 1 : monstres)
+1 : place dans son groupe
+2 : statut</translation>
+    </message>
+    <message>
+        <source>0: side (0: party, 1: enemies)
+1: place in its group
+2: X
+3: Y
+4: parameter (3: MP, 4: attack, 5: defense, 6: mind, 7: agility)
+5: value</source>
+        <translation>0 : camp (0 : équipe, 1 : monstres)
+1 : place dans son groupe
+2 : X
+3 : Y
+4 : caractéristique (3 : MP, 4 : attaque, 5 : défense, 6 : esprit, 7 : agilité)
+5 : valeur</translation>
+    </message>
+    <message>
+        <source>Enable Row</source>
+        <translation>Activer Rangée</translation>
+    </message>
+    <message>
+        <source>Enable Fight</source>
+        <translation>Activer Attaquer</translation>
+    </message>
+    <message>
+        <source>Enable Auto Battle</source>
+        <translation>Activer Combat auto</translation>
+    </message>
+    <message>
+        <source>Enable Escape</source>
+        <translation>Activer Fuir</translation>
+    </message>
+    <message>
+        <source>Enable Win</source>
+        <translation>Activer Gagner</translation>
+    </message>
+    <message>
+        <source>Enable Lose</source>
+        <translation>Activer Perdre</translation>
+    </message>
+    <message>
+        <source>Members</source>
+        <translation>Membres</translation>
+    </message>
+    <message>
+        <source>Members alive</source>
+        <translation>Membres en vie</translation>
+    </message>
+    <message>
+        <source>Members able to act</source>
+        <translation>Membres capables d&apos;agir</translation>
+    </message>
+    <message>
+        <source>0: attack
+1: defense
+2: mind
+3: agility</source>
+        <translation>0 : attaque
+1 : défense
+2 : esprit
+3 : agilité</translation>
+    </message>
+    <message>
+        <source>0: number of conditions of the database
+1...: per condition, the turns since it was given (0: not given)</source>
+        <translation>0 : nombre de statuts de la base de données
+1... : pour chaque statut, les tours depuis qu&apos;il est infligé (0 : non infligé)</translation>
+    </message>
+    <message>
+        <source>0: number of attributes of the database
+1...: per attribute, the resistance (0: lowered, 1: normal, 2: raised)</source>
+        <translation>0 : nombre d&apos;attributs de la base de données
+1... : pour chaque attribut, la résistance (0 : baissée, 1 : normale, 2 : augmentée)</translation>
+    </message>
+    <message>
+        <source>0: X
+1: Y
+2: can act (0, 1)
+3: defends (0, 1)
+4: charged (0, 1)
+5: visible (0, 1)</source>
+        <translation>0 : X
+1 : Y
+2 : peut agir (0, 1)
+3 : se défend (0, 1)
+4 : concentré (0, 1)
+5 : visible (0, 1)</translation>
+    </message>
+    <message>
+        <source>0: number of these members</source>
+        <translation>0 : nombre de ces membres</translation>
+    </message>
+    <message>
+        <source>Copy B to A</source>
+        <translation>Copier B dans A</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>Inverser</translation>
+    </message>
+    <message>
+        <source>Fill with a value</source>
+        <translation>Remplir d&apos;une valeur</translation>
+    </message>
+    <message>
+        <source>Sort ascending, B in step</source>
+        <translation>Tri croissant, B suit</translation>
+    </message>
+    <message>
+        <source>Sort descending, B in step</source>
+        <translation>Tri décroissant, B suit</translation>
+    </message>
+    <message>
+        <source>Shuffle, B in step</source>
+        <translation>Mélanger, B suit</translation>
+    </message>
+    <message>
+        <source>Dereference B (A = V[B])</source>
+        <translation>Déréférencer B (A = V[B])</translation>
+    </message>
+    <message>
+        <source>In step: B gets the moves of A (each value of B stays with the one of A at its place).</source>
+        <translation>B suit : B reçoit les déplacements de A (chaque valeur de B reste avec celle de A à sa place).</translation>
+    </message>
+    <message>
+        <source>Keyboard keys (with the joypad assignment)</source>
+        <translation>Touches du clavier (avec l&apos;affectation de la manette)</translation>
+    </message>
+    <message>
+        <source>Keyboard keys (without the joypad assignment)</source>
+        <translation>Touches du clavier (sans l&apos;affectation de la manette)</translation>
+    </message>
+    <message>
+        <source>One key, by its code</source>
+        <translation>Une touche, par son code</translation>
+    </message>
+    <message>
+        <source>Joypad buttons</source>
+        <translation>Boutons de la manette</translation>
+    </message>
+    <message>
+        <source>Get the joypad assignment</source>
+        <translation>Lire l&apos;affectation de la manette</translation>
+    </message>
+    <message>
+        <source>Set the joypad assignment</source>
+        <translation>Définir l&apos;affectation de la manette</translation>
+    </message>
+    <message>
+        <source>Read from (from)</source>
+        <translation>Lire à partir de</translation>
+    </message>
+    <message>
+        <source>0-25: A to Z
+26-35: 0 to 9
+36: Left
+37: Up
+38: Right
+39: Down
+40: Enter
+41: Shift
+42: Ctrl
+43: Alt
+44: Space
+45: left mouse button
+46: right mouse button
+47: middle mouse button
+48: wheel up
+49: wheel down</source>
+        <translation>0-25 : A à Z
+26-35 : 0 à 9
+36 : Gauche
+37 : Haut
+38 : Droite
+39 : Bas
+40 : Entrée
+41 : Maj
+42 : Ctrl
+43 : Alt
+44 : Espace
+45 : bouton gauche de la souris
+46 : bouton droit de la souris
+47 : bouton du milieu de la souris
+48 : molette vers le haut
+49 : molette vers le bas</translation>
+    </message>
+    <message>
+        <source>0: Left
+1: Up
+2: Right
+3: Down
+4-15: buttons 1 to 12</source>
+        <translation>0 : Gauche
+1 : Haut
+2 : Droite
+3 : Bas
+4-15 : boutons 1 à 12</translation>
+    </message>
+    <message>
+        <source>Assigned Key (-1: none)</source>
+        <translation>Touche affectée (-1 : aucune)</translation>
+    </message>
+    <message>
+        <source>The same tile everywhere</source>
+        <translation>Le même carreau partout</translation>
+    </message>
+    <message>
+        <source>A tile per cell, from variables</source>
+        <translation>Un carreau par case, depuis des variables</translation>
+    </message>
+    <message>
+        <source>Tiles from</source>
+        <translation>Carreaux à partir de</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>Chaînes</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Distance</translation>
+    </message>
+    <message>
+        <source>When the window is inactive</source>
+        <translation>Quand la fenêtre est inactive</translation>
+    </message>
+    <message>
+        <source>Setting</source>
+        <translation>Réglage</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Mettre en pause</translation>
+    </message>
+    <message>
+        <source>Keep running</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <source>Allowed</source>
+        <translation>Autorisée</translation>
+    </message>
+    <message>
+        <source>Not allowed</source>
+        <translation>Interdite</translation>
+    </message>
+    <message>
+        <source>Right Shift skips the messages</source>
+        <translation>Maj droite passe les messages</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Variables from</source>
+        <translation>Variables à partir de</translation>
+    </message>
+    <message>
+        <source>Variables from pointer</source>
+        <translation>Variables à partir d&apos;un pointeur</translation>
+    </message>
+    <message>
+        <source>Values</source>
+        <translation>Valeurs</translation>
+    </message>
+    <message>
+        <source>Expressions</source>
+        <translation>Expressions</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Réglages</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>Nom du fichier</translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation>Index</translation>
+    </message>
+    <message>
+        <source>Step</source>
+        <translation>Étape</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Action</translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation>Regarder</translation>
+    </message>
+    <message>
+        <source>Wait</source>
+        <translation>Attendre</translation>
+    </message>
+    <message>
+        <source>Jump</source>
+        <translation>Sauter</translation>
+    </message>
+    <message>
+        <source>Turn on or off</source>
+        <translation>Activer ou désactiver</translation>
+    </message>
+    <message>
+        <source>Set a value</source>
+        <translation>Définir une valeur</translation>
+    </message>
+    <message>
+        <source>Switch</source>
+        <translation>Interrupteur</translation>
+    </message>
+    <message>
+        <source>Change graphic</source>
+        <translation>Changer l&apos;apparence</translation>
+    </message>
+    <message>
+        <source>Play sound effect</source>
+        <translation>Jouer un effet sonore</translation>
+    </message>
+    <message>
+        <source>Works right after a Set Move Route command only: the step is added to its route.</source>
+        <translation>Seulement juste après une commande Déplacer un évènement : l&apos;étape s&apos;ajoute à son trajet.</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Direction</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Up-right</source>
+        <translation>Haut droite</translation>
+    </message>
+    <message>
+        <source>Down-right</source>
+        <translation>Bas droite</translation>
+    </message>
+    <message>
+        <source>Down-left</source>
+        <translation>Bas gauche</translation>
+    </message>
+    <message>
+        <source>Up-left</source>
+        <translation>Haut gauche</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Au hasard</translation>
+    </message>
+    <message>
+        <source>Toward the hero</source>
+        <translation>Vers le héros</translation>
+    </message>
+    <message>
+        <source>Away from the hero</source>
+        <translation>À l&apos;opposé du héros</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>En avant</translation>
+    </message>
+    <message>
+        <source>Turn 90° right</source>
+        <translation>Tourner de 90° à droite</translation>
+    </message>
+    <message>
+        <source>Turn 90° left</source>
+        <translation>Tourner de 90° à gauche</translation>
+    </message>
+    <message>
+        <source>Turn 180°</source>
+        <translation>Tourner de 180°</translation>
+    </message>
+    <message>
+        <source>Turn 90° left or right</source>
+        <translation>Tourner de 90° à gauche ou à droite</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <translation>Pas</translation>
+    </message>
+    <message>
+        <source>Jump (begin, end)</source>
+        <translation>Saut (début, fin)</translation>
+    </message>
+    <message>
+        <source>Fixed direction</source>
+        <translation>Direction fixe</translation>
+    </message>
+    <message>
+        <source>Phasing</source>
+        <translation>Passe-muraille</translation>
+    </message>
+    <message>
+        <source>Stepping animation</source>
+        <translation>Animation de marche</translation>
+    </message>
+    <message>
+        <source>Stepping animation: the Maniac Patch&apos;s editor writes On to resume it, its TPC to pause it.</source>
+        <translation>Animation de marche : l&apos;éditeur du patch Maniac écrit Activé pour la reprendre, son TPC pour l&apos;arrêter.</translation>
+    </message>
+    <message>
+        <source>Movement speed</source>
+        <translation>Vitesse de déplacement</translation>
+    </message>
+    <message>
+        <source>Movement frequency</source>
+        <translation>Fréquence de déplacement</translation>
+    </message>
+    <message>
+        <source>Transparency</source>
+        <translation>Transparence</translation>
+    </message>
+    <message>
+        <source>Switch pointer</source>
+        <translation>Pointeur d&apos;interrupteur</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Index in the file</source>
+        <translation>Index dans le fichier</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Balance</translation>
+    </message>
+    <message>
+        <source>Value 1</source>
+        <translation>Valeur 1</translation>
+    </message>
+    <message>
+        <source>Value 2</source>
+        <translation>Valeur 2</translation>
+    </message>
+    <message>
+        <source>Value 3</source>
+        <translation>Valeur 3</translation>
+    </message>
+    <message>
+        <source>X (pixels)</source>
+        <translation>X (pixels)</translation>
+    </message>
+    <message>
+        <source>Y (pixels)</source>
+        <translation>Y (pixels)</translation>
+    </message>
+    <message>
+        <source>Width (tiles)</source>
+        <translation>Largeur (carreaux)</translation>
+    </message>
+    <message>
+        <source>Height (tiles)</source>
+        <translation>Hauteur (carreaux)</translation>
+    </message>
+    <message>
+        <source>The same tile</source>
+        <translation>Le même carreau</translation>
+    </message>
+    <message>
+        <source>(The map&apos;s)</source>
+        <translation>(Celui de la carte)</translation>
+    </message>
+    <message>
+        <source>Frame (-1: current)</source>
+        <translation>Image (-1 : actuelle)</translation>
+    </message>
+    <message>
+        <source>Autotile</source>
+        <translation>Autotile</translation>
+    </message>
+    <message>
+        <source>Clear the pixels before drawing</source>
+        <translation>Effacer les pixels avant de dessiner</translation>
+    </message>
+    <message>
+        <source>User event (\e[] in a message)</source>
+        <translation>Évènement utilisateur (\e[] dans un message)</translation>
+    </message>
+    <message>
+        <source>Window created</source>
+        <translation>Fenêtre créée</translation>
+    </message>
+    <message>
+        <source>Window destroyed</source>
+        <translation>Fenêtre détruite</translation>
+    </message>
+    <message>
+        <source>Each character drawn</source>
+        <translation>Chaque caractère affiché</translation>
+    </message>
+    <message>
+        <source>Name in a string pointer</source>
+        <translation>Nom dans un pointeur de chaîne</translation>
+    </message>
+    <message>
+        <source>Arguments</source>
+        <translation>Arguments</translation>
+    </message>
+    <message>
+        <source>System numbers from</source>
+        <translation>Nombres système à partir de</translation>
+    </message>
+    <message>
+        <source>System texts from</source>
+        <translation>Textes système à partir de</translation>
+    </message>
+    <message>
+        <source>User numbers from</source>
+        <translation>Nombres utilisateur à partir de</translation>
+    </message>
+    <message>
+        <source>User texts from</source>
+        <translation>Textes utilisateur à partir de</translation>
+    </message>
+    <message>
+        <source>Code</source>
+        <translation>Code</translation>
+    </message>
+    <message>
+        <source>Returned Values</source>
+        <translation>Valeurs renvoyées</translation>
+    </message>
+    <message>
+        <source>Write a text</source>
+        <translation>Écrire un texte</translation>
+    </message>
+    <message>
+        <source>Read a text</source>
+        <translation>Lire un texte</translation>
+    </message>
+    <message>
+        <source>Set the text color</source>
+        <translation>Couleurs du texte</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Saisie</translation>
+    </message>
+    <message>
+        <source>Maximum length (0: none)</source>
+        <translation>Longueur maximale (0 : aucune)</translation>
+    </message>
+    <message>
+        <source>Evaluate the control codes (\V, \N, \T...)</source>
+        <translation>Évaluer les codes de contrôle (\V, \N, \T...)</translation>
+    </message>
+    <message>
+        <source>Hexadecimal</source>
+        <translation>Hexadécimal</translation>
+    </message>
+    <message>
+        <source>No line break after the text</source>
+        <translation>Pas de retour à la ligne après le texte</translation>
+    </message>
+    <message>
+        <source>Changes</source>
+        <translation>Changements</translation>
+    </message>
+    <message>
+        <source>Change the text color</source>
+        <translation>Changer la couleur du texte</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation>Couleur du texte</translation>
+    </message>
+    <message>
+        <source>Change the background color</source>
+        <translation>Changer la couleur du fond</translation>
+    </message>
+    <message>
+        <source>Background color</source>
+        <translation>Couleur du fond</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <source>0: black
+1: blue
+2: green
+3: aqua
+4: red
+5: purple
+6: yellow
+7: white
+8: gray
+9-15: the light ones, from blue to white</source>
+        <translation>0 : noir
+1 : bleu
+2 : vert
+3 : cyan
+4 : rouge
+5 : violet
+6 : jaune
+7 : blanc
+8 : gris
+9-15 : les mêmes en clair, du bleu au blanc</translation>
+    </message>
+    <message>
+        <source>Reset (0, OFF, empty)</source>
+        <translation>Réinitialiser (0, OFF, vide)</translation>
+    </message>
+    <message>
+        <source>Reset all, event by event</source>
+        <translation>Tout réinitialiser, par évènement</translation>
+    </message>
+    <message>
+        <source>All of them (reset only)</source>
+        <translation>Toutes (réinitialiser seulement)</translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation>Propriétaire</translation>
+    </message>
+    <message>
+        <source>First</source>
+        <translation>Première</translation>
+    </message>
+    <message>
+        <source>Events</source>
+        <translation>Évènements</translation>
+    </message>
+    <message>
+        <source>Events: the owner and the next ones, this many (0: none; less than 0: all of them).</source>
+        <translation>Évènements : le propriétaire et les suivants, ce nombre (0 : aucun ; moins de 0 : tous).</translation>
+    </message>
+    <message>
+        <source>Copy of</source>
+        <translation>Copie de</translation>
+    </message>
+    <message>
+        <source>Copy of the one in</source>
+        <translation>Copie de celle dans</translation>
+    </message>
+    <message>
+        <source>An array: a value per item, from this one</source>
+        <translation>Un tableau : une valeur par élément, à partir de celle-ci</translation>
+    </message>
+    <message>
+        <source>Switches: 0 is OFF, another value ON. A copy is of the data chosen above.</source>
+        <translation>Interrupteurs : 0 est OFF, une autre valeur ON. Une copie porte sur les données choisies plus haut.</translation>
+    </message>
+    <message>
+        <source>Media Option</source>
+        <translation>Option d&apos;affichage et de son</translation>
+    </message>
+    <message>
+        <source>Get</source>
+        <translation>Lire</translation>
+    </message>
+    <message>
+        <source>Screen mode (0: window, 1: full screen)</source>
+        <translation>Mode d&apos;écran (0 : fenêtre, 1 : plein écran)</translation>
+    </message>
+    <message>
+        <source>Window: zoom (1-4)</source>
+        <translation>Fenêtre : zoom (1-4)</translation>
+    </message>
+    <message>
+        <source>Window: interpolation (0, 1)</source>
+        <translation>Fenêtre : interpolation (0, 1)</translation>
+    </message>
+    <message>
+        <source>Window: keep within the display (0, 1)</source>
+        <translation>Fenêtre : garder dans l&apos;écran (0, 1)</translation>
+    </message>
+    <message>
+        <source>Full screen: interpolation (0, 1)</source>
+        <translation>Plein écran : interpolation (0, 1)</translation>
+    </message>
+    <message>
+        <source>Full screen: uneven pixel size (0, 1)</source>
+        <translation>Plein écran : pixels de taille inégale (0, 1)</translation>
+    </message>
+    <message>
+        <source>Full screen: stretch, ignoring the aspect ratio (0, 1)</source>
+        <translation>Plein écran : étirer, sans garder les proportions (0, 1)</translation>
+    </message>
+    <message>
+        <source>Show the frame rate (0, 1)</source>
+        <translation>Afficher le nombre d&apos;images par seconde (0, 1)</translation>
+    </message>
+    <message>
+        <source>Save the settings as the default (0, 1)</source>
+        <translation>Enregistrer les réglages par défaut (0, 1)</translation>
+    </message>
+    <message>
+        <source>Audio volume (0-100)</source>
+        <translation>Volume du son (0-100)</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Add Parameter</source>
+        <translation>Ajouter un paramètre</translation>
+    </message>
+    <message>
+        <source>The expressions could not be read: they are kept as they are unless new ones are typed.</source>
+        <translation>Les expressions n&apos;ont pas pu être lues : elles restent telles quelles, sauf si vous en tapez d&apos;autres.</translation>
+    </message>
+    <message>
+        <source>One expression per line, a parameter each: V[1] + 1, rand(1, 6)...</source>
+        <translation>Une expression par ligne, un paramètre chacune : V[1] + 1, rand(1, 6)...</translation>
+    </message>
+    <message>
+        <source>The value the code ends with goes to the first target; an array gives a value to each target, in their order.</source>
+        <translation>La valeur sur laquelle le code se termine va à la première cible ; un tableau donne une valeur à chaque cible, dans leur ordre.</translation>
+    </message>
+    <message>
+        <source>Target %1</source>
+        <translation>Cible %1</translation>
+    </message>
+    <message>
+        <source>Add Target</source>
+        <translation>Ajouter une cible</translation>
+    </message>
+    <message>
+        <source>window X</source>
+        <translation>X de la fenêtre</translation>
+    </message>
+    <message>
+        <source>window Y</source>
+        <translation>Y de la fenêtre</translation>
+    </message>
+    <message>
+        <source>window width</source>
+        <translation>largeur de la fenêtre</translation>
+    </message>
+    <message>
+        <source>window height</source>
+        <translation>hauteur de la fenêtre</translation>
+    </message>
+    <message>
+        <source>face X</source>
+        <translation>X du visage</translation>
+    </message>
+    <message>
+        <source>face Y</source>
+        <translation>Y du visage</translation>
+    </message>
+    <message>
+        <source>User event</source>
+        <translation>Évènement utilisateur</translation>
+    </message>
+    <message>
+        <source>reason of the call (%1)</source>
+        <translation>raison de l&apos;appel (%1)</translation>
+    </message>
+    <message>
+        <source>current line</source>
+        <translation>ligne actuelle</translation>
+    </message>
+    <message>
+        <source>X of the next character</source>
+        <translation>X du caractère suivant</translation>
+    </message>
+    <message>
+        <source>Y of the next character</source>
+        <translation>Y du caractère suivant</translation>
+    </message>
+    <message>
+        <source>index of the face</source>
+        <translation>index du visage</translation>
+    </message>
+    <message>
+        <source>opening animation (0, 1)</source>
+        <translation>animation d&apos;ouverture (0, 1)</translation>
+    </message>
+    <message>
+        <source>file of the face</source>
+        <translation>fichier du visage</translation>
+    </message>
+    <message>
+        <source>closing animation (0, 1)</source>
+        <translation>animation de fermeture (0, 1)</translation>
+    </message>
+    <message>
+        <source>character X</source>
+        <translation>X du caractère</translation>
+    </message>
+    <message>
+        <source>character Y</source>
+        <translation>Y du caractère</translation>
+    </message>
+    <message>
+        <source>text color 1</source>
+        <translation>couleur du texte 1</translation>
+    </message>
+    <message>
+        <source>text color 2</source>
+        <translation>couleur du texte 2</translation>
+    </message>
+    <message>
+        <source>the character</source>
+        <translation>le caractère</translation>
+    </message>
+    <message>
+        <source>System Numbers (*: can be changed)</source>
+        <translation>Nombres système (* : modifiable)</translation>
+    </message>
+    <message>
+        <source>System Texts</source>
+        <translation>Textes système</translation>
+    </message>
+    <message>
+        <source>User Numbers and Texts</source>
+        <translation>Nombres et textes utilisateur</translation>
+    </message>
+    <message>
+        <source>those of \e[], in their order</source>
+        <translation>ceux de \e[], dans leur ordre</translation>
     </message>
 </context>
 <context>
@@ -12787,12 +13652,12 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <location line="+0"/>
         <source>Top</source>
-        <translation>En haut</translation>
+        <translation>Haut</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bottom</source>
-        <translation>En bas</translation>
+        <translation>Bas</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -12879,7 +13744,7 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <location filename="../src/ui/commands/ShowStringPictureEditor.qml" line="-135"/>
         <source>Effects</source>
-        <translation>Effet additionnel</translation>
+        <translation>Effets</translation>
     </message>
     <message>
         <location line="+149"/>
@@ -12978,6 +13843,10 @@ Les réécrire dans la base de données ?</translation>
         <location line="+1"/>
         <source>Divided by</source>
         <translation>Divisé par</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Affichage</translation>
     </message>
 </context>
 <context>
@@ -22444,12 +23313,12 @@ Enregistrer maintenant remplace ces modifications.</translation>
     <message>
         <location line="+0"/>
         <source>Face graphic</source>
-        <translation>Visage à afficher</translation>
+        <translation>Visage</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Character graphic</source>
-        <translation>Nouvelle apparence</translation>
+        <translation>Apparence</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -22499,7 +23368,7 @@ Enregistrer maintenant remplace ces modifications.</translation>
     <message>
         <location line="+2"/>
         <source>Edit Tile</source>
-        <translation>Modifier un carreau</translation>
+        <translation>Dessiner des carreaux</translation>
     </message>
     <message>
         <location line="+3"/>

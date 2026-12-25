@@ -357,6 +357,7 @@ set(EDITOR_QML_UI
 	src/ui/commands/ConditionalBranchEditor.qml
 	src/ui/commands/ConsoleEditor.qml
 	src/ui/commands/ControlStringsEditor.qml
+	src/ui/commands/ControlTextProcessingEditor.qml
 	src/ui/commands/EnemyEncounterEditor.qml
 	src/ui/commands/ErasePictureEditor.qml
 	src/ui/commands/KeyInputProcEditor.qml

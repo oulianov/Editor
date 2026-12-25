@@ -9,11 +9,12 @@ import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**
- * Console (Maniac Patch): the form of its schema, the text written in the
- * console typed over several lines (the string of the command, its lines
- * ending with "\r\n" as the Maniac Patch writes them).
+ * Console (Maniac Patch): the form of its schema, the operations at the left
+ * and what the one chosen needs at the right, as in the patch's editor. The
+ * text written in the console is typed over several lines (the string of the
+ * command, its lines ending with "\r\n" as the Maniac Patch writes them).
  */
-ColumnLayout {
+RowLayout {
     id: root
 
     required property Ez.CommandEditSession session
@@ -29,45 +30,55 @@ ColumnLayout {
     SchemaForm {
         session: root.session
         only: [0]
-        Layout.fillHeight: false
+        Layout.fillWidth: !settings.visible
+        Layout.alignment: Qt.AlignTop
     }
 
-    Ez.Section {
-        title: qsTr("Text")
-        visible: root.writes
-        Layout.fillHeight: root.typed
+    ColumnLayout {
+        id: settings
+        // not to open or close the console
+        visible: root.revision < 0 ? false : root.session.read("operation") >= 2
+        spacing: Ez.Metrics.sectionSpacing
+        Layout.fillWidth: true
+        Layout.fillHeight: true
 
-        SchemaForm {
-            session: root.session
-            only: [1]
-            hides: ["textText"]
-            Layout.fillHeight: false
-        }
+        Ez.Section {
+            title: qsTr("Text")
+            visible: root.writes
+            Layout.fillHeight: root.typed
 
-        Controls.ScrollView {
-            visible: root.typed
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumWidth: 420
-            Layout.minimumHeight: 100
+            SchemaForm {
+                session: root.session
+                only: [1]
+                hides: ["textText"]
+                Layout.fillHeight: false
+            }
 
-            Ez.TextArea {
-                id: typedText
-                objectName: "textText"
-                wrapMode: TextEdit.NoWrap
-                Component.onCompleted: typedText.text = String(root.session.value("/string") ?? "").replace(/\r\n/g, "\n")
-                onTextChanged: {
-                    if (activeFocus) {
-                        root.session.set("/string", typedText.text.replace(/\n/g, "\r\n"))
+            Controls.ScrollView {
+                visible: root.typed
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumWidth: 420
+                Layout.minimumHeight: 100
+
+                Ez.TextArea {
+                    id: typedText
+                    objectName: "textText"
+                    wrapMode: TextEdit.NoWrap
+                    Component.onCompleted: typedText.text = String(root.session.value("/string") ?? "").replace(/\r\n/g, "\n")
+                    onTextChanged: {
+                        if (activeFocus) {
+                            root.session.set("/string", typedText.text.replace(/\n/g, "\r\n"))
+                        }
                     }
                 }
             }
         }
-    }
 
-    SchemaForm {
-        session: root.session
-        only: [2, 3, 4]
-        Layout.fillHeight: !root.typed
+        SchemaForm {
+            session: root.session
+            only: [2, 3, 4, 5]
+            Layout.fillHeight: !root.typed
+        }
     }
 }

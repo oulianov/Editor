@@ -105,8 +105,12 @@ Controls.ApplicationWindow {
     // height (the event window's saved size) replaces them
     property int neededWidth: 0
     property int neededHeight: 0
-    onMinimumWidthChanged: neededWidth = Math.max(neededWidth, minimumWidth)
-    onMinimumHeightChanged: neededHeight = Math.max(neededHeight, minimumHeight)
+    // once laid out: a text that wraps passes through a much larger height
+    // before it has its width
+    onAfterAnimating: {
+        neededWidth = Math.max(neededWidth, minimumWidth)
+        neededHeight = Math.max(neededHeight, minimumHeight)
+    }
     width: Math.max(minimumWidth, preferredWidth, neededWidth)
     height: Math.max(minimumHeight, preferredHeight, neededHeight)
 

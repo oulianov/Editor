@@ -21,6 +21,7 @@
 #include "common/exfont.h"
 #include "defines.h"
 #include "json_view.h"
+#include "model/autotile.h"
 #include "model/command_origin.h"
 #include "model/game_setup.h"
 #include "model/maniac_expression.h"
@@ -65,26 +66,37 @@ std::optional<CommandEditSession::Location> pickOnMap(QWindow* over, ProjectData
 }
 
 /**
- * Select Tile on the chipset of the map: the 144 tiles a substitution
- * numbers, the lower ones after the autotiles of the palette
+ * Select Tile on a chipset, or the one of the map: the 144 tiles a
+ * substitution numbers, the lower ones after the autotiles of the palette;
+ * or the whole palette, by the IDs of the tiles in the map
  */
-std::optional<int> pickInChipset(QWindow* over, ProjectData& project, int map, int layer, int tile) {
-	auto* picker = new LocationPicker(project);
-	const auto cleanup = qScopeGuard([picker] { picker->deleteLater(); });
-	if (!picker->showMap(map) || !picker->document() || !picker->document()->hasMap()) {
-		return std::nullopt;
+std::optional<int> pickInChipset(QWindow* over, ProjectData& project, const CommandEditSession::TileChoice& request) {
+	int chipset = request.chipset;
+	if (chipset <= 0) {
+		auto* picker = new LocationPicker(project);
+		const auto cleanup = qScopeGuard([picker] { picker->deleteLater(); });
+		if (!picker->showMap(request.map) || !picker->document() || !picker->document()->hasMap()) {
+			return std::nullopt;
+		}
+		chipset = picker->document()->map().chipset_id;
 	}
-	const bool lower = layer == 0;
+	const bool lower = request.layer == 0;
 	const QList<int> palette = MapTools::paletteTiles(lower);
-	const int first = lower ? static_cast<int>(palette.size()) - 144 : 0;
+	const int first = lower && !request.id ? static_cast<int>(palette.size()) - 144 : 0;
+	int place = request.tile;
+	if (request.id) {
+		// the terrain of the tile: the upper ones start at 162
+		const bool known = place >= 0 && place <= std::numeric_limits<short>::max();
+		place = known ? Autotile::translate(static_cast<short>(place)) - (lower ? 0 : 162) : -1;
+	}
 	QVariantList tiles;
 	for (qsizetype i = first; i < palette.size(); ++i) {
 		tiles.append(palette[i]);
 	}
 	QRect chosen;
-	const QRect current = tile >= 0 && tile < 144 ? QRect(tile % 6, tile / 6, 1, 1) : QRect();
+	const QRect current = place >= 0 && place < tiles.size() ? QRect(place % 6, place / 6, 1, 1) : QRect();
 	const int result = QmlHost::exec(QStringLiteral("ChipSelectorWindow"), over, {
-		{QStringLiteral("chipsetId"), picker->document()->map().chipset_id},
+		{QStringLiteral("chipsetId"), chipset},
 		{QStringLiteral("tiles"), tiles},
 		{QStringLiteral("maxWidth"), 1},
 		{QStringLiteral("maxHeight"), 1},
@@ -95,7 +107,8 @@ std::optional<int> pickInChipset(QWindow* over, ProjectData& project, int map, i
 	if (result != 1 || chosen.isEmpty()) {
 		return std::nullopt;
 	}
-	return chosen.y() * 6 + chosen.x();
+	const int at = chosen.y() * 6 + chosen.x();
+	return request.id ? palette[first + at] : at;
 }
 
 // Control Variables: the operand of the expression; the operands use the
@@ -189,6 +202,7 @@ CommandSchemaView::CommandSchemaView(const Schema* schema, QObject* parent) : QO
 			flush();
 			section.insert(QStringLiteral("title"), label(one.label));
 			section.insert(QStringLiteral("beside"), bool(one.flags & Flag::Beside));
+			section.insert(QStringLiteral("below"), bool(one.flags & Flag::Below));
 			continue;
 		}
 		if (one.flags & Flag::Hidden) {
@@ -374,6 +388,7 @@ QVariantMap CommandSchemaView::fieldMap(const Field& field) const {
 		{QStringLiteral("maniacOnly"), bool(field.flags & Flag::ManiacOnly)},
 		{QStringLiteral("equipment"), bool(field.flags & Flag::Equipment)},
 		{QStringLiteral("off"), bool(field.flags & Flag::Off)},
+		{QStringLiteral("tileId"), bool(field.flags & Flag::TileId)},
 		{QStringLiteral("folder"), QString::fromLatin1(field.folder ? field.folder : "")},
 		{QStringLiteral("link"), QString::fromLatin1(field.link ? field.link : "")},
 		{QStringLiteral("limit"), field.limit},
@@ -1028,14 +1043,14 @@ QVariant CommandEditSession::pickLocation(int map, int x, int y, int direction, 
 		{QStringLiteral("direction"), chosen->direction}};
 }
 
-QVariant CommandEditSession::pickTile(int layer, int tile, QQuickItem* from) {
+QVariant CommandEditSession::pickTile(int layer, int tile, QQuickItem* from, bool id, int chipset) {
 	if (!tilePicker() || !m_project) {
 		return {};
 	}
-	if (eventMap() <= 0) {
+	if (eventMap() <= 0 && chipset <= 0) {
 		return {};
 	}
-	const auto chosen = tilePicker()(Pickers::windowOf(from), *m_project, eventMap(), layer, tile);
+	const auto chosen = tilePicker()(Pickers::windowOf(from), *m_project, {eventMap(), layer, tile, id, chipset});
 	return chosen ? QVariant(*chosen) : QVariant();
 }
 
@@ -1348,6 +1363,17 @@ void CommandEditSession::adjust(const lcf::rpg::EventCommand& before, int index)
 			}
 			return false;
 		};
+		// the value of a field shown before under another label: kept
+		auto relabelled = [&](const Field& value) {
+			const auto owner = [](const Field& one) { return std::string_view(one.relabels ? one.relabels : one.id); };
+			for (size_t i = 0; i < schema->fields.size(); ++i) {
+				const Field& one = schema->fields[i];
+				if (wasShown[i] && &one != &value && owner(one) == owner(value)) {
+					return true;
+				}
+			}
+			return false;
+		};
 		{
 			const std::vector<bool> isShown = shown();
 			for (size_t i = 0; i < schema->fields.size(); ++i) {
@@ -1363,7 +1389,7 @@ void CommandEditSession::adjust(const lcf::rpg::EventCommand& before, int index)
 			bool wrote = false;
 			for (size_t i = 0; i < schema->fields.size(); ++i) {
 				const Field& one = schema->fields[i];
-				if (isShown[i] && !wasShown[i] && !written[i] && one.index != index) {
+				if (isShown[i] && !wasShown[i] && !written[i] && one.index != index && !relabelled(one)) {
 					CommandSchema::write(*schema, one, m_command, CommandSchema::defaultOf(one, m_command));
 					written[i] = true;
 					wrote = true;

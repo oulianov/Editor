@@ -193,8 +193,18 @@ public:
 	};
 	/** Chooses a cell on a map of the project, over a window (nothing: cancelled) */
 	using LocationPicker = std::function<std::optional<Location>(QWindow* over, ProjectData& project, const Location& current)>;
-	/** Chooses a tile (0-143) of the chipset of a map: layer 0 lower, 1 upper */
-	using TilePicker = std::function<std::optional<int>(QWindow* over, ProjectData& project, int map, int layer, int tile)>;
+	/** A tile to choose: its place in the chipset (0-143), or its ID in the map (id) */
+	struct TileChoice {
+		int map = 0;
+		/** 0 lower, 1 upper */
+		int layer = 0;
+		int tile = 0;
+		bool id = false;
+		/** The chipset, 0: the one of the map */
+		int chipset = 0;
+	};
+	/** Chooses a tile of a chipset */
+	using TilePicker = std::function<std::optional<int>(QWindow* over, ProjectData& project, const TileChoice& request)>;
 
 	explicit CommandEditSession(const lcf::rpg::EventCommand& command, QObject* parent = nullptr);
 	~CommandEditSession() override;
@@ -347,8 +357,10 @@ public:
 	 * or without a picker
 	 */
 	Q_INVOKABLE QVariant pickLocation(int map, int x, int y, int direction, QQuickItem* from);
-	/** Picks a tile of the chipset: its number, null when cancelled or without a picker */
-	Q_INVOKABLE QVariant pickTile(int layer, int tile, QQuickItem* from);
+	/** Picks a tile of the chipset of the map of the event, or of another
+	 *  one: its place in it, or its ID in the map (id); null when cancelled
+	 *  or without a picker */
+	Q_INVOKABLE QVariant pickTile(int layer, int tile, QQuickItem* from, bool id = false, int chipset = 0);
 	/** A tile of the chipset of the map of the event, to draw it:
 	 *  {chipset, tile} (a tile ID of the palette), empty without the map */
 	Q_INVOKABLE QVariantMap tileGraphic(int layer, int tile) const;
