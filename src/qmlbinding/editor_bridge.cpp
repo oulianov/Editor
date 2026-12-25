@@ -97,6 +97,8 @@ QVariantList EditorBridge::languages() const {
 		QVariantMap{{QStringLiteral("code"), QStringLiteral("en")}, {QStringLiteral("name"), QStringLiteral("English")}},
 		QVariantMap{{QStringLiteral("code"), QStringLiteral("fr")}, {QStringLiteral("name"), QStringLiteral("Français (Rabbi-Bodom)")}},
 		QVariantMap{{QStringLiteral("code"), QStringLiteral("de")}, {QStringLiteral("name"), QStringLiteral("Deutsch")}},
+		QVariantMap{{QStringLiteral("code"), QStringLiteral("ja")}, {QStringLiteral("name"), QStringLiteral("日本語")}},
+		QVariantMap{{QStringLiteral("code"), QStringLiteral("zh_CN")}, {QStringLiteral("name"), QStringLiteral("简体中文")}},
 	};
 }
 

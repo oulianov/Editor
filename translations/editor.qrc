@@ -2,5 +2,7 @@
     <qresource prefix="/i18n">
         <file alias="easyrpg-editor_de.qm">editor_de.qm</file>
         <file alias="easyrpg-editor_fr.qm">editor_fr.qm</file>
+        <file alias="easyrpg-editor_ja.qm">editor_ja.qm</file>
+        <file alias="easyrpg-editor_zh_CN.qm">editor_zh_CN.qm</file>
     </qresource>
 </RCC>

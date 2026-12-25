@@ -78,7 +78,8 @@ And all the other perks:
 - **Go to a map** by its ID, and **Ctrl+F** opens the search right away.
 - **Jukebox and Resource Manager** to listen to the game's music and sounds.
 - **MIDI music as players will hear it**, with the game's soundfont.
-- **Light and dark themes**, in English or French.
+- **Light and dark themes**, in English, French, Japanese or
+  Simplified Chinese.
 - **Several RTP folders**, one for RPG Maker 2000 games and one for RPG
   Maker 2003 games.
 - **Two editors side by side**: open two games at once.

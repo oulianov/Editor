@@ -1930,6 +1930,14 @@
         <source>Faceset</source>
         <translation>FaceSet</translation>
     </message>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation>Index</translation>
+    </message>
 </context>
 <context>
     <name>ChangeActorGraphicWidget</name>
@@ -1949,6 +1957,14 @@
         <location filename="../src/model/command_schema.cpp" line="+2"/>
         <source>Translucent</source>
         <translation>Transparent</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation>Index</translation>
     </message>
 </context>
 <context>
@@ -2088,6 +2104,14 @@
         <location line="+1"/>
         <source>%1, face %2</source>
         <translation>%1, visage %2</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation>Index</translation>
     </message>
 </context>
 <context>
@@ -2723,6 +2747,14 @@
         <location line="+7"/>
         <source>Trigger Switch</source>
         <translation>Interrupteur de déclenchement</translation>
+    </message>
+    <message>
+        <source>Battle Start</source>
+        <translation>Début du combat</translation>
+    </message>
+    <message>
+        <source>Parallel Process in Battle</source>
+        <translation>Processus parallèle en combat</translation>
     </message>
 </context>
 <context>
@@ -3597,6 +3629,10 @@ Les fichiers de RPG Maker 2000 sont dans :
         <source>Start Positions</source>
         <translation>Positions de départ</translation>
     </message>
+    <message>
+        <source>Database</source>
+        <translation>Base de données</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseApply</name>
@@ -3734,6 +3770,10 @@ Les fichiers de RPG Maker 2000 sont dans :
         <location filename="../src/ui/database/DatabaseEntryListPage.qml" line="+500"/>
         <source>This page is not available in the QML database yet.</source>
         <translation>Cette page n&apos;est pas encore disponible dans la base de données QML.</translation>
+    </message>
+    <message>
+        <source>String Variables</source>
+        <translation>Variables chaînes</translation>
     </message>
 </context>
 <context>
@@ -5182,6 +5222,10 @@ Les fichiers de RPG Maker 2000 sont dans :
     <message>
         <source>EasyRPG Properties</source>
         <translation>Propriétés EasyRPG</translation>
+    </message>
+    <message>
+        <source>Attack Animation</source>
+        <translation>Animation d&apos;attaque</translation>
     </message>
 </context>
 <context>
@@ -9674,6 +9718,10 @@ http://localhost:8000
         <source>Select Teleport Location</source>
         <translation>Sélectionner l&apos;endroit où téléporter l&apos;équipe</translation>
     </message>
+    <message>
+        <source>Location Referenced from Variable Pointers</source>
+        <translation>Lieu donné par des pointeurs de variables</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -10672,6 +10720,18 @@ Les réécrire dans la base de données ?</translation>
         <source>The database could not be saved.</source>
         <translation>La base de données n&apos;a pas pu être sauvegardée.</translation>
     </message>
+    <message>
+        <source>Check Maniac Compatibility...</source>
+        <translation>Vérifier la compatibilité avec le Maniac Patch...</translation>
+    </message>
+    <message>
+        <source>List what the Maniac Patch does not run in this game, and convert what has an equivalent</source>
+        <translation>Liste ce que le Maniac Patch n&apos;exécute pas dans ce jeu, et convertit ce qui a un équivalent</translation>
+    </message>
+    <message>
+        <source>Editor Settings...</source>
+        <translation>Paramètres de l&apos;éditeur...</translation>
+    </message>
 </context>
 <context>
     <name>ManiacCheckDialog</name>
@@ -10698,6 +10758,146 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <source>This game uses %1 in %2 places. Turned off, they stay in the game as they are but are not run.</source>
         <translation>Ce jeu se sert de ce qui est désactivé (%1) à %2 endroits. Désactivés, ils restent dans le jeu tels quels mais ne sont pas exécutés.</translation>
+    </message>
+    <message>
+        <source>Maniac Patch Compatibility</source>
+        <translation>Compatibilité avec le Maniac Patch</translation>
+    </message>
+    <message>
+        <source>Stays (no equivalent)</source>
+        <translation>Reste tel quel (pas d&apos;équivalent)</translation>
+    </message>
+    <message>
+        <source>This game uses one thing the Maniac Patch does not run.</source>
+        <translation>Ce jeu utilise une chose que le Maniac Patch n&apos;exécute pas.</translation>
+    </message>
+    <message>
+        <source>It can be converted. Convert it?</source>
+        <translation>Elle peut être convertie. La convertir ?</translation>
+    </message>
+    <message>
+        <source>It has no equivalent in the Maniac Patch.</source>
+        <translation>Elle n&apos;a pas d&apos;équivalent dans le Maniac Patch.</translation>
+    </message>
+    <message>
+        <source>This game uses %1 things the Maniac Patch does not run.</source>
+        <translation>Ce jeu utilise %1 choses que le Maniac Patch n&apos;exécute pas.</translation>
+    </message>
+    <message>
+        <source>None of them has an equivalent in the Maniac Patch.</source>
+        <translation>Aucune n&apos;a d&apos;équivalent dans le Maniac Patch.</translation>
+    </message>
+    <message>
+        <source>All of them can be converted. Convert them?</source>
+        <translation>Toutes peuvent être converties. Les convertir ?</translation>
+    </message>
+    <message>
+        <source>%1 of them can be converted, %2 stay as they are. Convert them?</source>
+        <translation>%1 peuvent être converties, %2 restent telles quelles. Les convertir ?</translation>
+    </message>
+    <message>
+        <source>Found</source>
+        <translation>Trouvé</translation>
+    </message>
+    <message>
+        <source>Times</source>
+        <translation>Fois</translation>
+    </message>
+    <message>
+        <source>Converted to</source>
+        <translation>Converti en</translation>
+    </message>
+    <message>
+        <source>%1
+Converted to: %2</source>
+        <translation>%1
+Converti en : %2</translation>
+    </message>
+    <message>
+        <source>%1
+Stays as it is: the Maniac Patch has no equivalent.</source>
+        <translation>%1
+Reste tel quel : le Maniac Patch n&apos;a pas d&apos;équivalent.</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>Où</translation>
+    </message>
+    <message>
+        <source>Conversion</source>
+        <translation>Conversion</translation>
+    </message>
+    <message>
+        <source>Yes closes the game, copies the database, the maps that change and EasyRPG.ini to a new folder of the game, converts them, turns the Maniac Patch on in EasyRPG.ini and opens the game again:
+%1</source>
+        <translation>Oui ferme le jeu, copie la base de données, les cartes modifiées et EasyRPG.ini dans un nouveau répertoire du jeu, les convertit, active le Maniac Patch dans EasyRPG.ini et rouvre le jeu :
+%1</translation>
+    </message>
+    <message>
+        <source>Yes closes the game, converts it, turns the Maniac Patch on in EasyRPG.ini and opens it again.</source>
+        <translation>Oui ferme le jeu, le convertit, active le Maniac Patch dans EasyRPG.ini et le rouvre.</translation>
+    </message>
+    <message>
+        <source>Before, the game becomes an RPG Maker 2003 game as Convert to RPG Maker 2003 does (its battles become those of RPG Maker 2003); its database, map tree and maps of RPG Maker 2000 go to:
+%1</source>
+        <translation>Avant cela, le jeu devient un jeu RPG Maker 2003 comme avec Convertir en RPG Maker 2003 (ses combats deviennent ceux de RPG Maker 2003) ; sa base de données, son arborescence des cartes et ses cartes de RPG Maker 2000 vont dans :
+%1</translation>
+    </message>
+    <message>
+        <source>RPG_RT.exe, the runtime of RPG Maker 2000, cannot run the game anymore (the EasyRPG Player would play it as an RPG Maker 2000 game): it is moved to that folder too. Copy the RPG_RT.exe of the Maniac Patch into the game folder to play the game with it; the EasyRPG Player plays it without.</source>
+        <translation>RPG_RT.exe, le moteur de RPG Maker 2000, ne peut plus faire tourner le jeu (l&apos;EasyRPG Player le jouerait comme un jeu RPG Maker 2000) : il est aussi déplacé dans ce répertoire. Copiez le RPG_RT.exe du Maniac Patch dans le répertoire du jeu pour y jouer avec ; l&apos;EasyRPG Player s&apos;en passe.</translation>
+    </message>
+    <message>
+        <source>Power Mode 2003 is turned off in EasyRPG.ini: its registers V[0001] to V[0008] become plain variables.</source>
+        <translation>Power Mode 2003 est désactivé dans EasyRPG.ini : ses registres V[0001] à V[0008] deviennent de simples variables.</translation>
+    </message>
+    <message>
+        <source>No leaves the game as it is. Game Project &gt; Check Maniac Compatibility shows this list again.</source>
+        <translation>Non laisse le jeu tel quel. Projet &gt; Vérifier la compatibilité avec le Maniac Patch affiche cette liste à nouveau.</translation>
+    </message>
+    <message>
+        <source>The game uses nothing that the Maniac Patch does not run.</source>
+        <translation>Le jeu n&apos;utilise rien que le Maniac Patch n&apos;exécute pas.</translation>
+    </message>
+    <message>
+        <source>The project cannot be read.</source>
+        <translation>Le projet ne peut pas être lu.</translation>
+    </message>
+    <message>
+        <source>The game is now an RPG Maker 2003 game. The files of RPG Maker 2000 are in:
+%1</source>
+        <translation>Le jeu est maintenant un jeu RPG Maker 2003. Les fichiers de RPG Maker 2000 sont dans :
+%1</translation>
+    </message>
+    <message>
+        <source>RPG_RT.exe of RPG Maker 2000 was moved there: it would play the game as an RPG Maker 2000 game. Copy the RPG_RT.exe of the Maniac Patch into the game folder to play the game with it; the EasyRPG Player plays it without.</source>
+        <translation>Le RPG_RT.exe de RPG Maker 2000 y a été déplacé : il jouerait le jeu comme un jeu RPG Maker 2000. Copiez le RPG_RT.exe du Maniac Patch dans le répertoire du jeu pour y jouer avec ; l&apos;EasyRPG Player s&apos;en passe.</translation>
+    </message>
+    <message>
+        <source>The game was not converted to the Maniac Patch.
+
+%1</source>
+        <translation>Le jeu n&apos;a pas été converti pour le Maniac Patch.
+
+%1</translation>
+    </message>
+    <message>
+        <source>Converted to commands of the Maniac Patch: %1.</source>
+        <translation>Convertis en commandes du Maniac Patch : %1.</translation>
+    </message>
+    <message>
+        <source>The Maniac Patch is on in EasyRPG.ini.</source>
+        <translation>Le Maniac Patch est activé dans EasyRPG.ini.</translation>
+    </message>
+    <message>
+        <source>The files as they were are in:
+%1</source>
+        <translation>Les fichiers d&apos;origine sont dans :
+%1</translation>
+    </message>
+    <message>
+        <source>Left as they were, without an equivalent in the Maniac Patch: %1 (Game Project &gt; Check Maniac Compatibility lists them).</source>
+        <translation>Laissés tels quels, sans équivalent dans le Maniac Patch : %1 (Projet &gt; Vérifier la compatibilité avec le Maniac Patch en donne la liste).</translation>
     </message>
 </context>
 <context>
@@ -11632,7 +11832,7 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <location line="+4"/>
         <source>Levels up</source>
-        <translation>Gagne un niveau</translation>
+        <translation>Niveaux au-dessus</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -12895,6 +13095,432 @@ Les réécrire dans la base de données ?</translation>
         <source>those of \e[], in their order</source>
         <translation>ceux de \e[], dans leur ordre</translation>
     </message>
+    <message>
+        <source>Maniac Patch</source>
+        <translation>Maniac Patch</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation>Animation</translation>
+    </message>
+    <message>
+        <source>Left Button (1005)</source>
+        <translation>Bouton gauche (1005)</translation>
+    </message>
+    <message>
+        <source>Right Button (1006)</source>
+        <translation>Bouton droit (1006)</translation>
+    </message>
+    <message>
+        <source>Middle Button (1007)</source>
+        <translation>Bouton du milieu (1007)</translation>
+    </message>
+    <message>
+        <source>Wheel Down (1001)</source>
+        <translation>Molette vers le bas (1001)</translation>
+    </message>
+    <message>
+        <source>Wheel Up (1004)</source>
+        <translation>Molette vers le haut (1004)</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>Souris</translation>
+    </message>
+    <message>
+        <source>Item list</source>
+        <translation>Liste d&apos;objets</translation>
+    </message>
+    <message>
+        <source>Item IDs in variables</source>
+        <translation>ID d&apos;objets dans des variables</translation>
+    </message>
+    <message>
+        <source>Item IDs in variables from a variable pointer</source>
+        <translation>ID d&apos;objets dans des variables à partir d&apos;un pointeur de variable</translation>
+    </message>
+    <message>
+        <source>Window Size</source>
+        <translation>Taille de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Width:</source>
+        <translation>Largeur :</translation>
+    </message>
+    <message>
+        <source>Height:</source>
+        <translation>Hauteur :</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Police</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nom :</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <translation>Taille :</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Espacement</translation>
+    </message>
+    <message>
+        <source>Char:</source>
+        <translation>Caractères :</translation>
+    </message>
+    <message>
+        <source>Line:</source>
+        <translation>Lignes :</translation>
+    </message>
+    <message>
+        <source>0 keeps a value, -1 restores its default; a spacing is written plus 1</source>
+        <translation>0 garde une valeur, -1 rétablit celle par défaut ; un espacement s&apos;écrit avec 1 de plus</translation>
+    </message>
+    <message>
+        <source>Animation End Index</source>
+        <translation>Dernier index de l&apos;animation</translation>
+    </message>
+    <message>
+        <source>Animation Interval</source>
+        <translation>Intervalle entre les animations</translation>
+    </message>
+    <message>
+        <source>Interval Variation</source>
+        <translation>Variation de l&apos;intervalle</translation>
+    </message>
+    <message>
+        <source>Frame Per Cell</source>
+        <translation>Durée de chaque visage (images)</translation>
+    </message>
+    <message>
+        <source>Fpc Variation</source>
+        <translation>Variation de la durée</translation>
+    </message>
+    <message>
+        <source>Force Update</source>
+        <translation>Forcer la mise à jour</translation>
+    </message>
+    <message>
+        <source>Enable Turnaround</source>
+        <translation>Aller et retour</translation>
+    </message>
+    <message>
+        <source>Once</source>
+        <translation>Une seule fois</translation>
+    </message>
+    <message>
+        <source>Limit Interval Variation to Positive Number</source>
+        <translation>Variation de l&apos;intervalle en plus seulement</translation>
+    </message>
+    <message>
+        <source>Limit Fpc Variation to Positive Number</source>
+        <translation>Variation de la durée en plus seulement</translation>
+    </message>
+    <message>
+        <source>Apply Interval at Turnaround</source>
+        <translation>Appliquer aussi l&apos;intervalle au retour</translation>
+    </message>
+    <message>
+        <source>No Flash Before the Battle</source>
+        <translation>Pas de flash avant le combat</translation>
+    </message>
+    <message>
+        <source>Character limit (0: default)</source>
+        <translation>Nombre maximal de caractères (0 : par défaut)</translation>
+    </message>
+    <message>
+        <source>Lock Even When Teleporting</source>
+        <translation>Garder fixe même en changeant de lieu</translation>
+    </message>
+    <message>
+        <source>Shift by Pixels</source>
+        <translation>Décaler en pixels</translation>
+    </message>
+    <message>
+        <source>Shift by Pixels in Frames</source>
+        <translation>Décaler en pixels, durée en images</translation>
+    </message>
+    <message>
+        <source>Scroll to Pixel Position</source>
+        <translation>Défiler jusqu&apos;à une position en pixels</translation>
+    </message>
+    <message>
+        <source>Scroll to Pixel Position in Frames</source>
+        <translation>Défiler jusqu&apos;à une position en pixels, durée en images</translation>
+    </message>
+    <message>
+        <source>0: Instantly</source>
+        <translation>0 : instantanément</translation>
+    </message>
+    <message>
+        <source>Pixel Scrolling</source>
+        <translation>Défilement en pixels</translation>
+    </message>
+    <message>
+        <source>Speed or frames</source>
+        <translation>Vitesse ou images</translation>
+    </message>
+    <message>
+        <source>Position of the center of the screen</source>
+        <translation>Position du centre de l&apos;écran</translation>
+    </message>
+    <message>
+        <source>Relative to the current position</source>
+        <translation>Par rapport à la position actuelle</translation>
+    </message>
+    <message>
+        <source>Follow Map Event</source>
+        <translation>Suivre un évènement de la carte</translation>
+    </message>
+    <message>
+        <source>Follow Map Event, on the Entire Map</source>
+        <translation>Suivre un évènement, sur toute la carte</translation>
+    </message>
+    <message>
+        <source>Follow Picture</source>
+        <translation>Suivre une image</translation>
+    </message>
+    <message>
+        <source>Fixed Position</source>
+        <translation>Position fixe</translation>
+    </message>
+    <message>
+        <source>Binding</source>
+        <translation>Suivre des variables</translation>
+    </message>
+    <message>
+        <source>Cache Source</source>
+        <translation>Garder l&apos;image en mémoire</translation>
+    </message>
+    <message>
+        <source>Flip</source>
+        <translation>Retourner</translation>
+    </message>
+    <message>
+        <source>Buffer</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> images</translation>
+    </message>
+    <message>
+        <source>In frames (1/60 s)</source>
+        <translation>En images (1/60 s)</translation>
+    </message>
+    <message>
+        <source>Control System Functions</source>
+        <translation>Permettre des fonctions système</translation>
+    </message>
+    <message>
+        <source>Functions Allowed</source>
+        <translation>Fonctions permises</translation>
+    </message>
+    <message>
+        <source>Save menu</source>
+        <translation>Écran de sauvegarde</translation>
+    </message>
+    <message>
+        <source>Party menu</source>
+        <translation>Menu de l&apos;équipe</translation>
+    </message>
+    <message>
+        <source>Window and full screen (F4)</source>
+        <translation>Fenêtre et plein écran (F4)</translation>
+    </message>
+    <message>
+        <source>Media options (F5)</source>
+        <translation>Options multimédias (F5)</translation>
+    </message>
+    <message>
+        <source>Debug menu (F9)</source>
+        <translation>Menu de débogage (F9)</translation>
+    </message>
+    <message>
+        <source>Reset (F12)</source>
+        <translation>Réinitialisation (F12)</translation>
+    </message>
+    <message>
+        <source>Common Event in a Variable</source>
+        <translation>Évènement commun dans une variable</translation>
+    </message>
+    <message>
+        <source>Common Event in a Variable Pointer</source>
+        <translation>Évènement commun dans un pointeur de variable</translation>
+    </message>
+    <message>
+        <source>Common Event by Name</source>
+        <translation>Évènement commun par son nom</translation>
+    </message>
+    <message>
+        <source>Common Event Named in a String</source>
+        <translation>Évènement commun nommé dans une chaîne</translation>
+    </message>
+    <message>
+        <source>Common Event Named in a String Pointer</source>
+        <translation>Évènement commun nommé dans un pointeur de chaîne</translation>
+    </message>
+    <message>
+        <source>Added to the ID</source>
+        <translation>Ajouté à l&apos;ID</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Répéter</translation>
+    </message>
+    <message>
+        <source>Forever</source>
+        <translation>Indéfiniment</translation>
+    </message>
+    <message>
+        <source>A number of times</source>
+        <translation>Un nombre de fois</translation>
+    </message>
+    <message>
+        <source>Counting up</source>
+        <translation>En comptant vers le haut</translation>
+    </message>
+    <message>
+        <source>Counting down</source>
+        <translation>En comptant vers le bas</translation>
+    </message>
+    <message>
+        <source>While (checked before each loop)</source>
+        <translation>Tant que (vérifié avant chaque boucle)</translation>
+    </message>
+    <message>
+        <source>While (checked after each loop)</source>
+        <translation>Tant que (vérifié après chaque boucle)</translation>
+    </message>
+    <message>
+        <source>For each value of a list</source>
+        <translation>Pour chaque valeur d&apos;une liste</translation>
+    </message>
+    <message>
+        <source>For each variable of an array</source>
+        <translation>Pour chaque variable d&apos;un tableau</translation>
+    </message>
+    <message>
+        <source>For each event of the map</source>
+        <translation>Pour chaque évènement de la carte</translation>
+    </message>
+    <message>
+        <source>Times</source>
+        <translation>Fois</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>à</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Comparaison</translation>
+    </message>
+    <message>
+        <source>Compared with</source>
+        <translation>Comparé à</translation>
+    </message>
+    <message>
+        <source>Stored in</source>
+        <translation>Enregistré dans</translation>
+    </message>
+    <message>
+        <source>This Event</source>
+        <translation>Cet évènement</translation>
+    </message>
+    <message>
+        <source>Erase</source>
+        <translation>Effacer</translation>
+    </message>
+    <message>
+        <source>Bring back</source>
+        <translation>Faire revenir</translation>
+    </message>
+    <message>
+        <source>Call System Functions</source>
+        <translation>Appeler une fonction système</translation>
+    </message>
+    <message>
+        <source>Function</source>
+        <translation>Fonction</translation>
+    </message>
+    <message>
+        <source>Load menu</source>
+        <translation>Écran de chargement</translation>
+    </message>
+    <message>
+        <source>Window or full screen</source>
+        <translation>Fenêtre ou plein écran</translation>
+    </message>
+    <message>
+        <source>Media options</source>
+        <translation>Options multimédias</translation>
+    </message>
+    <message>
+        <source>Debug menu</source>
+        <translation>Menu de débogage</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Licence</translation>
+    </message>
+    <message>
+        <source>Toggle</source>
+        <translation>Inverser</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation>Fenêtre</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Plein écran</translation>
+    </message>
+    <message>
+        <source>Pause the game</source>
+        <translation>Mettre le jeu en pause</translation>
+    </message>
+    <message>
+        <source>Break</source>
+        <translation>Sortir de la boucle</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Passer au tour suivant</translation>
+    </message>
+    <message>
+        <source>Outer loops</source>
+        <translation>Boucles extérieures</translation>
+    </message>
+    <message>
+        <source>0: the loop it is in; 1: the loop around it...</source>
+        <translation>0 : la boucle où il se trouve ; 1 : la boucle qui l&apos;entoure...</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Réinitialiser</translation>
+    </message>
+    <message>
+        <source>Self variables</source>
+        <translation>Variables locales</translation>
+    </message>
+    <message>
+        <source>Self string variables</source>
+        <translation>Variables chaînes locales</translation>
+    </message>
+    <message>
+        <source>Self switches</source>
+        <translation>Interrupteurs locaux</translation>
+    </message>
+    <message>
+        <source>Expression %1 has an error at character %2:
+%3</source>
+        <translation>L&apos;expression %1 a une erreur au caractère %2 :
+%3</translation>
+    </message>
 </context>
 <context>
     <name>ManiacCompat</name>
@@ -12997,6 +13623,478 @@ Les réécrire dans la base de données ?</translation>
     <message>
         <source>the choice of the actions in battle</source>
         <translation>le choix des actions en combat</translation>
+    </message>
+    <message>
+        <source>Numpad %1</source>
+        <translation>Pavé numérique %1</translation>
+    </message>
+    <message>
+        <source>Left mouse button</source>
+        <translation>Bouton gauche de la souris</translation>
+    </message>
+    <message>
+        <source>Right mouse button</source>
+        <translation>Bouton droit de la souris</translation>
+    </message>
+    <message>
+        <source>Middle mouse button</source>
+        <translation>Bouton du milieu de la souris</translation>
+    </message>
+    <message>
+        <source>Backspace</source>
+        <translation>Retour arrière</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tabulation</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>Entrée</translation>
+    </message>
+    <message>
+        <source>Shift</source>
+        <translation>Maj</translation>
+    </message>
+    <message>
+        <source>Ctrl</source>
+        <translation>Ctrl</translation>
+    </message>
+    <message>
+        <source>Alt</source>
+        <translation>Alt</translation>
+    </message>
+    <message>
+        <source>Escape</source>
+        <translation>Échap</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Espace</translation>
+    </message>
+    <message>
+        <source>Page Up</source>
+        <translation>Page précédente</translation>
+    </message>
+    <message>
+        <source>Page Down</source>
+        <translation>Page suivante</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Fin</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Début</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Droite</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Inser</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Suppr</translation>
+    </message>
+    <message>
+        <source>code %1</source>
+        <translation>code %1</translation>
+    </message>
+    <message>
+        <source>Trigger Event At</source>
+        <translation>Déclencher l&apos;évènement d&apos;une case</translation>
+    </message>
+    <message>
+        <source>Pathfinder</source>
+        <translation>Chercher un trajet</translation>
+    </message>
+    <message>
+        <source>Call Movement Action</source>
+        <translation>Appeler une action de déplacement</translation>
+    </message>
+    <message>
+        <source>Wait for Single Movement</source>
+        <translation>Attendre le déplacement d&apos;un évènement</translation>
+    </message>
+    <message>
+        <source>Animate Variable</source>
+        <translation>Animer une variable</translation>
+    </message>
+    <message>
+        <source>Set Interpreter Flag</source>
+        <translation>Activer un patch pour l&apos;évènement</translation>
+    </message>
+    <message>
+        <source>Process JSON</source>
+        <translation>Traiter du JSON</translation>
+    </message>
+    <message>
+        <source>Clone Map Event</source>
+        <translation>Cloner un évènement</translation>
+    </message>
+    <message>
+        <source>Destroy Map Event</source>
+        <translation>Détruire un évènement</translation>
+    </message>
+    <message>
+        <source>String Picture Menu</source>
+        <translation>Menu d&apos;images de texte</translation>
+    </message>
+    <message>
+        <source>Command %1</source>
+        <translation>Commande %1</translation>
+    </message>
+    <message>
+        <source>Comment %1</source>
+        <translation>Commentaire %1</translation>
+    </message>
+    <message>
+        <source>%1, line %2</source>
+        <translation>%1, ligne %2</translation>
+    </message>
+    <message>
+        <source>Common event %1: %2</source>
+        <translation>Évènement commun %1 : %2</translation>
+    </message>
+    <message>
+        <source>Database: System</source>
+        <translation>Base de données : système</translation>
+    </message>
+    <message>
+        <source>%1 command</source>
+        <translation>Commande %1</translation>
+    </message>
+    <message>
+        <source>Call System Functions %1: a screen of EasyRPG Player</source>
+        <translation>Appeler une fonction système %1 : un écran de l&apos;EasyRPG Player</translation>
+    </message>
+    <message>
+        <source>Condition on %1: whether a save file exists</source>
+        <translation>Condition sur %1 : si une sauvegarde existe</translation>
+    </message>
+    <message>
+        <source>Control Variables: %1 = the sum</source>
+        <translation>Modifier variable(s) : %1 = la somme</translation>
+    </message>
+    <message>
+        <source>Exit Game</source>
+        <translation>Quitter le jeu</translation>
+    </message>
+    <message>
+        <source>%1 = 254: quits the game</source>
+        <translation>%1 = 254 : quitte le jeu</translation>
+    </message>
+    <message>
+        <source>%1 = 255: opens the load menu</source>
+        <translation>%1 = 255 : ouvre l&apos;écran de chargement</translation>
+    </message>
+    <message>
+        <source>Call System Functions: Load menu</source>
+        <translation>Appeler une fonction système : écran de chargement</translation>
+    </message>
+    <message>
+        <source>%1 changed: becomes whether a save file exists (254 quits, 255 loads)</source>
+        <translation>%1 modifiée : indique si une sauvegarde existe (254 quitte, 255 charge)</translation>
+    </message>
+    <message>
+        <source>%1 changed: the mouse position into %2, %3</source>
+        <translation>%1 modifiée : la position de la souris dans %2, %3</translation>
+    </message>
+    <message>
+        <source>Get Mouse Position: %1, %2</source>
+        <translation>Lire la position de la souris : %1, %2</translation>
+    </message>
+    <message>
+        <source>%1 = %2: whether %3 is pressed</source>
+        <translation>%1 = %2 : si %3 est enfoncée</translation>
+    </message>
+    <message>
+        <source>Key Input Processing Ex: %1</source>
+        <translation>Détecter les touches (étendu) : %1</translation>
+    </message>
+    <message>
+        <source>%1 = 0: the code of any key pressed</source>
+        <translation>%1 = 0 : le code de n&apos;importe quelle touche enfoncée</translation>
+    </message>
+    <message>
+        <source>%1 = %2: not a key code, set to 0</source>
+        <translation>%1 = %2 : pas un code de touche, mis à 0</translation>
+    </message>
+    <message>
+        <source>Control Variables: %1 = 0</source>
+        <translation>Modifier variable(s) : %1 = 0</translation>
+    </message>
+    <message>
+        <source>%1 changed: whether the key of its value is pressed (0: any key)</source>
+        <translation>%1 modifiée : si la touche de sa valeur est enfoncée (0 : n&apos;importe laquelle)</translation>
+    </message>
+    <message>
+        <source>sine and cosine of %1</source>
+        <translation>sinus et cosinus de %1</translation>
+    </message>
+    <message>
+        <source>tangent of %1</source>
+        <translation>tangente de %1</translation>
+    </message>
+    <message>
+        <source>square root of %1</source>
+        <translation>racine carrée de %1</translation>
+    </message>
+    <message>
+        <source>%1 divided by %2</source>
+        <translation>%1 divisé par %2</translation>
+    </message>
+    <message>
+        <source>%1 = %2: %3</source>
+        <translation>%1 = %2 : %3</translation>
+    </message>
+    <message>
+        <source>Control Variables (Maniac Patch functions)</source>
+        <translation>Modifier variable(s) (fonctions du Maniac Patch)</translation>
+    </message>
+    <message>
+        <source>%1 changed: decimal math on %2, %3 by its value</source>
+        <translation>%1 modifiée : calcul décimal sur %2, %3 selon sa valeur</translation>
+    </message>
+    <message>
+        <source>Conditional Branches on %1, Control Variables</source>
+        <translation>Conditions sur %1, Modifier variable(s)</translation>
+    </message>
+    <message>
+        <source>%1 = %2: pictures 1 to 50 turned by %3 to %4</source>
+        <translation>%1 = %2 : images 1 à 50 tournées de %3 à %4</translation>
+    </message>
+    <message>
+        <source>%1 changed: above 10, pictures 1 to 50 turned by the variables from it</source>
+        <translation>%1 modifiée : au-dessus de 10, images 1 à 50 tournées par les variables qui la suivent</translation>
+    </message>
+    <message>
+        <source>Show Picture rotating, bottom transparency 50% or more: turns counter-clockwise</source>
+        <translation>Afficher une image en rotation, transparence du bas de 50 % ou plus : tourne dans le sens inverse des aiguilles d&apos;une montre</translation>
+    </message>
+    <message>
+        <source>Move Picture rotating, bottom transparency 50% or more: turns counter-clockwise</source>
+        <translation>Déplacer une image en rotation, transparence du bas de 50 % ou plus : tourne dans le sens inverse des aiguilles d&apos;une montre</translation>
+    </message>
+    <message>
+        <source>Negative rotation speed, bottom transparency as the top</source>
+        <translation>Vitesse de rotation négative, transparence du bas égale à celle du haut</translation>
+    </message>
+    <message>
+        <source>Play Sound Effect %1: counts the save files</source>
+        <translation>Jouer un effet sonore %1 : compte les sauvegardes</translation>
+    </message>
+    <message>
+        <source>Play Sound Effect %1: a script missing in Sound</source>
+        <translation>Jouer un effet sonore %1 : un script absent de Sound</translation>
+    </message>
+    <message>
+        <source>turns the keys on or off</source>
+        <translation>active ou désactive les touches</translation>
+    </message>
+    <message>
+        <source>registers keys to read</source>
+        <translation>enregistre des touches à lire</translation>
+    </message>
+    <message>
+        <source>registers a cheat code</source>
+        <translation>enregistre un code de triche</translation>
+    </message>
+    <message>
+        <source>turns the mouse on or off</source>
+        <translation>active ou désactive la souris</translation>
+    </message>
+    <message>
+        <source>makes the mouse the decision key</source>
+        <translation>fait de la souris la touche de validation</translation>
+    </message>
+    <message>
+        <source>makes the mouse wheel keys</source>
+        <translation>fait de la molette de la souris des touches</translation>
+    </message>
+    <message>
+        <source>chooses what MIDI ticks read</source>
+        <translation>choisit ce que lisent les ticks MIDI</translation>
+    </message>
+    <message>
+        <source>adds a value MIDI ticks read</source>
+        <translation>ajoute une valeur que lisent les ticks MIDI</translation>
+    </message>
+    <message>
+        <source>runs a program</source>
+        <translation>lance un programme</translation>
+    </message>
+    <message>
+        <source>plays through MCI</source>
+        <translation>joue par MCI</translation>
+    </message>
+    <message>
+        <source>reads the mouse</source>
+        <translation>lit la souris</translation>
+    </message>
+    <message>
+        <source>quits the game</source>
+        <translation>quitte le jeu</translation>
+    </message>
+    <message>
+        <source>Play Sound Effect %1: %2</source>
+        <translation>Jouer un effet sonore %1 : %2</translation>
+    </message>
+    <message>
+        <source>writes to the log</source>
+        <translation>écrit dans le journal</translation>
+    </message>
+    <message>
+        <source>Play Sound Effect %1: quits the game</source>
+        <translation>Jouer un effet sonore %1 : quitte le jeu</translation>
+    </message>
+    <message>
+        <source>Play Sound Effect %1: the mouse, its ID not given by one EnableMouseSupport</source>
+        <translation>Jouer un effet sonore %1 : la souris, son ID n&apos;est pas donné par un seul EnableMouseSupport</translation>
+    </message>
+    <message>
+        <source>Play Sound Effect %1: the mouse, not read into four variables at once</source>
+        <translation>Jouer un effet sonore %1 : la souris, qui n&apos;est pas lue dans quatre variables d&apos;un coup</translation>
+    </message>
+    <message>
+        <source>Play Sound Effect %1: the mouse position and buttons</source>
+        <translation>Jouer un effet sonore %1 : la position et les boutons de la souris</translation>
+    </message>
+    <message>
+        <source>Get Mouse Position, Key Input Processing Ex</source>
+        <translation>Lire la position de la souris, Détecter les touches (étendu)</translation>
+    </message>
+    <message>
+        <source>missing in %1</source>
+        <translation>absent de %1</translation>
+    </message>
+    <message>
+        <source>not a link</source>
+        <translation>n&apos;est pas un lien</translation>
+    </message>
+    <message>
+        <source>played in a loop</source>
+        <translation>joué en boucle</translation>
+    </message>
+    <message>
+        <source>plays %1, outside %2</source>
+        <translation>joue %1, hors de %2</translation>
+    </message>
+    <message>
+        <source>plays %1, which is missing</source>
+        <translation>joue %1, qui est absent</translation>
+    </message>
+    <message>
+        <source>%1: a link, %2</source>
+        <translation>%1 : un lien, %2</translation>
+    </message>
+    <message>
+        <source>%1: a link to %2</source>
+        <translation>%1 : un lien vers %2</translation>
+    </message>
+    <message>
+        <source>Plays %1 itself</source>
+        <translation>Joue %1 directement</translation>
+    </message>
+    <message>
+        <source>Monster group %1: %2, page %3</source>
+        <translation>Groupe de monstres %1 : %2, page %3</translation>
+    </message>
+    <message>
+        <source>the battles of RPG Maker 2000</source>
+        <translation>les combats de RPG Maker 2000</translation>
+    </message>
+    <message>
+        <source>the battle commands of RPG Maker 2000</source>
+        <translation>les commandes de combat de RPG Maker 2000</translation>
+    </message>
+    <message>
+        <source>another experience curve</source>
+        <translation>une autre courbe d&apos;expérience</translation>
+    </message>
+    <message>
+        <source>other limits</source>
+        <translation>d&apos;autres limites</translation>
+    </message>
+    <message>
+        <source>Database options: %1</source>
+        <translation>Options de la base de données : %1</translation>
+    </message>
+    <message>
+        <source>Map %1: %2, event %3: %4, page %5</source>
+        <translation>Carte %1 : %2, évènement %3 : %4, page %5</translation>
+    </message>
+    <message>
+        <source>RPG Maker 2000</source>
+        <translation>RPG Maker 2000</translation>
+    </message>
+    <message>
+        <source>EasyRPG Player</source>
+        <translation>EasyRPG Player</translation>
+    </message>
+    <message>
+        <source>Power Mode 2003</source>
+        <translation>Power Mode 2003</translation>
+    </message>
+    <message>
+        <source>Ineluki Key Patch (harmony.dll)</source>
+        <translation>Ineluki Key Patch (harmony.dll)</translation>
+    </message>
+    <message>
+        <source>An RPG Maker 2000 game: the Maniac Patch runs RPG Maker 2003 games</source>
+        <translation>Un jeu RPG Maker 2000 : le Maniac Patch fait tourner des jeux RPG Maker 2003</translation>
+    </message>
+    <message>
+        <source>An RPG Maker 2003 game (Convert to RPG Maker 2003)</source>
+        <translation>Un jeu RPG Maker 2003 (Convertir en RPG Maker 2003)</translation>
+    </message>
+    <message>
+        <source>The database, the map tree and the maps</source>
+        <translation>La base de données, l&apos;arborescence des cartes et les cartes</translation>
+    </message>
+    <message>
+        <source>The game is not an RPG Maker 2003 game.</source>
+        <translation>Le jeu n&apos;est pas un jeu RPG Maker 2003.</translation>
+    </message>
+    <message>
+        <source>The backup folder %1 cannot be created.</source>
+        <translation>Le répertoire de sauvegarde %1 ne peut pas être créé.</translation>
+    </message>
+    <message>
+        <source>%1 cannot be copied to the backup folder.</source>
+        <translation>%1 ne peut pas être copié dans le répertoire de sauvegarde.</translation>
+    </message>
+    <message>
+        <source>The files as they were are in %1.</source>
+        <translation>Les fichiers d&apos;origine sont dans %1.</translation>
+    </message>
+    <message>
+        <source>%1 cannot be written.</source>
+        <translation>Impossible d&apos;écrire %1.</translation>
+    </message>
+    <message>
+        <source>The database cannot be written.</source>
+        <translation>Impossible d&apos;écrire la base de données.</translation>
+    </message>
+    <message>
+        <source>The patches cannot be written in EasyRPG.ini.</source>
+        <translation>Impossible d&apos;écrire les patchs dans EasyRPG.ini.</translation>
     </message>
 </context>
 <context>
@@ -15073,6 +16171,10 @@ Les réécrire dans la base de données ?</translation>
         <source>Engine</source>
         <translation>Moteur</translation>
     </message>
+    <message>
+        <source>Settings...</source>
+        <translation>Paramètres...</translation>
+    </message>
 </context>
 <context>
     <name>OpenShopWidget</name>
@@ -16747,6 +17849,10 @@ Cochez d&apos;abord « Utiliser le générateur de donjons aléatoires » dans l
         <location line="+8"/>
         <source>%1 reloaded</source>
         <translation>%1 rechargé</translation>
+    </message>
+    <message>
+        <source>Database</source>
+        <translation>Base de données</translation>
     </message>
 </context>
 <context>
@@ -19103,6 +20209,10 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
         <source>Out of the list, 1 to %1</source>
         <translation>En dehors de la liste, 1 à %1</translation>
     </message>
+    <message>
+        <source>Opens the window of the string variables, to choose one or to rename them</source>
+        <translation>Ouvre la fenêtre des variables chaînes, pour en choisir une ou les renommer</translation>
+    </message>
 </context>
 <context>
     <name>SearchDialog</name>
@@ -19588,6 +20698,22 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
     <message>
         <source>Soundfont for Previews</source>
         <translation>Soundfont des aperçus</translation>
+    </message>
+    <message>
+        <source>Event Commands window</source>
+        <translation>Fenêtre des commandes d&apos;évènement</translation>
+    </message>
+    <message>
+        <source>RPG Maker 2003&apos;s order</source>
+        <translation>L&apos;ordre de RPG Maker 2003</translation>
+    </message>
+    <message>
+        <source>By topic</source>
+        <translation>Par thème</translation>
+    </message>
+    <message>
+        <source>RPG Maker 2003&apos;s order: Control Switches, Control Variables and Timer Operations are on the Messages &amp; Party tab, as in RPG Maker 2003. By topic: on the Flow &amp; System tab.</source>
+        <translation>L&apos;ordre de RPG Maker 2003 : Modifier interrupteur(s), Modifier variable(s) et Modifier chrono sont dans l&apos;onglet Messages &amp; équipe, comme dans RPG Maker 2003. Par thème : dans l&apos;onglet Déroulement &amp; système.</translation>
     </message>
 </context>
 <context>
@@ -20308,6 +21434,14 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
         <source>EasyRPG Properties</source>
         <translation>Propriétés EasyRPG</translation>
     </message>
+    <message>
+        <source>Calculate Hit Rate</source>
+        <translation>Calculer le taux de réussite</translation>
+    </message>
+    <message>
+        <source>The target&apos;s evasion and conditions lower the success rate, as for an attack</source>
+        <translation>L&apos;esquive et les statuts de la cible diminuent le taux de réussite, comme pour une attaque</translation>
+    </message>
 </context>
 <context>
     <name>SliderField</name>
@@ -20855,6 +21989,18 @@ Enregistrer maintenant remplace ces modifications.</translation>
     <message>
         <source>EasyRPG Properties</source>
         <translation>Propriétés EasyRPG</translation>
+    </message>
+    <message>
+        <source>%S = Hero</source>
+        <translation>%S = Héros</translation>
+    </message>
+    <message>
+        <source>%S = Monster</source>
+        <translation>%S = Monstre</translation>
+    </message>
+    <message>
+        <source>%S = Target</source>
+        <translation>%S = Cible</translation>
     </message>
 </context>
 <context>
@@ -23836,6 +24982,586 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <source>Self string variable %1</source>
         <translation>Variable chaîne locale %1</translation>
     </message>
+    <message>
+        <source>Window</source>
+        <translation>Fenêtre</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Police</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Taille</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Espacement</translation>
+    </message>
+    <message>
+        <source>Animated to %1</source>
+        <translation>Animé jusqu&apos;à %1</translation>
+    </message>
+    <message>
+        <source>(No Flash)</source>
+        <translation>(Pas de flash)</translation>
+    </message>
+    <message>
+        <source>Goods</source>
+        <translation>Marchandises</translation>
+    </message>
+    <message>
+        <source>%1 Variables from %2</source>
+        <translation>%1 variables à partir de %2</translation>
+    </message>
+    <message>
+        <source>Limit</source>
+        <translation>Limite</translation>
+    </message>
+    <message>
+        <source>Instantly</source>
+        <translation>Instantanément</translation>
+    </message>
+    <message>
+        <source>Scroll to</source>
+        <translation>Défiler jusqu&apos;à</translation>
+    </message>
+    <message>
+        <source>frames</source>
+        <translation>images</translation>
+    </message>
+    <message>
+        <source>Centered</source>
+        <translation>Centré</translation>
+    </message>
+    <message>
+        <source>Relative</source>
+        <translation>Relatif</translation>
+    </message>
+    <message>
+        <source>Even When Teleporting</source>
+        <translation>Même en changeant de lieu</translation>
+    </message>
+    <message>
+        <source>%1 frames</source>
+        <translation>%1 images</translation>
+    </message>
+    <message>
+        <source>Fade-in</source>
+        <translation>Fondu d&apos;ouverture</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Balance</translation>
+    </message>
+    <message>
+        <source>Left Click</source>
+        <translation>Clic gauche</translation>
+    </message>
+    <message>
+        <source>Right Click</source>
+        <translation>Clic droit</translation>
+    </message>
+    <message>
+        <source>Middle Click</source>
+        <translation>Clic du milieu</translation>
+    </message>
+    <message>
+        <source>Wheel Down</source>
+        <translation>Molette vers le bas</translation>
+    </message>
+    <message>
+        <source>Wheel Up</source>
+        <translation>Molette vers le haut</translation>
+    </message>
+    <message>
+        <source>Save Menu</source>
+        <translation>Écran de sauvegarde</translation>
+    </message>
+    <message>
+        <source>Party Menu</source>
+        <translation>Menu de l&apos;équipe</translation>
+    </message>
+    <message>
+        <source>Screen Mode</source>
+        <translation>Mode d&apos;affichage</translation>
+    </message>
+    <message>
+        <source>Media Options</source>
+        <translation>Options multimédias</translation>
+    </message>
+    <message>
+        <source>Debug Menu</source>
+        <translation>Menu de débogage</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Réinitialiser</translation>
+    </message>
+    <message>
+        <source>Control System Functions</source>
+        <translation>Permettre des fonctions système</translation>
+    </message>
+    <message>
+        <source>Allow All</source>
+        <translation>Tout permettre</translation>
+    </message>
+    <message>
+        <source>%1 Times</source>
+        <translation>%1 fois</translation>
+    </message>
+    <message>
+        <source>Count Up</source>
+        <translation>En comptant vers le haut</translation>
+    </message>
+    <message>
+        <source>Count Down</source>
+        <translation>En comptant vers le bas</translation>
+    </message>
+    <message>
+        <source>While</source>
+        <translation>Tant que</translation>
+    </message>
+    <message>
+        <source>Do While</source>
+        <translation>Répéter tant que</translation>
+    </message>
+    <message>
+        <source>For Each</source>
+        <translation>Pour chaque</translation>
+    </message>
+    <message>
+        <source>Map Event</source>
+        <translation>Évènement de la carte</translation>
+    </message>
+    <message>
+        <source>Index in %1</source>
+        <translation>Index dans %1</translation>
+    </message>
+    <message>
+        <source>Continue Loop</source>
+        <translation>Passer au tour suivant de la boucle</translation>
+    </message>
+    <message>
+        <source>Level %1</source>
+        <translation>Niveau %1</translation>
+    </message>
+    <message>
+        <source>Self Variables</source>
+        <translation>Variables locales</translation>
+    </message>
+    <message>
+        <source>Self Strings</source>
+        <translation>Chaînes locales</translation>
+    </message>
+    <message>
+        <source>Self Switches</source>
+        <translation>Interrupteurs locaux</translation>
+    </message>
+    <message>
+        <source>Bring Back Event</source>
+        <translation>Faire revenir un évènement</translation>
+    </message>
+    <message>
+        <source>Load Menu</source>
+        <translation>Écran de chargement</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Licence</translation>
+    </message>
+    <message>
+        <source>Call System Functions</source>
+        <translation>Appeler une fonction système</translation>
+    </message>
+    <message>
+        <source>Full Screen</source>
+        <translation>Plein écran</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>En pause</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>No check</source>
+        <translation>Sans vérification</translation>
+    </message>
+    <message>
+        <source>No blackout</source>
+        <translation>Sans écran noir</translation>
+    </message>
+    <message>
+        <source>Ignoring the window ratio</source>
+        <translation>Sans tenir compte de l&apos;agrandissement de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Dereference</source>
+        <translation>Déréférencer</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Remplir</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>Inverser l&apos;ordre</translation>
+    </message>
+    <message>
+        <source>Copy from</source>
+        <translation>Copier depuis</translation>
+    </message>
+    <message>
+        <source>with</source>
+        <translation>avec</translation>
+    </message>
+    <message>
+        <source>Keyboard keys</source>
+        <translation>Touches du clavier</translation>
+    </message>
+    <message>
+        <source>Keyboard keys (without the joypad assignment)</source>
+        <translation>Touches du clavier (sans l&apos;affectation de la manette)</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Touche</translation>
+    </message>
+    <message>
+        <source>Joypad buttons</source>
+        <translation>Boutons de la manette</translation>
+    </message>
+    <message>
+        <source>Get the joypad assignment</source>
+        <translation>Obtenir l&apos;affectation de la manette</translation>
+    </message>
+    <message>
+        <source>Set the joypad assignment</source>
+        <translation>Modifier l&apos;affectation de la manette</translation>
+    </message>
+    <message>
+        <source>Tiles from</source>
+        <translation>Carreaux à partir de</translation>
+    </message>
+    <message>
+        <source>No autotile update</source>
+        <translation>Ne pas mettre à jour les carreaux automatiques</translation>
+    </message>
+    <message>
+        <source>Strings</source>
+        <translation>Chaînes</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>vers</translation>
+    </message>
+    <message>
+        <source>by</source>
+        <translation>de</translation>
+    </message>
+    <message>
+        <source>Ignore out of range</source>
+        <translation>Ignorer les valeurs hors limites</translation>
+    </message>
+    <message>
+        <source>Keep running</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Mettre en pause</translation>
+    </message>
+    <message>
+        <source>FPS</source>
+        <translation>Images par seconde</translation>
+    </message>
+    <message>
+        <source>Test play off</source>
+        <translation>Test du jeu désactivé</translation>
+    </message>
+    <message>
+        <source>Test play on</source>
+        <translation>Test du jeu activé</translation>
+    </message>
+    <message>
+        <source>Right Shift skips the messages</source>
+        <translation>Maj droite passe les messages</translation>
+    </message>
+    <message>
+        <source>Not allowed</source>
+        <translation>Non permis</translation>
+    </message>
+    <message>
+        <source>Allowed</source>
+        <translation>Permis</translation>
+    </message>
+    <message>
+        <source>Top left</source>
+        <translation>En haut à gauche</translation>
+    </message>
+    <message>
+        <source>Bottom left</source>
+        <translation>En bas à gauche</translation>
+    </message>
+    <message>
+        <source>Top right</source>
+        <translation>En haut à droite</translation>
+    </message>
+    <message>
+        <source>Bottom right</source>
+        <translation>En bas à droite</translation>
+    </message>
+    <message>
+        <source>Ignore alpha</source>
+        <translation>Ignorer le canal alpha</translation>
+    </message>
+    <message>
+        <source>Levels up</source>
+        <translation>Niveaux au-dessus</translation>
+    </message>
+    <message>
+        <source>(Current)</source>
+        <translation>(Actuel)</translation>
+    </message>
+    <message>
+        <source>Skip transparent pixels</source>
+        <translation>Ignorer les pixels transparents</translation>
+    </message>
+    <message>
+        <source>With the effects</source>
+        <translation>Avec les effets</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Action</translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation>Regarder</translation>
+    </message>
+    <message>
+        <source>Jump</source>
+        <translation>Sauter</translation>
+    </message>
+    <message>
+        <source>Fixed direction</source>
+        <translation>Direction fixe</translation>
+    </message>
+    <message>
+        <source>Phasing</source>
+        <translation>Passe-muraille</translation>
+    </message>
+    <message>
+        <source>Stepping animation</source>
+        <translation>Animation de marche</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>Movement speed</source>
+        <translation>Vitesse de déplacement</translation>
+    </message>
+    <message>
+        <source>Movement frequency</source>
+        <translation>Fréquence de déplacement</translation>
+    </message>
+    <message>
+        <source>Chipset</source>
+        <translation>ChipSet</translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>No autotile</source>
+        <translation>Sans autotile</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Effacer avant</translation>
+    </message>
+    <message>
+        <source>User event</source>
+        <translation>Évènement utilisateur</translation>
+    </message>
+    <message>
+        <source>Window created</source>
+        <translation>Fenêtre créée</translation>
+    </message>
+    <message>
+        <source>Window destroyed</source>
+        <translation>Fenêtre détruite</translation>
+    </message>
+    <message>
+        <source>Each character</source>
+        <translation>Chaque caractère</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Jamais</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Système</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>Utilisateur</translation>
+    </message>
+    <message>
+        <source>Script</source>
+        <translation>Script</translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation>Couche</translation>
+    </message>
+    <message>
+        <source>Console</source>
+        <translation>Console</translation>
+    </message>
+    <message>
+        <source>Control codes</source>
+        <translation>Codes de contrôle</translation>
+    </message>
+    <message>
+        <source>Hexadecimal</source>
+        <translation>Hexadécimal</translation>
+    </message>
+    <message>
+        <source>No line break</source>
+        <translation>Sans retour à la ligne</translation>
+    </message>
+    <message>
+        <source>Write</source>
+        <translation>Écrire</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Lire</translation>
+    </message>
+    <message>
+        <source>Maximum length</source>
+        <translation>Longueur maximale</translation>
+    </message>
+    <message>
+        <source>Text color</source>
+        <translation>Couleur du texte</translation>
+    </message>
+    <message>
+        <source>Kept</source>
+        <translation>Conservée</translation>
+    </message>
+    <message>
+        <source>Background color</source>
+        <translation>Couleur de fond</translation>
+    </message>
+    <message>
+        <source>Game</source>
+        <translation>Jeu</translation>
+    </message>
+    <message>
+        <source>Common event</source>
+        <translation>Évènement commun</translation>
+    </message>
+    <message>
+        <source>Map event</source>
+        <translation>Évènement de la carte</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Carte</translation>
+    </message>
+    <message>
+        <source>Current event</source>
+        <translation>Évènement en cours</translation>
+    </message>
+    <message>
+        <source>Calling event</source>
+        <translation>Évènement appelant</translation>
+    </message>
+    <message>
+        <source>Control Self Variable</source>
+        <translation>Modifier variable locale</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>Tout réinitialiser</translation>
+    </message>
+    <message>
+        <source>Events</source>
+        <translation>Évènements</translation>
+    </message>
+    <message>
+        <source>(array)</source>
+        <translation>(tableau)</translation>
+    </message>
+    <message>
+        <source>Screen mode</source>
+        <translation>Mode d&apos;affichage</translation>
+    </message>
+    <message>
+        <source>Window zoom</source>
+        <translation>Agrandissement de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Window interpolation</source>
+        <translation>Interpolation de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Window within the display</source>
+        <translation>Fenêtre dans l&apos;écran</translation>
+    </message>
+    <message>
+        <source>Full screen interpolation</source>
+        <translation>Interpolation en plein écran</translation>
+    </message>
+    <message>
+        <source>Full screen uneven pixels</source>
+        <translation>Pixels de tailles inégales en plein écran</translation>
+    </message>
+    <message>
+        <source>Full screen stretch</source>
+        <translation>Étirement en plein écran</translation>
+    </message>
+    <message>
+        <source>Show the frame rate</source>
+        <translation>Afficher les images par seconde</translation>
+    </message>
+    <message>
+        <source>Save as the default</source>
+        <translation>Enregistrer par défaut</translation>
+    </message>
+    <message>
+        <source>Audio volume</source>
+        <translation>Volume du son</translation>
+    </message>
+    <message>
+        <source>Control Media Option</source>
+        <translation>Modifier une option multimédia</translation>
+    </message>
+    <message>
+        <source>Get</source>
+        <translation>Obtenir</translation>
+    </message>
 </context>
 <context>
     <name>SwitchOperationsWidget</name>
@@ -24055,6 +25781,150 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <location line="+15"/>
         <source>Battle Graphics</source>
         <translation>En combat</translation>
+    </message>
+    <message>
+        <source>Message Window</source>
+        <translation>Fenêtre de message</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Police</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>RPG2000 or RPG2000G</source>
+        <translation>RPG2000 ou RPG2000G</translation>
+    </message>
+    <message>
+        <source>Select Font</source>
+        <translation>Choisir la police</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Taille</translation>
+    </message>
+    <message>
+        <source>Window Size</source>
+        <translation>Taille de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Largeur</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Hauteur</translation>
+    </message>
+    <message>
+        <source>Spacing</source>
+        <translation>Espacement</translation>
+    </message>
+    <message>
+        <source>Characters</source>
+        <translation>Caractères</translation>
+    </message>
+    <message>
+        <source>Lines</source>
+        <translation>Lignes</translation>
+    </message>
+    <message>
+        <source>Face Position</source>
+        <translation>Position du visage</translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation>X</translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <source>Text Position</source>
+        <translation>Position du texte</translation>
+    </message>
+    <message>
+        <source>Face Size</source>
+        <translation>Taille du visage</translation>
+    </message>
+    <message>
+        <source>Text Position (with Face)</source>
+        <translation>Position du texte (avec visage)</translation>
+    </message>
+    <message>
+        <source>Defaults</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>Common Event</source>
+        <translation>Évènement commun</translation>
+    </message>
+    <message>
+        <source>(None)</source>
+        <translation>(Aucun)</translation>
+    </message>
+    <message>
+        <source>Variable</source>
+        <translation>Variable</translation>
+    </message>
+    <message>
+        <source>The first of the variables the scene writes its state to before calling the event</source>
+        <translation>La première des variables où l&apos;écran écrit son état avant d&apos;appeler l&apos;évènement</translation>
+    </message>
+    <message>
+        <source>Call On</source>
+        <translation>Appeler à</translation>
+    </message>
+    <message>
+        <source>Initialize</source>
+        <translation>L&apos;initialisation</translation>
+    </message>
+    <message>
+        <source>Create Picture</source>
+        <translation>La création des images</translation>
+    </message>
+    <message>
+        <source>Begin Scene</source>
+        <translation>Le début de l&apos;écran</translation>
+    </message>
+    <message>
+        <source>End Scene</source>
+        <translation>La fin de l&apos;écran</translation>
+    </message>
+    <message>
+        <source>Every Frame</source>
+        <translation>Chaque image</translation>
+    </message>
+    <message>
+        <source>Selection Changed</source>
+        <translation>Un changement de sélection</translation>
+    </message>
+    <message>
+        <source>New Game</source>
+        <translation>Nouvelle partie</translation>
+    </message>
+    <message>
+        <source>Message Window...</source>
+        <translation>Fenêtre de message...</translation>
+    </message>
+    <message>
+        <source>The font, size and layout of the message window (Maniac Patch)</source>
+        <translation>La police, la taille et la disposition de la fenêtre de message (Maniac Patch)</translation>
+    </message>
+    <message>
+        <source>Title Scene Control</source>
+        <translation>Contrôle de l&apos;écran titre</translation>
+    </message>
+    <message>
+        <source>Save/Load Scene Control</source>
+        <translation>Contrôle de l&apos;écran de sauvegarde/chargement</translation>
     </message>
 </context>
 <context>
@@ -26524,6 +28394,158 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <source>%S = User, %O = Target, %U = Skill</source>
         <translation>%S = Utilisateur, %O = Cible, %U = Pouvoir</translation>
     </message>
+    <message>
+        <source>(Character)</source>
+        <translation>(Personnage)</translation>
+    </message>
+    <message>
+        <source>(Level)</source>
+        <translation>(Niveau)</translation>
+    </message>
+    <message>
+        <source>Monster Actions</source>
+        <translation>Actions des monstres</translation>
+    </message>
+    <message>
+        <source>Double Attack</source>
+        <translation>Attaque double</translation>
+    </message>
+    <message>
+        <source>Other Battle Messages</source>
+        <translation>Autres messages de combat</translation>
+    </message>
+    <message>
+        <source>Back Attack Message</source>
+        <translation>Message d&apos;équipe surprise</translation>
+    </message>
+    <message>
+        <source>Uses a Skill</source>
+        <translation>Utilise un pouvoir</translation>
+    </message>
+    <message>
+        <source>Order Screen</source>
+        <translation>Écran d&apos;ordre</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>Confirmer</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Recommencer</translation>
+    </message>
+    <message>
+        <source>Status Screen</source>
+        <translation>Écran de statut</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Profession</source>
+        <translation>Classe</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Grade</translation>
+    </message>
+    <message>
+        <source>Condition</source>
+        <translation>Statut</translation>
+    </message>
+    <message>
+        <source>Front Row</source>
+        <translation>Rangée avant</translation>
+    </message>
+    <message>
+        <source>Back Row</source>
+        <translation>Rangée arrière</translation>
+    </message>
+    <message>
+        <source>Separators</source>
+        <translation>Séparateurs</translation>
+    </message>
+    <message>
+        <source>Item Count</source>
+        <translation>Nombre d&apos;objets</translation>
+    </message>
+    <message>
+        <source>Skill Cost</source>
+        <translation>Coût du pouvoir</translation>
+    </message>
+    <message>
+        <source>Equipment Arrow</source>
+        <translation>Flèche d&apos;équipement</translation>
+    </message>
+    <message>
+        <source>%S = Monster</source>
+        <translation>%S = Monstre</translation>
+    </message>
+    <message>
+        <source>%V = Value, %U = Unit</source>
+        <translation>%V = Valeur, %U = Unité</translation>
+    </message>
+    <message>
+        <source>%V = Value, %U = Currency</source>
+        <translation>%V = Valeur, %U = $Monnaie</translation>
+    </message>
+    <message>
+        <source>%S = Item</source>
+        <translation>%S = Objet</translation>
+    </message>
+    <message>
+        <source>%S = Hero, %V = New level, %U = Unit</source>
+        <translation>%S = Héros, %V = Nouveau niveau, %U = Unité</translation>
+    </message>
+    <message>
+        <source>%S = Hero, %O = Skill</source>
+        <translation>%S = Héros, %O = Pouvoir</translation>
+    </message>
+    <message>
+        <source>%S = Attacker</source>
+        <translation>%S = Attaquant</translation>
+    </message>
+    <message>
+        <source>%S = Attacker, %O = Target</source>
+        <translation>%S = Attaquant, %O = Cible</translation>
+    </message>
+    <message>
+        <source>%S = Battler</source>
+        <translation>%S = Combattant</translation>
+    </message>
+    <message>
+        <source>%S = Monster, %O = New monster</source>
+        <translation>%S = Monstre, %O = Nouveau monstre</translation>
+    </message>
+    <message>
+        <source>%S = Monster, %V = Value, %U = Unit</source>
+        <translation>%S = Monstre, %V = Valeur, %U = Unité</translation>
+    </message>
+    <message>
+        <source>%S = Hero, %V = Value, %U = Unit</source>
+        <translation>%S = Héros, %V = Valeur, %U = Unité</translation>
+    </message>
+    <message>
+        <source>%S = Hero</source>
+        <translation>%S = Héros</translation>
+    </message>
+    <message>
+        <source>%S = Target, %V = Value, %U = Stat</source>
+        <translation>%S = Cible, %V = Valeur, %U = Caractéristique</translation>
+    </message>
+    <message>
+        <source>%S = Attacker, %O = Target, %V = Value, %U = Stat</source>
+        <translation>%S = Attaquant, %O = Cible, %V = Valeur, %U = Caractéristique</translation>
+    </message>
+    <message>
+        <source>%S = Target, %O = Attribute</source>
+        <translation>%S = Cible, %O = Attribut</translation>
+    </message>
+    <message>
+        <source>%V = Price, %U = Currency</source>
+        <translation>%V = Prix, %U = $Monnaie</translation>
+    </message>
 </context>
 <context>
     <name>WaitWidget</name>
@@ -26655,6 +28677,41 @@ Enregistrer maintenant remplace ces modifications.</translation>
     <message>
         <source>Click to choose a picture</source>
         <translation>Cliquez pour choisir une image</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectSettings</name>
+    <message>
+        <source>The RPG Maker 2003 commands in an RPG Maker 2000 game: EasyRPG Player only</source>
+        <translation>Les commandes de RPG Maker 2003 dans un jeu RPG Maker 2000 : EasyRPG Player seulement</translation>
+    </message>
+    <message>
+        <source>The battle system of RPG Maker 2000 in an RPG Maker 2003 game: EasyRPG Player only</source>
+        <translation>Le système de combat de RPG Maker 2000 dans un jeu RPG Maker 2003 : EasyRPG Player seulement</translation>
+    </message>
+    <message>
+        <source>An experience curve chosen: EasyRPG Player only</source>
+        <translation>Une courbe d&apos;expérience choisie : EasyRPG Player seulement</translation>
+    </message>
+    <message>
+        <source>The EasyRPG Extensions: EasyRPG Player only</source>
+        <translation>Les Extensions EasyRPG : EasyRPG Player seulement</translation>
+    </message>
+    <message>
+        <source>The Maniac Patch: the RPG_RT.exe of the Maniac Patch</source>
+        <translation>Le Maniac Patch : le RPG_RT.exe du Maniac Patch</translation>
+    </message>
+    <message>
+        <source>An RPG Maker 2000 game: the RPG_RT.exe of the Maniac Patch is RPG Maker 2003&apos;s</source>
+        <translation>Un jeu RPG Maker 2000 : le RPG_RT.exe du Maniac Patch est celui de RPG Maker 2003</translation>
+    </message>
+    <message>
+        <source>Maniac Patch</source>
+        <translation>Maniac Patch</translation>
+    </message>
+    <message>
+        <source>EasyRPG Player</source>
+        <translation>EasyRPG Player</translation>
     </message>
 </context>
 </TS>

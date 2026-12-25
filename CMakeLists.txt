@@ -1066,6 +1066,8 @@ if(TARGET Qt6::lrelease)
 	set(TRANSLATION_SOURCES
 		translations/editor_de.ts
 		translations/editor_fr.ts
+		translations/editor_ja.ts
+		translations/editor_zh_CN.ts
 	)
 	set(TRANSLATION_RES ${CMAKE_CURRENT_BINARY_DIR}/translations/editor.qrc)
 	configure_file(translations/editor.qrc ${TRANSLATION_RES} COPYONLY)
