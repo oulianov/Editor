@@ -23,7 +23,7 @@
 #include "qmlbinding/json_view.h"
 #include "qmlbinding/project_data_gadget.h"
 #include "qmlbinding/qml_host.h"
-#include "ui/shell/qml_engine.h"
+#include "qmlbinding/qml_engine.h"
 
 #include <QGuiApplication>
 #include <QMetaEnum>

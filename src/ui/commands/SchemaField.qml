@@ -287,6 +287,8 @@ Loader {
             jsonData: root.session
             key: root.key
             limit: root.shown.limit
+            // a file named by a text (Write Picture)
+            resource: root.shown.folder !== ""
         }
     }
 
@@ -338,6 +340,7 @@ Loader {
                 objectName: root.name
                 jsonData: root.session
                 key: root.key
+                resource: true
                 Layout.fillWidth: true
                 Layout.minimumWidth: 120 + buttonsWidth
                 buttons: [
@@ -815,6 +818,7 @@ Loader {
                     objectName: root.name
                     jsonData: root.session
                     key: root.key
+                    resource: true
                     readOnly: true
                     Layout.fillWidth: true
                 }

@@ -91,7 +91,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    // the sections at the top while the code is in a string, the buttons right under them
+    Layout.fillHeight: root.sourceMode === 0
+    Layout.alignment: Qt.AlignTop
 
     Ez.Section {
         title: qsTr("Code")
@@ -241,11 +243,5 @@ ColumnLayout {
                 Layout.fillWidth: true
             }
         }
-    }
-
-    // the sections at the top while the code is in a string
-    Item {
-        visible: root.sourceMode !== 0
-        Layout.fillHeight: true
     }
 }

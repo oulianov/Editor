@@ -31,7 +31,7 @@
 #include "model/map_tree_model.h"
 #include "model/project_convert.h"
 #include "model/project_watcher.h"
-#include "model/stale_choice.h"
+#include "common/stale_choice.h"
 
 class DialogService;
 class MapDocument;

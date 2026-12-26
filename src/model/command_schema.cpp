@@ -17,6 +17,7 @@
 
 #include "command_schema.h"
 #include "command_schema_dsl.h"
+#include "command_access.h"
 #include "common/dbstring.h"
 #include "model/command_registry.h"
 #include "model/game_setup.h"
@@ -151,6 +152,18 @@ int CommandSchema::defaultOf(const Field& field, const lcf::rpg::EventCommand& c
 	return field.defaultValue;
 }
 
+int32_t CommandSchema::defaultParameter(const Schema& schema, int index, const lcf::rpg::EventCommand& command) {
+	uint32_t parameter = 0;
+	uint32_t set = 0;
+	for (const auto& one : schema.fields) {
+		if (one.isNumber() && one.index == index && !(one.mask() & set)) {
+			parameter |= (static_cast<uint32_t>(defaultOf(one, command)) << one.shift) & one.mask();
+			set |= one.mask();
+		}
+	}
+	return static_cast<int32_t>(parameter);
+}
+
 int CommandSchema::read(const Field& field, const lcf::rpg::EventCommand& command) {
 	if (field.index < 0 || field.index >= static_cast<int>(command.parameters.size())) {
 		return defaultOf(field, command);
@@ -164,21 +177,12 @@ bool CommandSchema::write(const Schema& schema, const Field& field, lcf::rpg::Ev
 		return false;
 	}
 	if (field.index >= static_cast<int>(command.parameters.size())) {
-		// the new parameters get what they read missing: the defaults of
-		// their fields (the first of the alternatives on the same bits)
-		std::vector<int32_t> parameters(command.parameters.begin(), command.parameters.end());
+		// the new parameters get what they read missing
+		auto parameters = CommandAccess::params(command);
 		for (int index = static_cast<int>(parameters.size()); index <= field.index; ++index) {
-			uint32_t parameter = 0;
-			uint32_t set = 0;
-			for (const auto& one : schema.fields) {
-				if (one.isNumber() && one.index == index && !(one.mask() & set)) {
-					parameter |= (static_cast<uint32_t>(defaultOf(one, command)) << one.shift) & one.mask();
-					set |= one.mask();
-				}
-			}
-			parameters.push_back(static_cast<int32_t>(parameter));
+			parameters.push_back(defaultParameter(schema, index, command));
 		}
-		command.parameters = lcf::DBArray<int32_t>(parameters.begin(), parameters.end());
+		CommandAccess::setParams(command, parameters);
 	}
 	const uint32_t mask = field.mask();
 	const uint32_t old = static_cast<uint32_t>(command.parameters[field.index]);
@@ -239,11 +243,18 @@ std::vector<const Field*> CommandSchema::replacementsOf(const Schema& schema, co
 	return result;
 }
 
+const Field* CommandSchema::replacementOf(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command,
+	bool maniac) {
+	for (const Field* other : replacementsOf(schema, field)) {
+		if ((maniac || !(other->flags & Flag::Maniac)) && holds(schema, other->visible, command, maniac)) {
+			return other;
+		}
+	}
+	return nullptr;
+}
+
 bool CommandSchema::isReplaced(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command, bool maniac) {
-	const auto others = replacementsOf(schema, field);
-	return std::any_of(others.begin(), others.end(), [&](const Field* other) {
-		return (maniac || !(other->flags & Flag::Maniac)) && holds(schema, other->visible, command, maniac);
-	});
+	return replacementOf(schema, field, command, maniac) != nullptr;
 }
 
 bool CommandSchema::isInEffect(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command, bool maniac) {

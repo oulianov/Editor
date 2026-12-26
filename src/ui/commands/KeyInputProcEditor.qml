@@ -142,6 +142,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     Ez.Section {
         title: qsTr("Store Key Code in")
@@ -204,6 +207,9 @@ ColumnLayout {
         title: qsTr("Keys to Process")
         GridLayout {
             columns: 2
+            // the columns of the keys and of the mouse line up
+            uniformCellWidths: true
+            Layout.fillWidth: true
             rowSpacing: Ez.Metrics.rowSpacing
             columnSpacing: 2 * Ez.Metrics.columnSpacing
             Repeater {
@@ -212,6 +218,9 @@ ColumnLayout {
                     required property int index
                     objectName: root.names[index]
                     text: root.labels[index]
+                    Layout.fillWidth: true
+                    // the window widens for the longest text
+                    Layout.minimumWidth: implicitWidth
                     // the number and operator keys are RPG Maker 2003's
                     enabled: index < 7 || root.rpg2003
                     visible: index < 7 || Ez.Origins.shown("engine2003") || checked
@@ -232,6 +241,9 @@ ColumnLayout {
         visible: root.rpg2003 && (Ez.Origins.shown("maniac") || root.anyMouse)
         GridLayout {
             columns: 2
+            // the columns of the keys and of the mouse line up
+            uniformCellWidths: true
+            Layout.fillWidth: true
             rowSpacing: Ez.Metrics.rowSpacing
             columnSpacing: 2 * Ez.Metrics.columnSpacing
             Repeater {
@@ -240,6 +252,9 @@ ColumnLayout {
                     required property int index
                     objectName: root.mouseNames[index]
                     text: root.mouseLabels[index]
+                    Layout.fillWidth: true
+                    // the window widens for the longest text
+                    Layout.minimumWidth: implicitWidth
                     enabled: Ez.Origins.available("maniac")
                     checked: root.revision < 0 ? false : root.mouseChecked(index)
                     onToggled: root.setMouse(index, checked)
@@ -247,9 +262,5 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    Item {
-        Layout.fillHeight: true
     }
 }

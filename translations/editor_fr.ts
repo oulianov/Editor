@@ -191,18 +191,16 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>Unnarmed animation</source>
+        <source>Unarmed animation</source>
         <translation>Animation de combat quand perso non armé</translation>
     </message>
     <message>
-        <location line="+43"/>
         <source>Status Ranks</source>
-        <translation>Résiste à</translation>
+        <translation>Résiste aux statuts</translation>
     </message>
     <message>
-        <location line="+17"/>
         <source>Attribute Ranks</source>
-        <translation>Résiste à</translation>
+        <translation>Résiste aux attributs</translation>
     </message>
     <message>
         <location line="-180"/>
@@ -2671,9 +2669,8 @@
         <translation>Compétence apprise</translation>
     </message>
     <message>
-        <location filename="../src/ui/database/ClassPage.qml" line="+28"/>
         <source>Attribute Resist</source>
-        <translation>Résiste à</translation>
+        <translation>Résiste aux attributs</translation>
     </message>
     <message>
         <location filename="../src/ui/database/BattleCommandBoxes.qml" line="+22"/>
@@ -2686,9 +2683,8 @@
         <translation>Rang</translation>
     </message>
     <message>
-        <location filename="../src/ui/database/ClassPage.qml" line="-14"/>
         <source>Condition Resist</source>
-        <translation>Résiste à</translation>
+        <translation>Résiste aux statuts</translation>
     </message>
     <message>
         <location filename="../src/ui/database/ExperienceSummary.qml" line="+32"/>
@@ -5144,9 +5140,8 @@ Les fichiers de RPG Maker 2000 sont dans :
         <translation>Priorité</translation>
     </message>
     <message>
-        <location line="+82"/>
         <source>Attribute Resist</source>
-        <translation>Résiste à</translation>
+        <translation>Résiste aux attributs</translation>
     </message>
     <message>
         <location line="-108"/>
@@ -5164,9 +5159,8 @@ Les fichiers de RPG Maker 2000 sont dans :
         <translation>Volant</translation>
     </message>
     <message>
-        <location line="+277"/>
         <source>Condition Resist</source>
-        <translation>Résiste à</translation>
+        <translation>Résiste aux statuts</translation>
     </message>
     <message>
         <location line="-169"/>
@@ -15130,7 +15124,7 @@ Reste tel quel : le Maniac Patch n&apos;a pas d&apos;équivalent.</translation>
     <message>
         <location line="+9"/>
         <source>Rate</source>
-        <translation>rencontres</translation>
+        <translation>Taux de rencontres</translation>
     </message>
     <message>
         <location line="+23"/>
@@ -25911,7 +25905,7 @@ Enregistrer maintenant remplace ces modifications.</translation>
     </message>
     <message>
         <source>Selection Changed</source>
-        <translation>Un changement de sélection</translation>
+        <translation>Changement de sélection</translation>
     </message>
     <message>
         <source>New Game</source>
@@ -26693,10 +26687,8 @@ Enregistrer maintenant remplace ces modifications.</translation>
         <translation>Image</translation>
     </message>
     <message>
-        <location line="+23"/>
-        <location line="+58"/>
         <source>Horizontal Scroll</source>
-        <translation>Défil. horizontal</translation>
+        <translation>Défilement horizontal</translation>
     </message>
     <message>
         <location line="-42"/>

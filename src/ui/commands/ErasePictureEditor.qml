@@ -22,6 +22,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     Ez.Section {
         title: qsTr("Picture No.")
@@ -31,8 +34,5 @@ ColumnLayout {
             names: ({ selection: "erasePictureMode", picture: "erasePictureId", last: "erasePictureLastId",
                       variable: "erasePictureVariable", lastVariable: "erasePictureLastVariable" })
         }
-    }
-    Item {
-        Layout.fillHeight: true
     }
 }

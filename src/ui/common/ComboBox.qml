@@ -105,6 +105,9 @@ Controls.ComboBox {
         }
     }
 
+    // no line made for the entries before the list is first dropped down
+    Ez.ComboPopupList {}
+
     // the text inside: as high as a field's
     Binding {
         target: root.contentItem

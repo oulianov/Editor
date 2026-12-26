@@ -30,7 +30,7 @@ RowLayout {
     property string title
     property string fieldName
     property string buttonName: fieldName + "Picker"
-    /** The name shown (the data's, or one given without jsonData) */
+    /** The name shown (Ez.Editor.shownName of the data's, or one given without jsonData) */
     property alias text: field.text
     property alias field: field
     property alias button: button
@@ -40,7 +40,7 @@ RowLayout {
 
     /** Opens the picker on the file shown */
     function pick() {
-        const choice = Ez.Pickers.pickFile({ folder: root.folder, preview: root.preview, name: field.text,
+        const choice = Ez.Pickers.pickFile({ folder: root.folder, preview: root.preview, name: value.valid ? value.value ?? "" : Ez.Editor.storedName(field.text),
                                              title: root.title }, root)
         if (!choice) {
             return
@@ -48,7 +48,7 @@ RowLayout {
         if (value.valid) {
             value.value = choice.name
         } else {
-            field.text = choice.name
+            field.text = Ez.Editor.shownName(choice.name)
         }
         root.picked(choice)
     }
@@ -67,6 +67,7 @@ RowLayout {
         objectName: root.fieldName
         jsonData: root.jsonData
         key: root.key
+        resource: true
         readOnly: true
         Layout.fillWidth: true
         Layout.minimumWidth: 100 + buttonsWidth

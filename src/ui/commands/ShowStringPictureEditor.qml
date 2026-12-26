@@ -113,7 +113,7 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.fillHeight: true
 
-    /** A column of a tab */
+    /** A column of a tab; its last section ends level with the text beside */
     component Column: ColumnLayout {
         spacing: Ez.Metrics.sectionSpacing
         Layout.alignment: Qt.AlignTop
@@ -158,16 +158,17 @@ ColumnLayout {
                 Layout.preferredWidth: 150
                 onActivated: (index) => {
                     // a name becomes an ID (or the reverse): the value shown
-                    root.setPart(namePart.part, index, index === 0 ? edit.text : root.encodeId(id.value))
+                    root.setPart(namePart.part, index, index === 0 ? Ez.Editor.storedName(edit.text) : root.encodeId(id.value))
                 }
             }
             Ez.TextField {
                 id: edit
                 objectName: namePart.name
+                resource: true
                 visible: root.modes[namePart.part] === 0
-                text: root.modes[namePart.part] === 0 ? root.parts[namePart.part] : ""
+                text: root.modes[namePart.part] === 0 ? Ez.Editor.shownName(root.parts[namePart.part]) : ""
                 Layout.fillWidth: true
-                onTextEdited: root.setPart(namePart.part, 0, text)
+                onTextEdited: root.setPart(namePart.part, 0, Ez.Editor.storedName(text))
             }
             Ez.SpinBox {
                 id: id
@@ -225,12 +226,10 @@ ColumnLayout {
                     }
                     FieldSection {
                         title: qsTr("Magnification and Transparency")
+                        Layout.fillHeight: true
                         ids: ["magnificationMode", "magnification", "magnificationVariable", "separateHeight", "heightMode",
                               "heightMagnification", "heightMagnificationVariable", "transparencyMode", "transparency",
                               "transparencyVariable"]
-                    }
-                    Item {
-                        Layout.fillHeight: true
                     }
                 }
 
@@ -242,6 +241,7 @@ ColumnLayout {
                     }
                     FieldSection {
                         title: qsTr("Font")
+                        Layout.fillHeight: true
                         ids: ["fontSizeMode", "fontSize", "fontSizeVariable", "letterSpacing", "lineSpacing", "bold", "noShadow",
                               "noGradient"]
                         NamePart {
@@ -249,9 +249,6 @@ ColumnLayout {
                             name: "stringPictureFont"
                             label: qsTr("Font (empty: default)")
                         }
-                    }
-                    Item {
-                        Layout.fillHeight: true
                     }
                 }
 
@@ -263,10 +260,8 @@ ColumnLayout {
                     }
                     FieldSection {
                         title: qsTr("Effect")
-                        ids: ["effect", "power", "angleMode", "angle", "angleVariable", "divisorMode", "divisor", "divisorVariable"]
-                    }
-                    Item {
                         Layout.fillHeight: true
+                        ids: ["effect", "power", "angleMode", "angle", "angleVariable", "divisorMode", "divisor", "divisorVariable"]
                     }
                 }
 
@@ -274,15 +269,13 @@ ColumnLayout {
                 Column {
                     FieldSection {
                         title: qsTr("Window")
+                        Layout.fillHeight: true
                         ids: ["background", "translucent", "noFrame", "noPadding"]
                         NamePart {
                             part: 1
                             name: "stringPictureSystem"
                             label: qsTr("System graphic (empty: default)")
                         }
-                    }
-                    Item {
-                        Layout.fillHeight: true
                     }
                 }
             }

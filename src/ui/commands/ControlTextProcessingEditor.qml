@@ -47,7 +47,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     SchemaForm {
         session: root.session
@@ -86,7 +88,8 @@ ColumnLayout {
 
                 Ez.Section {
                     title: qsTr("System Numbers (*: can be changed)")
-                    Layout.alignment: Qt.AlignTop
+                    // their bottoms level, whatever they hold
+                    Layout.fillHeight: true
                     Ez.Note {
                         text: root.numbered(call.modelData.numbers)
                         Layout.fillWidth: true
@@ -95,7 +98,7 @@ ColumnLayout {
                 Ez.Section {
                     title: qsTr("System Texts")
                     visible: call.modelData.texts.length > 0
-                    Layout.alignment: Qt.AlignTop
+                    Layout.fillHeight: true
                     Ez.Note {
                         text: root.numbered(call.modelData.texts)
                         Layout.fillWidth: true
@@ -104,7 +107,7 @@ ColumnLayout {
                 Ez.Section {
                     title: qsTr("User Numbers and Texts")
                     visible: call.index === 0
-                    Layout.alignment: Qt.AlignTop
+                    Layout.fillHeight: true
                     Ez.Note {
                         text: qsTr("those of \\e[], in their order")
                         Layout.fillWidth: true
@@ -112,9 +115,5 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    Item {
-        Layout.fillHeight: true
     }
 }

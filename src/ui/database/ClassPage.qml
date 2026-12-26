@@ -45,6 +45,7 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: (root.column.room - 2 * columns.spacing) / 3
             Layout.minimumWidth: implicitWidth
 
@@ -87,34 +88,20 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupOptions"
                 title: qsTr("Options")
-                Ez.CheckBox {
-                    objectName: "checkAutoBattle"
-                    text: qsTr("AI Control")
-                    jsonData: root.entry
-                    key: "auto_battle"
-                }
-                Ez.CheckBox {
-                    objectName: "checkTwoWeapons"
-                    text: qsTr("Two Weapons")
-                    jsonData: root.entry
-                    key: "two_weapon"
-                }
-                Ez.CheckBox {
-                    objectName: "checkLockEquipment"
-                    text: qsTr("Lock Equipment")
-                    jsonData: root.entry
-                    key: "lock_equipment"
-                }
-                Ez.CheckBox {
-                    objectName: "checkMightyGuard"
-                    text: qsTr("Mighty Guard")
-                    jsonData: root.entry
-                    key: "super_guard"
+                OptionList {
+                    entry: root.entry
+                    model: [
+                        { name: "checkAutoBattle", text: qsTr("AI Control"), key: "auto_battle" },
+                        { name: "checkTwoWeapons", text: qsTr("Two Weapons"), key: "two_weapon" },
+                        { name: "checkLockEquipment", text: qsTr("Lock Equipment"), key: "lock_equipment" },
+                        { name: "checkMightyGuard", text: qsTr("Mighty Guard"), key: "super_guard" },
+                    ]
                 }
             }
             BattleCommandBoxes {
                 entry: root.entry
                 database: root.database
+                Layout.fillHeight: true
             }
         }
 
@@ -123,12 +110,14 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: (root.column.room - 2 * columns.spacing) / 3
             Layout.minimumWidth: implicitWidth
 
             Ez.Section {
                 objectName: "groupStatistics"
                 title: qsTr("Basic Statistics")
+                Layout.fillHeight: true
                 ParameterGraphs {
                     id: graphs
                     entry: root.entry
@@ -140,6 +129,7 @@ DatabaseEntryPage {
                     titles: [qsTr("Maximum HP"), qsTr("Maximum MP"), qsTr("Attack Power"), qsTr("Defense Power"),
                              qsTr("Intelligence"), qsTr("Agility")]
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
                 }
                 Ez.Button {
                     objectName: "pushEditCurves"
@@ -166,6 +156,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupSkills"
                 title: qsTr("Skill Progression")
+                framed: false
                 Layout.fillHeight: true
                 SkillTable {
                     objectName: "tableSkills"
@@ -180,6 +171,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupStates"
                 title: qsTr("Condition Resist")
+                framed: false
                 Layout.fillHeight: true
                 RankTable {
                     objectName: "listStates"
@@ -194,6 +186,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupAttributes"
                 title: qsTr("Attribute Resist")
+                framed: false
                 Layout.fillHeight: true
                 RankTable {
                     objectName: "listAttributes"

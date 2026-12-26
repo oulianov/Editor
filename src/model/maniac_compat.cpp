@@ -451,14 +451,14 @@ QString Scan::commandWhat(const EventCommand& com, const QString& origin) const 
 	}
 	// the script it plays
 	if (code == Cmd::PlaySound && origin == QLatin1String("keypatch")) {
-		return QStringLiteral("%1 %2").arg(name, ToQString(com.string));
+		return QStringLiteral("%1 %2").arg(name, FileFinder::ShownName(ToQString(com.string)));
 	}
 	return CommandOrigin::ofCode(code) == origin ? name : tr("%1 (options)").arg(name);
 }
 
 void Scan::largeCharset(const lcf::DBString& name, const QString& what, const QString& place) {
 	if (m_origins.contains(QStringLiteral("easyrpg")) && ToQString(name).startsWith(u'$')) {
-		use(QStringLiteral("easyrpg"), tr("%1: large charset %2").arg(what, ToQString(name)), place);
+		use(QStringLiteral("easyrpg"), tr("%1: large charset %2").arg(what, FileFinder::ShownName(ToQString(name))), place);
 	}
 }
 
@@ -949,14 +949,15 @@ bool Scan::powerPicture(const EventCommand& com, const QString& place, Commands&
 bool Scan::keyScript(const Commands& list, size_t i, const QString& place, Commands& out, size_t& taken) {
 	const EventCommand& com = list[i];
 	const QString name = ToQString(com.string);
+	const QString shown = FileFinder::ShownName(name);
 	if (name.compare(QLatin1String("saves.script"), Qt::CaseInsensitive) == 0) {
-		found(Group::KeyPatch, tr("Play Sound Effect %1: counts the save files").arg(name), {}, place);
+		found(Group::KeyPatch, tr("Play Sound Effect %1: counts the save files").arg(shown), {}, place);
 		return false;
 	}
 	bool exists = false;
 	const auto actions = script(name, &exists);
 	if (!exists) {
-		found(Group::KeyPatch, tr("Play Sound Effect %1: a script missing in Sound").arg(name), {}, place);
+		found(Group::KeyPatch, tr("Play Sound Effect %1: a script missing in Sound").arg(shown), {}, place);
 		return false;
 	}
 	// what has a Maniac equivalent: quitting, the mouse position; logging does nothing
@@ -997,12 +998,12 @@ bool Scan::keyScript(const Commands& list, size_t i, const QString& place, Comma
 		others.prepend(tr("quits the game"));
 	}
 	if (!others.isEmpty() || (!exits && !mouse)) {
-		found(Group::KeyPatch, tr("Play Sound Effect %1: %2").arg(name, others.isEmpty() ? tr("writes to the log")
+		found(Group::KeyPatch, tr("Play Sound Effect %1: %2").arg(shown, others.isEmpty() ? tr("writes to the log")
 			: others.join(QStringLiteral(", "))), {}, place);
 		return false;
 	}
 	if (exits) {
-		found(Group::KeyPatch, tr("Play Sound Effect %1: quits the game").arg(name), tr("Exit Game"), place);
+		found(Group::KeyPatch, tr("Play Sound Effect %1: quits the game").arg(shown), tr("Exit Game"), place);
 		out = {make(Cmd::ExitGame, com.indent, {})};
 		return true;
 	}
@@ -1020,18 +1021,18 @@ bool Scan::keyScript(const Commands& list, size_t i, const QString& place, Comma
 	}
 	const std::set<int> distinct(reads.begin(), reads.end());
 	if (!m_mousePrefix) {
-		found(Group::KeyPatch, tr("Play Sound Effect %1: the mouse, its ID not given by one EnableMouseSupport").arg(name), {}, place);
+		found(Group::KeyPatch, tr("Play Sound Effect %1: the mouse, its ID not given by one EnableMouseSupport").arg(shown), {}, place);
 		return false;
 	}
 	if (reads.size() != 4 || distinct.size() != 4) {
-		found(Group::KeyPatch, tr("Play Sound Effect %1: the mouse, not read into four variables at once").arg(name), {}, place);
+		found(Group::KeyPatch, tr("Play Sound Effect %1: the mouse, not read into four variables at once").arg(shown), {}, place);
 		return false;
 	}
 	const int id = reads[0];
 	const int x = reads[1];
 	const int y = reads[2];
 	const int buttons = reads[3];
-	found(Group::KeyPatch, tr("Play Sound Effect %1: the mouse position and buttons").arg(name),
+	found(Group::KeyPatch, tr("Play Sound Effect %1: the mouse position and buttons").arg(shown),
 		tr("Get Mouse Position, Key Input Processing Ex"), place);
 	const int indent = com.indent;
 	out = {
@@ -1091,10 +1092,11 @@ bool Scan::link(QString& name, const char* folder, const QString& place) {
 	QString why;
 	const QString target = linkTarget(link, folder, &why);
 	if (target.isEmpty()) {
-		found(Group::KeyPatch, tr("%1: a link, %2").arg(link, why), {}, place);
+		found(Group::KeyPatch, tr("%1: a link, %2").arg(FileFinder::ShownName(link), why), {}, place);
 		return false;
 	}
-	found(Group::KeyPatch, tr("%1: a link to %2").arg(link, target), tr("Plays %1 itself").arg(target), place);
+	found(Group::KeyPatch, tr("%1: a link to %2").arg(FileFinder::ShownName(link), FileFinder::ShownName(target)),
+		tr("Plays %1 itself").arg(FileFinder::ShownName(target)), place);
 	name = target;
 	return true;
 }

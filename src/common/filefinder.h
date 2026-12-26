@@ -45,9 +45,18 @@ namespace FileFinder {
 	 * Between the subfolders and the file in the names of the data
 	 * ("heroes\Alex" in CharSet): RPG_RT.exe joins the paths of Windows with
 	 * it; EasyRPG Player reads it and / on every system. The names chosen in
-	 * the Editor have it, both are read.
+	 * the Editor have it, both are read. It is what the data has, not what
+	 * is shown (ShownName).
 	 */
 	inline constexpr QLatin1Char Separator('\\');
+	/**
+	 * A name of the data as every window, list and message shows it: with the
+	 * separator of the system, "heroes/Alex" on macOS and Linux, the \ of the
+	 * data on Windows. Never written in the data.
+	 */
+	QString ShownName(const QString& name);
+	/** The name of the data for one typed or pasted with / or \: with Separator */
+	QString StoredName(const QString& text);
 
 	/**
 	 * The file of a folder named as in the data, whatever its case, with the

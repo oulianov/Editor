@@ -25,6 +25,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
+#include <functional>
 
 /**
  * What the header of a soundfont (SF2) says: its chunk table, its presets
@@ -107,6 +108,8 @@ public:
 	static QString gameSoundfontTarget(const QString& folder);
 	/** The folder of the project open in the Editor, empty when none */
 	static QString projectFolder();
+	/** What tells projectFolder(): Core, which has the project */
+	static void setProjectFolderSource(std::function<QString()> source);
 	/** The Editor default (Settings > Paths), else EASYRPG_EDITOR_SOUNDFONT; empty when none */
 	static QString editorDefault();
 	/** The Editor default as chosen in the Settings (no EASYRPG_EDITOR_SOUNDFONT), empty when none */

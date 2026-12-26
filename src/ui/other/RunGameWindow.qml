@@ -55,12 +55,14 @@ Ez.DialogWindow {
     GridLayout {
         columns: 2
         rowSpacing: Ez.Metrics.sectionSpacing
-        columnSpacing: Ez.Metrics.dialogMargin
+        columnSpacing: Ez.Metrics.sectionSpacing
         Layout.fillWidth: true
         Layout.fillHeight: true
 
         ColumnLayout {
+            id: leftColumn
             spacing: Ez.Metrics.sectionSpacing
+            Layout.fillHeight: false
             Layout.alignment: Qt.AlignTop
 
             Ez.Section {
@@ -174,6 +176,8 @@ Ez.DialogWindow {
             objectName: "groupBattleOptions"
             title: qsTr("Battle options")
             enabled: root.battle
+            // its bottom on the bottom of the sections beside
+            Layout.preferredHeight: Math.max(implicitHeight, leftColumn.implicitHeight)
             Layout.alignment: Qt.AlignTop
 
             Ez.Form {
@@ -214,6 +218,7 @@ Ez.DialogWindow {
                 objectName: "groupPartyFormation"
                 title: qsTr("Party formation")
                 enabled: root.options.formationEnabled
+                Layout.fillHeight: true
 
                 GridLayout {
                     columns: 2
@@ -267,7 +272,7 @@ Ez.DialogWindow {
         }
 
         RowLayout {
-            spacing: Ez.Metrics.dialogMargin
+            spacing: Ez.Metrics.sectionSpacing
             Layout.columnSpan: 2
             Layout.fillWidth: true
 
@@ -321,6 +326,8 @@ Ez.DialogWindow {
                 title: qsTr("Save Game")
                 enabled: root.options.mode === Ez.TestPlayOptions.LoadGame
                 Layout.fillWidth: false
+                // the title of the section beside, a check box, is higher
+                Layout.alignment: Qt.AlignBottom
 
                 Ez.SpinBox {
                     objectName: "spinSave"

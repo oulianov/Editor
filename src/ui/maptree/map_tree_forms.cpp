@@ -18,7 +18,7 @@
 #include "map_tree_forms.h"
 #include "map_tree_dialogs.h"
 #include "model/map_tools.h"
-#include "ui/picker/pickers.h"
+#include "qmlbinding/pickers.h"
 #include <QQuickItem>
 #include <QRandomGenerator>
 #include <algorithm>

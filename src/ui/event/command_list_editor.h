@@ -26,7 +26,7 @@
 #include <vector>
 #include <lcf/rpg/eventcommand.h>
 #include "model/event_command_list_model.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "qmlbinding/database_session.h"
 #include "qmlbinding/project_data_gadget.h"
 

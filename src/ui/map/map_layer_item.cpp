@@ -70,7 +70,10 @@ struct Chunk
 class MapLayerNode : public QSGTransformNode
 {
 public:
-	MapLayerNode()
+	explicit MapLayerNode(QQuickWindow* window) :
+		// no custom geometry there: an image per chunk
+		software(!QSGRendererInterface::isApiRhiBased(window->rendererInterface()->graphicsApi())),
+		m_window(window)
 	{
 		for (QSGOpacityNode*& layer : layers) {
 			layer = new QSGOpacityNode();
@@ -78,49 +81,256 @@ public:
 		}
 	}
 
-	void clearTextures()
-	{
-		for (auto& frames : textures)
-			frames.clear();
-	}
+	/** The tiles drawn, darkened or not: false when they are those already,
+	 *  else the chunks are to be made again */
+	bool setTiles(const std::shared_ptr<const TileAtlas>& atlas, bool darkened);
+	/** Software: the chunks painted at the pixels shown for a tile, a power
+	 *  of two below the tile's (a map seen whole needs no more); false as
+	 *  setTiles */
+	bool setShownPixels(qreal pixels);
+	/** Drops every chunk */
+	void resetChunks(const QSize& map_cells);
+	/** The tiles of a chunk put in its nodes, made when it has none */
+	void build(Chunk& chunk, int layer, int cx, int cy);
+	/** The frame shown put in a chunk made for another one; the software
+	 *  scene graph paints it again, unless too many cells move */
+	void showFrame(Chunk& chunk, bool repaint);
 
-	void resetChunks(const QSize& map_cells)
-	{
-		cells = map_cells;
-		columns = (cells.width() + MapLayerView::ChunkSize - 1) / MapLayerView::ChunkSize;
-		rows = (cells.height() + MapLayerView::ChunkSize - 1) / MapLayerView::ChunkSize;
-		for (auto& layer : chunks) {
-			for (Chunk& chunk : layer)
-				delete chunk.node;
-			layer.assign(static_cast<size_t>(columns * rows), Chunk());
-		}
-	}
-
-	bool software = false;
-	std::shared_ptr<const TileAtlas> atlas;
-	// the textures are those of the darkened images
-	bool darkened = false;
-	std::array<std::vector<std::shared_ptr<QSGTexture>>, TileAtlas::SheetCount> textures;
+	const bool software;
 	std::array<QSGOpacityNode*, 2> layers{};
 	std::array<std::vector<Chunk>, 2> chunks;
 	QSize cells;
 	int columns = 0;
 	int rows = 0;
+	// the frames shown
+	int waterFrame = 0;
+	int tileFrame = 0;
+
+private:
+	void paintTile(QPainter& painter, short id, int index) const;
+	void paintImage(Chunk& chunk, int cx, int cy);
+	void makeQuads(Chunk& chunk, int cx, int cy);
+	QSGTexture* texture(TileAtlas::Sheet sheet) const;
+
+	QQuickWindow* m_window;
+	std::shared_ptr<const TileAtlas> m_atlas;
+	// the textures are those of the darkened images
+	bool m_darkened = false;
+	std::array<std::vector<std::shared_ptr<QSGTexture>>, TileAtlas::SheetCount> m_textures;
 	// software: the pixels of a cell in the images of the chunks
-	int paintCell = 0;
+	int m_paintCell = 0;
 };
 
-bool isMoving(TileAtlas::Sheet sheet)
+bool MapLayerNode::setTiles(const std::shared_ptr<const TileAtlas>& atlas, bool darkened)
 {
-	return sheet != TileAtlas::Still;
+	if (atlas == m_atlas && darkened == m_darkened)
+		return false;
+	m_atlas = atlas;
+	m_darkened = darkened;
+	if (software)
+		return true;
+	// one per sheet and frame
+	for (int s = 0; s < TileAtlas::SheetCount; s++) {
+		const auto sheet = static_cast<TileAtlas::Sheet>(s);
+		auto& frames = m_textures[static_cast<size_t>(s)];
+		frames.clear();
+		for (int frame = 0; frame < TileAtlas::frameCount(sheet); frame++)
+			frames.push_back(MapTextureCache::texture(m_window, darkened ? atlas->darkImage(sheet, frame) : atlas->image(sheet, frame)));
+	}
+	return true;
 }
 
-// a tile of a chunk painted in software, cell pixels a side, from the
-// image of its sheet
-void paintTile(QPainter& painter, const QImage& sheet, const QRect& source, int index, int cell)
+bool MapLayerNode::setShownPixels(qreal pixels)
 {
-	const QRect dest((index % MapLayerView::ChunkSize) * cell, (index / MapLayerView::ChunkSize) * cell, cell, cell);
-	painter.drawImage(dest, sheet, source);
+	if (!software)
+		return false;
+	int cell = m_atlas->tileSize();
+	while (cell % 2 == 0 && cell / 2 >= pixels)
+		cell /= 2;
+	return std::exchange(m_paintCell, cell) != cell;
+}
+
+void MapLayerNode::resetChunks(const QSize& map_cells)
+{
+	cells = map_cells;
+	columns = (cells.width() + MapLayerView::ChunkSize - 1) / MapLayerView::ChunkSize;
+	rows = (cells.height() + MapLayerView::ChunkSize - 1) / MapLayerView::ChunkSize;
+	for (auto& layer : chunks) {
+		for (Chunk& chunk : layer)
+			delete chunk.node;
+		layer.assign(static_cast<size_t>(columns * rows), Chunk());
+	}
+}
+
+void MapLayerNode::build(Chunk& chunk, int layer, int cx, int cy)
+{
+	// a chunk joins the tree complete: the software renderer places the
+	// nodes as they are added, from the state of their parent
+	const bool added = !chunk.node;
+	if (added)
+		chunk.node = new QSGNode();
+	chunk.water = false;
+	chunk.animated = false;
+	chunk.moving.clear();
+	chunk.waterFrame = waterFrame;
+	chunk.tileFrame = tileFrame;
+	for (int i = 0; i < CellsPerChunk; i++) {
+		const short id = chunk.ids[static_cast<size_t>(i)];
+		if (m_atlas->isEmpty(id))
+			continue;
+		const TileAtlas::Sheet sheet = TileAtlas::sheet(id);
+		chunk.water = chunk.water || sheet == TileAtlas::Water;
+		chunk.animated = chunk.animated || sheet == TileAtlas::Animated;
+		if (sheet != TileAtlas::Still)
+			chunk.moving.push_back(i);
+	}
+	if (software)
+		paintImage(chunk, cx, cy);
+	else
+		makeQuads(chunk, cx, cy);
+	if (added)
+		layers[static_cast<size_t>(layer)]->appendChildNode(chunk.node);
+}
+
+void MapLayerNode::paintTile(QPainter& painter, short id, int index) const
+{
+	const TileAtlas::Sheet sheet = TileAtlas::sheet(id);
+	const int frame = TileAtlas::frame(sheet, waterFrame, tileFrame);
+	const QRect dest((index % MapLayerView::ChunkSize) * m_paintCell, (index / MapLayerView::ChunkSize) * m_paintCell,
+		m_paintCell, m_paintCell);
+	painter.drawImage(dest, m_darkened ? m_atlas->darkImage(sheet, frame) : m_atlas->image(sheet, frame), m_atlas->rect(id));
+}
+
+// software: the chunk as an image
+void MapLayerNode::paintImage(Chunk& chunk, int cx, int cy)
+{
+	const int tile_size = m_atlas->tileSize();
+	const int w = std::min(MapLayerView::ChunkSize, cells.width() - cx * MapLayerView::ChunkSize);
+	const int h = std::min(MapLayerView::ChunkSize, cells.height() - cy * MapLayerView::ChunkSize);
+	chunk.pixels = QImage(w * m_paintCell, h * m_paintCell, QImage::Format_ARGB32_Premultiplied);
+	chunk.pixels.fill(Qt::transparent);
+	QPainter painter(&chunk.pixels);
+	for (int i = 0; i < CellsPerChunk; i++) {
+		const short id = chunk.ids[static_cast<size_t>(i)];
+		if (!m_atlas->isEmpty(id))
+			paintTile(painter, id, i);
+	}
+	painter.end();
+	const bool added = !chunk.image;
+	if (added) {
+		chunk.image = m_window->createImageNode();
+		chunk.image->setFiltering(QSGTexture::Nearest);
+		chunk.image->setOwnsTexture(true);
+	}
+	chunk.image->setTexture(m_window->createTextureFromImage(chunk.pixels));
+	chunk.image->setRect(QRectF(cx * MapLayerView::ChunkSize * tile_size, cy * MapLayerView::ChunkSize * tile_size,
+		w * tile_size, h * tile_size));
+	chunk.image->setSourceRect(QRectF(chunk.pixels.rect()));
+	if (added)
+		chunk.node->appendChildNode(chunk.image);
+}
+
+// a quad per tile, in the sheet of its tile
+void MapLayerNode::makeQuads(Chunk& chunk, int cx, int cy)
+{
+	const int tile_size = m_atlas->tileSize();
+	std::array<int, TileAtlas::SheetCount> quads{};
+	for (short id : chunk.ids)
+		if (!m_atlas->isEmpty(id))
+			quads[TileAtlas::sheet(id)]++;
+	for (int s = 0; s < TileAtlas::SheetCount; s++) {
+		const auto sheet = static_cast<TileAtlas::Sheet>(s);
+		QSGGeometryNode*& node = chunk.sheets[static_cast<size_t>(s)];
+		const int count = quads[static_cast<size_t>(s)];
+		if (count == 0) {
+			delete node;
+			node = nullptr;
+			continue;
+		}
+		const bool added = !node;
+		if (added) {
+			node = new QSGGeometryNode();
+			auto* geometry = new QSGGeometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), 0, 0, QSGGeometry::UnsignedShortType);
+			geometry->setDrawingMode(QSGGeometry::DrawTriangles);
+			node->setGeometry(geometry);
+			node->setFlag(QSGNode::OwnsGeometry);
+			auto* material = new QSGTextureMaterial();
+			// pixel art: no smoothing, no mipmaps
+			material->setFiltering(QSGTexture::Nearest);
+			material->setMipmapFiltering(QSGTexture::None);
+			node->setMaterial(material);
+			node->setFlag(QSGNode::OwnsMaterial);
+		}
+		QSGGeometry* geometry = node->geometry();
+		geometry->allocate(count * 4, count * 6);
+		QSGGeometry::TexturedPoint2D* vertices = geometry->vertexDataAsTexturedPoint2D();
+		quint16* indices = geometry->indexDataAsUShort();
+		int quad = 0;
+		for (int i = 0; i < CellsPerChunk; i++) {
+			const short id = chunk.ids[static_cast<size_t>(i)];
+			if (m_atlas->isEmpty(id) || TileAtlas::sheet(id) != sheet)
+				continue;
+			const float x = static_cast<float>((cx * MapLayerView::ChunkSize + i % MapLayerView::ChunkSize) * tile_size);
+			const float y = static_cast<float>((cy * MapLayerView::ChunkSize + i / MapLayerView::ChunkSize) * tile_size);
+			const float size = static_cast<float>(tile_size);
+			const QRectF t = m_atlas->textureRect(id);
+			QSGGeometry::TexturedPoint2D* v = vertices + quad * 4;
+			v[0].set(x, y, static_cast<float>(t.left()), static_cast<float>(t.top()));
+			v[1].set(x + size, y, static_cast<float>(t.right()), static_cast<float>(t.top()));
+			v[2].set(x, y + size, static_cast<float>(t.left()), static_cast<float>(t.bottom()));
+			v[3].set(x + size, y + size, static_cast<float>(t.right()), static_cast<float>(t.bottom()));
+			quint16* index = indices + quad * 6;
+			const auto base = static_cast<quint16>(quad * 4);
+			index[0] = base;
+			index[1] = static_cast<quint16>(base + 1);
+			index[2] = static_cast<quint16>(base + 2);
+			index[3] = static_cast<quint16>(base + 2);
+			index[4] = static_cast<quint16>(base + 1);
+			index[5] = static_cast<quint16>(base + 3);
+			quad++;
+		}
+		static_cast<QSGTextureMaterial*>(node->material())->setTexture(texture(sheet));
+		if (added)
+			chunk.node->appendChildNode(node);
+		else
+			node->markDirty(QSGNode::DirtyGeometry | QSGNode::DirtyMaterial);
+	}
+}
+
+// the texture of a sheet in the frame shown
+QSGTexture* MapLayerNode::texture(TileAtlas::Sheet sheet) const
+{
+	return m_textures[static_cast<size_t>(sheet)][static_cast<size_t>(TileAtlas::frame(sheet, waterFrame, tileFrame))].get();
+}
+
+void MapLayerNode::showFrame(Chunk& chunk, bool repaint)
+{
+	const bool water = chunk.water && chunk.waterFrame != waterFrame;
+	const bool tiles = chunk.animated && chunk.tileFrame != tileFrame;
+	if (!water && !tiles)
+		return;
+	if (software) {
+		if (!repaint)
+			return;
+		// only the cells that move, each painted whole again
+		QPainter painter(&chunk.pixels);
+		painter.setCompositionMode(QPainter::CompositionMode_Source);
+		for (int i : chunk.moving)
+			paintTile(painter, chunk.ids[static_cast<size_t>(i)], i);
+		painter.end();
+		chunk.image->setTexture(m_window->createTextureFromImage(chunk.pixels));
+	} else {
+		// the same quads on the image of another frame
+		for (const TileAtlas::Sheet sheet : {TileAtlas::Water, TileAtlas::Animated}) {
+			QSGGeometryNode* node = chunk.sheets[static_cast<size_t>(sheet)];
+			if (!node)
+				continue;
+			static_cast<QSGTextureMaterial*>(node->material())->setTexture(texture(sheet));
+			node->markDirty(QSGNode::DirtyMaterial);
+		}
+	}
+	chunk.waterFrame = waterFrame;
+	chunk.tileFrame = tileFrame;
 }
 
 }
@@ -225,36 +435,6 @@ void MapLayerView::setDarkened(bool darkened)
 	m_darkened = darkened;
 	update();
 	emit darkenedChanged();
-}
-
-QImage MapLayerView::darken(const QImage& image)
-{
-	// premultiplied, the colour halved stays within the alpha
-	QImage dark = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-	for (int y = 0; y < dark.height(); y++) {
-		auto* line = reinterpret_cast<QRgb*>(dark.scanLine(y));
-		for (int x = 0; x < dark.width(); x++)
-			line[x] = (line[x] & 0xff000000u) | ((line[x] >> 1) & 0x007f7f7fu);
-	}
-	return dark;
-}
-
-const QImage& MapLayerView::sheetImage(TileAtlas::Sheet sheet, int frame)
-{
-	if (!m_darkened)
-		return m_atlas->image(sheet, frame);
-	if (m_darkAtlas.lock() != m_atlas) {
-		// kept while the atlas is the same: their textures are shared
-		// (MapTextureCache), and a layer is darkened again and again
-		for (int s = 0; s < TileAtlas::SheetCount; s++) {
-			auto& images = m_darkImages[static_cast<size_t>(s)];
-			images.clear();
-			for (int f = 0; f < TileAtlas::frameCount(static_cast<TileAtlas::Sheet>(s)); f++)
-				images.push_back(darken(m_atlas->image(static_cast<TileAtlas::Sheet>(s), f)));
-		}
-		m_darkAtlas = m_atlas;
-	}
-	return m_darkImages[static_cast<size_t>(sheet)][static_cast<size_t>(frame)];
 }
 
 int MapLayerView::chipsetId() const
@@ -503,7 +683,8 @@ void MapLayerView::onTick()
 	const bool shown = (water != m_waterFrame && m_showsWater) || (tiles != m_tileFrame && m_showsAnimated);
 	m_waterFrame = water;
 	m_tileFrame = tiles;
-	if (shown)
+	// a map in a tab behind asks for no frame: it has this one once shown
+	if (shown && isVisible())
 		update();
 }
 
@@ -519,6 +700,8 @@ void MapLayerView::itemChange(ItemChange change, const ItemChangeData& value)
 		watchViewport();
 	} else if (change == ItemParentHasChanged) {
 		watchViewport();
+	} else if (change == ItemVisibleHasChanged && value.boolValue) {
+		update();
 	}
 	QQuickItem::itemChange(change, value);
 }
@@ -527,6 +710,17 @@ void MapLayerView::geometryChange(const QRectF& new_geometry, const QRectF& old_
 {
 	QQuickItem::geometryChange(new_geometry, old_geometry);
 	update();
+}
+
+std::vector<short> MapLayerView::chunkTiles(int layer, int cx, int cy) const
+{
+	std::vector<short> ids(CellsPerChunk, short(-1));
+	const int w = std::min(ChunkSize, m_cells.width() - cx * ChunkSize);
+	const int h = std::min(ChunkSize, m_cells.height() - cy * ChunkSize);
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++)
+			ids[static_cast<size_t>(y * ChunkSize + x)] = tileAt(layer, cx * ChunkSize + x, cy * ChunkSize + y);
+	return ids;
 }
 
 QSGNode* MapLayerView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
@@ -542,46 +736,16 @@ QSGNode* MapLayerView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 		return nullptr;
 	}
 	if (!root) {
-		root = new MapLayerNode();
-		// no custom geometry there: an image per chunk
-		root->software = !QSGRendererInterface::isApiRhiBased(window()->rendererInterface()->graphicsApi());
+		root = new MapLayerNode(window());
 		m_reset = true;
 	}
-	const TileAtlas& atlas = *m_atlas;
-	const int tile_size = atlas.tileSize();
 	const qreal dpr = window()->effectiveDevicePixelRatio();
-
-	// the textures of the atlas, one per sheet and frame; darkened, the
-	// chunks are made again with others (or painted again in software)
-	if (root->atlas != m_atlas || root->darkened != m_darkened) {
-		root->clearTextures();
-		root->atlas = m_atlas;
-		root->darkened = m_darkened;
-		if (!root->software)
-			for (int s = 0; s < TileAtlas::SheetCount; s++)
-				for (int frame = 0; frame < TileAtlas::frameCount(static_cast<TileAtlas::Sheet>(s)); frame++) {
-					root->textures[static_cast<size_t>(s)].push_back(
-						MapTextureCache::texture(window(), sheetImage(static_cast<TileAtlas::Sheet>(s), frame)));
-				}
-		m_reset = true;
-	}
-	auto paint = [&](QPainter& painter, short id, int index) {
-		const TileAtlas::Sheet sheet = TileAtlas::sheet(id);
-		paintTile(painter, sheetImage(sheet, TileAtlas::frame(sheet, m_waterFrame, m_tileFrame)), atlas.rect(id), index, root->paintCell);
-	};
-	if (root->software) {
-		// painted at the pixels shown, a power of two below the tile's: a
-		// map seen whole needs no more
-		int cell = tile_size;
-		const qreal shown = tile_size * m_zoom * dpr;
-		while (cell % 2 == 0 && cell / 2 >= shown)
-			cell /= 2;
-		if (cell != root->paintCell) {
-			root->paintCell = cell;
-			m_reset = true;
-		}
-	}
-	if (m_reset || root->cells != m_cells) {
+	root->waterFrame = m_waterFrame;
+	root->tileFrame = m_tileFrame;
+	// other tiles, or other pixels of them: the chunks are made again
+	const bool other_tiles = root->setTiles(m_atlas, m_darkened);
+	const bool other_pixels = root->setShownPixels(m_atlas->tileSize() * m_zoom * dpr);
+	if (m_reset || other_tiles || other_pixels || root->cells != m_cells) {
 		root->resetChunks(m_cells);
 		m_reset = false;
 		m_compareAll = true;
@@ -597,211 +761,55 @@ QSGNode* MapLayerView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 	// the chunks in sight; those next to them are kept for a scroll back
 	const QRectF visible = clipRect();
 	const qreal chunk_pixels = ChunkSize * cellSize();
-	const bool any = visible.width() > 0 && visible.height() > 0;
-	const int cx1 = any ? std::max(0, static_cast<int>(std::floor(visible.left() / chunk_pixels))) : 0;
-	const int cy1 = any ? std::max(0, static_cast<int>(std::floor(visible.top() / chunk_pixels))) : 0;
-	const int cx2 = any ? std::min(root->columns - 1, static_cast<int>(std::ceil(visible.right() / chunk_pixels)) - 1) : -1;
-	const int cy2 = any ? std::min(root->rows - 1, static_cast<int>(std::ceil(visible.bottom() / chunk_pixels)) - 1) : -1;
-
-	auto chunkIds = [&](int layer, int cx, int cy) {
-		std::vector<short> ids(CellsPerChunk, short(-1));
-		const int w = std::min(ChunkSize, m_cells.width() - cx * ChunkSize);
-		const int h = std::min(ChunkSize, m_cells.height() - cy * ChunkSize);
-		for (int y = 0; y < h; y++)
-			for (int x = 0; x < w; x++)
-				ids[static_cast<size_t>(y * ChunkSize + x)] = tileAt(layer, cx * ChunkSize + x, cy * ChunkSize + y);
-		return ids;
-	};
-
-	auto build = [&](Chunk& chunk, int layer, int cx, int cy) {
-		// a chunk joins the tree complete: the software renderer places the
-		// nodes as they are added, from the state of their parent
-		const bool added_chunk = !chunk.node;
-		if (added_chunk)
-			chunk.node = new QSGNode();
-		chunk.water = false;
-		chunk.animated = false;
-		chunk.moving.clear();
-		chunk.waterFrame = m_waterFrame;
-		chunk.tileFrame = m_tileFrame;
-		for (int i = 0; i < CellsPerChunk; i++) {
-			const short id = chunk.ids[static_cast<size_t>(i)];
-			if (atlas.isEmpty(id))
-				continue;
-			const TileAtlas::Sheet sheet = TileAtlas::sheet(id);
-			chunk.water = chunk.water || sheet == TileAtlas::Water;
-			chunk.animated = chunk.animated || sheet == TileAtlas::Animated;
-			if (isMoving(sheet))
-				chunk.moving.push_back(i);
-		}
-		const QPoint first(cx * ChunkSize * tile_size, cy * ChunkSize * tile_size);
-
-		if (root->software) {
-			const int cell = root->paintCell;
-			const int w = std::min(ChunkSize, m_cells.width() - cx * ChunkSize);
-			const int h = std::min(ChunkSize, m_cells.height() - cy * ChunkSize);
-			chunk.pixels = QImage(w * cell, h * cell, QImage::Format_ARGB32_Premultiplied);
-			chunk.pixels.fill(Qt::transparent);
-			QPainter painter(&chunk.pixels);
-			for (int i = 0; i < CellsPerChunk; i++) {
-				const short id = chunk.ids[static_cast<size_t>(i)];
-				if (!atlas.isEmpty(id))
-					paint(painter, id, i);
-			}
-			painter.end();
-			const bool added = !chunk.image;
-			if (added) {
-				chunk.image = window()->createImageNode();
-				chunk.image->setFiltering(QSGTexture::Nearest);
-				chunk.image->setOwnsTexture(true);
-			}
-			chunk.image->setTexture(window()->createTextureFromImage(chunk.pixels));
-			chunk.image->setRect(QRectF(first, QSizeF(w * tile_size, h * tile_size)));
-			chunk.image->setSourceRect(QRectF(chunk.pixels.rect()));
-			if (added)
-				chunk.node->appendChildNode(chunk.image);
-		} else {
-			// a quad per tile, in the sheet of its tile
-			std::array<int, TileAtlas::SheetCount> quads{};
-			for (short id : chunk.ids)
-				if (!atlas.isEmpty(id))
-					quads[TileAtlas::sheet(id)]++;
-			for (int s = 0; s < TileAtlas::SheetCount; s++) {
-				const auto sheet = static_cast<TileAtlas::Sheet>(s);
-				QSGGeometryNode*& node = chunk.sheets[static_cast<size_t>(s)];
-				const int count = quads[static_cast<size_t>(s)];
-				if (count == 0) {
-					delete node;
-					node = nullptr;
-					continue;
-				}
-				const bool added = !node;
-				if (added) {
-					node = new QSGGeometryNode();
-					auto* geometry = new QSGGeometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), 0, 0, QSGGeometry::UnsignedShortType);
-					geometry->setDrawingMode(QSGGeometry::DrawTriangles);
-					node->setGeometry(geometry);
-					node->setFlag(QSGNode::OwnsGeometry);
-					auto* material = new QSGTextureMaterial();
-					// pixel art: no smoothing, no mipmaps
-					material->setFiltering(QSGTexture::Nearest);
-					material->setMipmapFiltering(QSGTexture::None);
-					node->setMaterial(material);
-					node->setFlag(QSGNode::OwnsMaterial);
-				}
-				QSGGeometry* geometry = node->geometry();
-				geometry->allocate(count * 4, count * 6);
-				QSGGeometry::TexturedPoint2D* vertices = geometry->vertexDataAsTexturedPoint2D();
-				quint16* indices = geometry->indexDataAsUShort();
-				int quad = 0;
-				for (int i = 0; i < CellsPerChunk; i++) {
-					const short id = chunk.ids[static_cast<size_t>(i)];
-					if (atlas.isEmpty(id) || TileAtlas::sheet(id) != sheet)
-						continue;
-					const float x = static_cast<float>(first.x() + (i % ChunkSize) * tile_size);
-					const float y = static_cast<float>(first.y() + (i / ChunkSize) * tile_size);
-					const float size = static_cast<float>(tile_size);
-					const QRectF t = atlas.textureRect(id);
-					QSGGeometry::TexturedPoint2D* v = vertices + quad * 4;
-					v[0].set(x, y, static_cast<float>(t.left()), static_cast<float>(t.top()));
-					v[1].set(x + size, y, static_cast<float>(t.right()), static_cast<float>(t.top()));
-					v[2].set(x, y + size, static_cast<float>(t.left()), static_cast<float>(t.bottom()));
-					v[3].set(x + size, y + size, static_cast<float>(t.right()), static_cast<float>(t.bottom()));
-					quint16* index = indices + quad * 6;
-					const auto base = static_cast<quint16>(quad * 4);
-					index[0] = base;
-					index[1] = static_cast<quint16>(base + 1);
-					index[2] = static_cast<quint16>(base + 2);
-					index[3] = static_cast<quint16>(base + 2);
-					index[4] = static_cast<quint16>(base + 1);
-					index[5] = static_cast<quint16>(base + 3);
-					quad++;
-				}
-				auto* material = static_cast<QSGTextureMaterial*>(node->material());
-				material->setTexture(root->textures[static_cast<size_t>(s)][static_cast<size_t>(TileAtlas::frame(sheet, m_waterFrame, m_tileFrame))].get());
-				if (added)
-					chunk.node->appendChildNode(node);
-				else
-					node->markDirty(QSGNode::DirtyGeometry | QSGNode::DirtyMaterial);
-			}
-		}
-		if (added_chunk)
-			root->layers[static_cast<size_t>(layer)]->appendChildNode(chunk.node);
-	};
+	QRect in_sight;
+	if (visible.width() > 0 && visible.height() > 0)
+		in_sight = QRect(QPoint(static_cast<int>(std::floor(visible.left() / chunk_pixels)), static_cast<int>(std::floor(visible.top() / chunk_pixels))),
+			QPoint(static_cast<int>(std::ceil(visible.right() / chunk_pixels)) - 1, static_cast<int>(std::ceil(visible.bottom() / chunk_pixels)) - 1))
+			& QRect(0, 0, root->columns, root->rows);
+	const QRect near = in_sight.isEmpty() ? QRect() : in_sight.adjusted(-1, -1, 1, 1);
 
 	// the layers drawn: the grid has one
-	std::array<bool, 2> drawn = {gridMode() || (m_layers & Lower), !gridMode() && (m_layers & Upper)};
+	const std::array<bool, 2> drawn = {gridMode() || (m_layers & Lower), !gridMode() && (m_layers & Upper)};
 	size_t moving_cells = 0;
+	m_showsWater = false;
+	m_showsAnimated = false;
 	for (int layer = 0; layer < 2; layer++) {
 		auto& chunks = root->chunks[static_cast<size_t>(layer)];
 		for (int i = 0; i < static_cast<int>(chunks.size()); i++) {
 			Chunk& chunk = chunks[static_cast<size_t>(i)];
-			const int cx = i % root->columns;
-			const int cy = i / root->columns;
-			const bool in_sight = drawn[static_cast<size_t>(layer)] && cx >= cx1 && cx <= cx2 && cy >= cy1 && cy <= cy2;
-			const bool near = drawn[static_cast<size_t>(layer)] && cx >= cx1 - 1 && cx <= cx2 + 1 && cy >= cy1 - 1 && cy <= cy2 + 1;
-			if (chunk.node && !near) {
-				delete chunk.node;
-				chunk = Chunk();
+			const QPoint at(i % root->columns, i / root->columns);
+			if (!drawn[static_cast<size_t>(layer)] || !near.contains(at)) {
+				if (chunk.node) {
+					delete chunk.node;
+					chunk = Chunk();
+				}
 				continue;
 			}
-			bool make = false;
-			if (!chunk.node && in_sight) {
-				chunk.ids = chunkIds(layer, cx, cy);
-				make = true;
-			} else if (chunk.node && (m_compareAll || m_changed[layer].contains(i))) {
+			if (!chunk.node) {
+				if (!in_sight.contains(at))
+					continue;
+				chunk.ids = chunkTiles(layer, at.x(), at.y());
+				root->build(chunk, layer, at.x(), at.y());
+			} else if (m_compareAll || m_changed[layer].contains(i)) {
 				// a change can leave the tiles of a chunk as they were (a
 				// stroke committed, cells next to it)
-				std::vector<short> ids = chunkIds(layer, cx, cy);
-				make = ids != chunk.ids;
-				if (make)
+				std::vector<short> ids = chunkTiles(layer, at.x(), at.y());
+				if (ids != chunk.ids) {
 					chunk.ids = std::move(ids);
+					root->build(chunk, layer, at.x(), at.y());
+				}
 			}
-			if (make)
-				build(chunk, layer, cx, cy);
-			if (chunk.node)
-				moving_cells += chunk.moving.size();
+			moving_cells += chunk.moving.size();
+			m_showsWater = m_showsWater || chunk.water;
+			m_showsAnimated = m_showsAnimated || chunk.animated;
 		}
 		m_changed[layer].clear();
 	}
 	m_compareAll = false;
 
-	// the frames of the water and of the animated tiles
-	m_showsWater = false;
-	m_showsAnimated = false;
 	for (auto& chunks : root->chunks)
-		for (Chunk& chunk : chunks) {
-			if (!chunk.node)
-				continue;
-			m_showsWater = m_showsWater || chunk.water;
-			m_showsAnimated = m_showsAnimated || chunk.animated;
-			const bool water = chunk.water && chunk.waterFrame != m_waterFrame;
-			const bool tiles = chunk.animated && chunk.tileFrame != m_tileFrame;
-			if (!water && !tiles)
-				continue;
-			if (root->software) {
-				if (moving_cells > MaxMovingCells)
-					continue;
-				// only the cells that move, each painted whole again
-				QPainter painter(&chunk.pixels);
-				painter.setCompositionMode(QPainter::CompositionMode_Source);
-				for (int i : chunk.moving)
-					paint(painter, chunk.ids[static_cast<size_t>(i)], i);
-				painter.end();
-				chunk.image->setTexture(window()->createTextureFromImage(chunk.pixels));
-			} else {
-				// the same quads on the image of another frame
-				for (int s = TileAtlas::Water; s <= TileAtlas::Animated; s++) {
-					QSGGeometryNode* node = chunk.sheets[static_cast<size_t>(s)];
-					if (!node)
-						continue;
-					const int frame = TileAtlas::frame(static_cast<TileAtlas::Sheet>(s), m_waterFrame, m_tileFrame);
-					static_cast<QSGTextureMaterial*>(node->material())->setTexture(root->textures[static_cast<size_t>(s)][static_cast<size_t>(frame)].get());
-					node->markDirty(QSGNode::DirtyMaterial);
-				}
-			}
-			chunk.waterFrame = m_waterFrame;
-			chunk.tileFrame = m_tileFrame;
-		}
+		for (Chunk& chunk : chunks)
+			if (chunk.node)
+				root->showFrame(chunk, moving_cells <= MaxMovingCells);
 	return root;
 }

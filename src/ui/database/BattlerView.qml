@@ -93,7 +93,7 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 2
         visible: sprite.visible && sprite.filename !== "" && !sprite.loaded
-        text: sprite.filename
+        text: Ez.Editor.shownName(sprite.filename)
         color: Ez.Metrics.mutedTextColor
         wrapMode: Text.Wrap
         elide: Text.ElideRight

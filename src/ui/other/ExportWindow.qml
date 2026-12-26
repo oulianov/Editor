@@ -326,6 +326,8 @@ Ez.DialogWindow {
         to: Math.max(1, root.controller.progressMaximum)
         value: root.controller.progress
         indeterminate: root.controller.busy && root.controller.progressMaximum === 0
+        // its place kept: empty, it is a line against the buttons
+        opacity: root.controller.busy || root.controller.progress > 0 ? 1 : 0
         Layout.fillWidth: true
     }
     RowLayout {

@@ -19,6 +19,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 #include <lcf/rpg/eventcommand.h>
 
 /** The parameters of an event command, whatever their count */
@@ -26,6 +27,25 @@ namespace CommandAccess {
 	/** The parameter at index, fallback when the command has less */
 	inline int32_t param(const lcf::rpg::EventCommand& command, std::size_t index, int32_t fallback = 0) {
 		return index < command.parameters.size() ? command.parameters[index] : fallback;
+	}
+
+	/** All the parameters, to change their count */
+	inline std::vector<int32_t> params(const lcf::rpg::EventCommand& command) {
+		return {command.parameters.begin(), command.parameters.end()};
+	}
+
+	inline void setParams(lcf::rpg::EventCommand& command, const std::vector<int32_t>& parameters) {
+		command.parameters = lcf::DBArray<int32_t>(parameters.begin(), parameters.end());
+	}
+
+	/** Writes the parameter at index; zeros before it when the command has less */
+	inline void setParam(lcf::rpg::EventCommand& command, std::size_t index, int32_t value) {
+		if (index >= command.parameters.size()) {
+			auto parameters = params(command);
+			parameters.resize(index + 1, 0);
+			setParams(command, parameters);
+		}
+		command.parameters[index] = value;
 	}
 
 	/** The 4 bits of slot, from the lowest: a mode of the Maniac Patch */

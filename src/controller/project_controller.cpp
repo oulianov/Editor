@@ -25,8 +25,8 @@
 #include <vector>
 #include "core.h"
 #include "defines.h"
-#include "dialog_service.h"
-#include "edit_locks.h"
+#include "common/dialog_service.h"
+#include "common/edit_locks.h"
 #include "common/dbstring.h"
 #include "common/editor_settings.h"
 #include "common/image_loader.h"
@@ -969,10 +969,16 @@ void ProjectController::saveEditedDatabase()
 	if (live.database() == project->savedDatabase()) {
 		return;
 	}
-	ProjectData copy = live;
-	lcf::rpg::Database base = project->savedDatabase();
 	const DatabaseApply::File file = databaseFile();
-	const auto result = DatabaseApply::apply(live, copy, base, file, DialogService::instance(), this);
+	DatabaseApply::Result result;
+	if (!file.isStale()) {
+		// edited in place: nothing to merge, nothing to copy
+		result = DatabaseApply::save(file);
+	} else {
+		ProjectData copy = live;
+		lcf::rpg::Database base = project->savedDatabase();
+		result = DatabaseApply::apply(live, copy, base, file, DialogService::instance(), this);
+	}
 	switch (result.status) {
 		case DatabaseApply::Status::Applied:
 		case DatabaseApply::Status::Cancelled:

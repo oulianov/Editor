@@ -687,48 +687,67 @@ Ez.DialogWindow {
             // the fonts the Player draws with, in the Font folder of the game
             Ez.Section {
                 title: qsTr("Fonts")
-                Ez.Form {
+                // a column each for the names, the files and the buttons
+                GridLayout {
+                    columns: 4
+                    rowSpacing: Ez.Metrics.rowSpacing
+                    columnSpacing: Ez.Metrics.columnSpacing
+                    Layout.fillWidth: true
+
                     Repeater {
                         model: 2
-                        delegate: RowLayout {
-                            id: fontRow
+                        delegate: Ez.FormLabel {
                             required property int index
-                            spacing: Ez.Metrics.columnSpacing
-                            Layout.columnSpan: 2
+                            text: qsTr("Font %1").arg(index + 1)
+                            Layout.row: index
+                            Layout.column: 0
+                        }
+                    }
+                    Repeater {
+                        model: 2
+                        delegate: Ez.Label {
+                            required property int index
+                            objectName: "labelPlayerFont" + (index + 1)
+                            text: { root.fontRevision; return root.settings.playerFontText(index) }
+                            elide: Text.ElideMiddle
+                            Layout.row: index
+                            Layout.column: 1
                             Layout.fillWidth: true
-
-                            Ez.FormLabel {
-                                text: qsTr("Font %1").arg(fontRow.index + 1)
+                            HoverHandler {
+                                id: fontHover
                             }
-                            Ez.Label {
-                                objectName: "labelPlayerFont" + (fontRow.index + 1)
-                                text: { root.fontRevision; return root.settings.playerFontText(fontRow.index) }
-                                elide: Text.ElideMiddle
-                                Layout.fillWidth: true
-                                HoverHandler {
-                                    id: fontHover
-                                }
-                                Controls.ToolTip.visible: fontHover.hovered
-                                Controls.ToolTip.text: qsTr("Font/%1 of the game (.ttf, .otf, .fon...), else a font of the Player")
-                                    .arg(fontRow.index === 0 ? "Font" : "Font2")
+                            Controls.ToolTip.visible: fontHover.hovered
+                            Controls.ToolTip.text: qsTr("Font/%1 of the game (.ttf, .otf, .fon...), else a font of the Player")
+                                .arg(index === 0 ? "Font" : "Font2")
+                        }
+                    }
+                    Repeater {
+                        model: 2
+                        delegate: Ez.Button {
+                            required property int index
+                            objectName: "pushPlayerFont" + (index + 1)
+                            text: qsTr("Choose...")
+                            Layout.row: index
+                            Layout.column: 2
+                            Controls.ToolTip.visible: hovered
+                            Controls.ToolTip.text: qsTr("Copied in the Font folder of the game on OK")
+                            onClicked: {
+                                fontDialog.font = index
+                                fontDialog.open()
                             }
-                            Ez.Button {
-                                objectName: "pushPlayerFont" + (fontRow.index + 1)
-                                text: qsTr("Choose...")
-                                Controls.ToolTip.visible: hovered
-                                Controls.ToolTip.text: qsTr("Copied in the Font folder of the game on OK")
-                                onClicked: {
-                                    fontDialog.font = fontRow.index
-                                    fontDialog.open()
-                                }
-                            }
-                            Ez.Button {
-                                objectName: "pushPlayerFontBuiltin" + (fontRow.index + 1)
-                                text: qsTr("Built-in")
-                                Controls.ToolTip.visible: hovered
-                                Controls.ToolTip.text: qsTr("The Player's own font; the game's font file goes to the trash on OK")
-                                onClicked: root.settings.useBuiltinPlayerFont(fontRow.index)
-                            }
+                        }
+                    }
+                    Repeater {
+                        model: 2
+                        delegate: Ez.Button {
+                            required property int index
+                            objectName: "pushPlayerFontBuiltin" + (index + 1)
+                            text: qsTr("Built-in")
+                            Layout.row: index
+                            Layout.column: 3
+                            Controls.ToolTip.visible: hovered
+                            Controls.ToolTip.text: qsTr("The Player's own font; the game's font file goes to the trash on OK")
+                            onClicked: root.settings.useBuiltinPlayerFont(index)
                         }
                     }
                 }

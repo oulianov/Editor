@@ -43,6 +43,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     Ez.Section {
         title: qsTr("Actor")
@@ -76,8 +79,5 @@ ColumnLayout {
             ids: ["fileName", "fileIndex"]
             names: ({ fileName: "faceManiacFile", fileIndex: "faceManiacIndex" })
         }
-    }
-    Item {
-        Layout.fillHeight: true
     }
 }

@@ -23,6 +23,9 @@ RowLayout {
 
     spacing: 2 * Ez.Metrics.columnSpacing
     Layout.fillWidth: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     /** The radio buttons of a choice in a column */
     component Radios: ColumnLayout {
@@ -153,6 +156,7 @@ RowLayout {
 
         Ez.Section {
             title: qsTr("Option")
+            Layout.fillHeight: true
             CommandField {
                 session: root.session
                 fieldId: "firstStrike"
@@ -164,9 +168,6 @@ RowLayout {
                 name: "encounterNoFlash"
                 visible: revision >= 0 && session.isShown(fieldId)
             }
-        }
-        Item {
-            Layout.fillHeight: true
         }
     }
 
@@ -184,6 +185,8 @@ RowLayout {
         }
         Ez.Section {
             title: qsTr("Defeat Handler")
+            // the last section of the column goes down to the bottom of the other column
+            Layout.fillHeight: !battleConditions.visible
             Radios {
                 fieldId: "defeat"
                 name: "encounterDefeat"
@@ -191,7 +194,9 @@ RowLayout {
             }
         }
         Ez.Section {
+            id: battleConditions
             title: qsTr("Special Battle Conditions")
+            Layout.fillHeight: true
             // RPG Maker 2003's battles: in a 2000 game hidden when the Editor
             // Settings hide what the game does not run, unless the command has one
             visible: Ez.Origins.shown("engine2003") || (root.revision >= 0 && root.session.isSet("condition"))
@@ -200,9 +205,6 @@ RowLayout {
                 name: "encounterCondition"
                 values: [0, 1, 2, 3, 4]
             }
-        }
-        Item {
-            Layout.fillHeight: true
         }
     }
 }

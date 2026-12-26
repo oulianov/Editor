@@ -109,8 +109,15 @@ void ProjectWatcher::acknowledge(const QString& path, const Stamp& stamp) {
 		return;
 	}
 	qCDebug(lcReload).noquote() << "version of the Editor:" << info.fileName();
+	const Stamp before = m_stamps.value(info.fileName());
 	m_stamps[info.fileName()] = stamp;
-	// a file replaced by a rename is no longer watched
+	// a file replaced by a rename is no longer watched: watched again. The
+	// same file (its id, where the system gives one) still is: watching it
+	// again waits for the system's file events on macOS, up to a second
+	const bool same_file = stamp.file_id != 0 && before.exists && before.file_id == stamp.file_id;
+	if (same_file && m_watched.contains(info.absoluteFilePath())) {
+		return;
+	}
 	m_watcher.removePath(info.absoluteFilePath());
 	m_watcher.addPath(info.absoluteFilePath());
 	m_watched.insert(info.absoluteFilePath());

@@ -18,14 +18,13 @@
 #include "qml_host.h"
 #include "common/editor_settings.h"
 #include "common/logging.h"
-#include "controller/edit_locks.h"
+#include "common/edit_locks.h"
 #include "controller/workspace_store.h"
-#include "ui/shell/qml_engine.h"
+#include "qmlbinding/qml_engine.h"
 
 #include <QCoreApplication>
 #include <QEventLoop>
 #include <QGuiApplication>
-#include <QHash>
 #include <QPointer>
 #include <QQmlApplicationEngine>
 #include <QQmlComponent>
@@ -212,15 +211,18 @@ QVariant QmlHost::result(QObject* window, const char* name) {
 }
 
 QQuickWindow* QmlHost::help(QWindow* over, const QString& topic) {
-	static QHash<QWindow*, QPointer<QQuickWindow>> guides;
-	QPointer<QQuickWindow>& guide = guides[over];
-	if (guide && guide->isVisible()) {
-		guide->setProperty("topic", topic);
-		guide->raise();
-		guide->requestActivate();
-		return guide;
+	static QList<QPointer<QQuickWindow>> guides;
+	guides.removeAll(nullptr);
+	for (const auto& guide : std::as_const(guides)) {
+		if (guide->isVisible() && guide->transientParent() == over) {
+			guide->setProperty("topic", topic);
+			guide->raise();
+			guide->requestActivate();
+			return guide;
+		}
 	}
-	guide = open(QStringLiteral("HelpWindow"), over, {{QStringLiteral("topic"), topic}});
+	QQuickWindow* guide = open(QStringLiteral("HelpWindow"), over, {{QStringLiteral("topic"), topic}});
+	guides.append(guide);
 	return guide;
 }
 
@@ -232,6 +234,14 @@ QList<QQuickWindow*> QmlHost::windows() {
 		}
 	}
 	return shown;
+}
+
+void QmlHost::deleteAll() {
+	const auto windows = opened();
+	opened().clear();
+	for (auto it = windows.crbegin(); it != windows.crend(); ++it) {
+		delete it->data();
+	}
 }
 
 QQuickWindow* QmlHost::frontWindow() {

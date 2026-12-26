@@ -68,7 +68,7 @@ Ez.DialogWindow {
             Ez.TextField {
                 objectName: "lineSound"
                 readOnly: true
-                text: root.se.name ?? ""
+                text: Ez.Editor.shownName(root.se.name ?? "")
                 Layout.fillWidth: true
                 Layout.minimumWidth: 140 + buttonsWidth
                 buttons: Ez.FieldButton {

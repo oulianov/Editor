@@ -20,7 +20,7 @@
 #include <QPointer>
 #include <QWindow>
 #include <functional>
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "controller/shell_dialogs.h"
 
 /**

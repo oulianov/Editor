@@ -32,7 +32,7 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <algorithm>
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #if defined(Q_OS_WIN)
 #include <windows.h>
 #else

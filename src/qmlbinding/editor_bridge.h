@@ -129,6 +129,10 @@ public:
 	Q_INVOKABLE QString localPath(const QUrl& file) const;
 	/** A path as a URL for the file dialogs */
 	Q_INVOKABLE QUrl url(const QString& path) const;
+	/** A file name of the data ("heroes\Alex") as it is shown (FileFinder::ShownName) */
+	Q_INVOKABLE QString shownName(const QString& name) const;
+	/** The file name of the data for one typed (FileFinder::StoredName) */
+	Q_INVOKABLE QString storedName(const QString& text) const;
 	/** The guide, as HTML (its anchors are the topics) */
 	Q_INVOKABLE QString helpText() const;
 	/** Where an anchor (<a name>) is in a rich text: its position, -1 if it has none */

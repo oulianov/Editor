@@ -22,6 +22,71 @@ DatabaseEntryPage {
 
     fillWidth: true
 
+    FontMetrics {
+        id: metrics
+        font: Ez.Metrics.font
+    }
+    /** The width of the side a special battle favors, the longest one */
+    readonly property real sideWidth: Math.ceil(Math.max(metrics.advanceWidth(qsTr("(Party)")),
+                                                         metrics.advanceWidth(qsTr("(Enemy)")))) + 1
+
+    /** A special battle: a check box, its chance (greyed while unchecked) and who it favors */
+    component SpecialBattle: RowLayout {
+        id: battle
+        /** The end of the objectNames: "checkInitiative"... */
+        property string name
+        property alias text: battleCheck.text
+        /** The end of its fields: "special_back_party"... */
+        property string key
+        property alias side: battleSide.text
+        spacing: Ez.Metrics.columnSpacing
+        Ez.CheckBox {
+            id: battleCheck
+            objectName: "check" + battle.name
+            jsonData: root.entry
+            key: "special_flags/" + battle.key
+            Layout.fillWidth: true
+        }
+        Ez.SpinBox {
+            objectName: "spin" + battle.name
+            jsonData: root.entry
+            key: "special_" + battle.key
+            from: 0
+            to: 100
+            suffix: qsTr("%")
+            enabled: battleCheck.checked
+        }
+        Ez.Label {
+            id: battleSide
+            objectName: "label" + battle.name
+            Layout.preferredWidth: root.sideWidth
+        }
+    }
+    /** The scrolling of a frame: a check box and its speed (key + "_speed") */
+    component Scroll: RowLayout {
+        id: scroll
+        /** The end of the objectNames: "checkFrameBackScrollH"... */
+        property string name
+        property alias text: scrollCheck.text
+        property string key
+        spacing: Ez.Metrics.columnSpacing
+        Ez.CheckBox {
+            id: scrollCheck
+            objectName: "check" + scroll.name
+            jsonData: root.entry
+            key: scroll.key
+            Layout.fillWidth: true
+        }
+        Ez.SpinBox {
+            objectName: "spin" + scroll.name
+            jsonData: root.entry
+            key: scroll.key + "_speed"
+            from: -8
+            to: 8
+            enabled: scrollCheck.checked
+        }
+    }
+
     RowLayout {
         id: columns
         spacing: Ez.Metrics.sectionSpacing
@@ -32,6 +97,7 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: (root.column.room - 2 * columns.spacing) / 3
             Layout.minimumWidth: implicitWidth
 
@@ -99,6 +165,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupGrid"
                 title: qsTr("Grid Depth of Field")
+                Layout.fillHeight: true
                 enabled: root.rpg2k3
                 Ez.RadioGroup {
                     jsonData: root.entry
@@ -117,35 +184,21 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: (root.column.room - 2 * columns.spacing) / 3
             Layout.minimumWidth: implicitWidth
 
             Ez.Section {
                 objectName: "groupVehicles"
                 title: qsTr("Vehicle Interaction")
-                Ez.CheckBox {
-                    objectName: "checkBoatPass"
-                    text: qsTr("Skiff can Pass")
-                    jsonData: root.entry
-                    key: "boat_pass"
-                }
-                Ez.CheckBox {
-                    objectName: "checkShipPass"
-                    text: qsTr("Ship can Pass")
-                    jsonData: root.entry
-                    key: "ship_pass"
-                }
-                Ez.CheckBox {
-                    objectName: "checkAirshipPass"
-                    text: qsTr("Airship can Pass")
-                    jsonData: root.entry
-                    key: "airship_pass"
-                }
-                Ez.CheckBox {
-                    objectName: "checkAirshipLand"
-                    text: qsTr("Airship can Land")
-                    jsonData: root.entry
-                    key: "airship_land"
+                OptionList {
+                    entry: root.entry
+                    model: [
+                        { name: "checkBoatPass", text: qsTr("Skiff can Pass"), key: "boat_pass" },
+                        { name: "checkShipPass", text: qsTr("Ship can Pass"), key: "ship_pass" },
+                        { name: "checkAirshipPass", text: qsTr("Airship can Pass"), key: "airship_pass" },
+                        { name: "checkAirshipLand", text: qsTr("Airship can Land"), key: "airship_land" },
+                    ]
                 }
             }
             Ez.Section {
@@ -167,97 +220,31 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupSpecialBattle"
                 title: qsTr("Special Battle Types")
+                Layout.fillHeight: true
                 enabled: root.rpg2k3
-                // a check box, its chance (greyed while unchecked) and who it favors
-                GridLayout {
-                    columns: 3
-                    rowSpacing: Ez.Metrics.rowSpacing
-                    columnSpacing: Ez.Metrics.columnSpacing
-
-                    Ez.CheckBox {
-                        id: initiative
-                        objectName: "checkInitiative"
-                        text: qsTr("Initiative")
-                        jsonData: root.entry
-                        key: "special_flags/back_party"
-                        Layout.fillWidth: true
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinInitiative"
-                        jsonData: root.entry
-                        key: "special_back_party"
-                        from: 0
-                        to: 100
-                        suffix: qsTr("%")
-                        enabled: initiative.checked
-                    }
-                    Ez.Label {
-                        objectName: "labelInitiative"
-                        text: qsTr("(Party)")
-                    }
-                    Ez.CheckBox {
-                        id: backAttack
-                        objectName: "checkBackAttack"
-                        text: qsTr("Back Attack")
-                        jsonData: root.entry
-                        key: "special_flags/back_enemies"
-                        Layout.fillWidth: true
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinBackAttack"
-                        jsonData: root.entry
-                        key: "special_back_enemies"
-                        from: 0
-                        to: 100
-                        suffix: qsTr("%")
-                        enabled: backAttack.checked
-                    }
-                    Ez.Label {
-                        objectName: "labelBackAttack"
-                        text: qsTr("(Enemy)")
-                    }
-                    Ez.CheckBox {
-                        id: surroundAttack
-                        objectName: "checkSurroundAttack"
-                        text: qsTr("Surround Attack")
-                        jsonData: root.entry
-                        key: "special_flags/lateral_party"
-                        Layout.fillWidth: true
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinSurroundAttack"
-                        jsonData: root.entry
-                        key: "special_lateral_party"
-                        from: 0
-                        to: 100
-                        suffix: qsTr("%")
-                        enabled: surroundAttack.checked
-                    }
-                    Ez.Label {
-                        objectName: "labelSurroundAttack"
-                        text: qsTr("(Party)")
-                    }
-                    Ez.CheckBox {
-                        id: pincersAttack
-                        objectName: "checkPincersAttack"
-                        text: qsTr("Pincers Attack")
-                        jsonData: root.entry
-                        key: "special_flags/lateral_enemies"
-                        Layout.fillWidth: true
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinPincersAttack"
-                        jsonData: root.entry
-                        key: "special_lateral_enemies"
-                        from: 0
-                        to: 100
-                        suffix: qsTr("%")
-                        enabled: pincersAttack.checked
-                    }
-                    Ez.Label {
-                        objectName: "labelPincersAttack"
-                        text: qsTr("(Enemy)")
-                    }
+                SpecialBattle {
+                    name: "Initiative"
+                    text: qsTr("Initiative")
+                    key: "back_party"
+                    side: qsTr("(Party)")
+                }
+                SpecialBattle {
+                    name: "BackAttack"
+                    text: qsTr("Back Attack")
+                    key: "back_enemies"
+                    side: qsTr("(Enemy)")
+                }
+                SpecialBattle {
+                    name: "SurroundAttack"
+                    text: qsTr("Surround Attack")
+                    key: "lateral_party"
+                    side: qsTr("(Party)")
+                }
+                SpecialBattle {
+                    name: "PincersAttack"
+                    text: qsTr("Pincers Attack")
+                    key: "lateral_enemies"
+                    side: qsTr("(Enemy)")
                 }
             }
         }
@@ -267,12 +254,14 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: (root.column.room - 2 * columns.spacing) / 3
             Layout.minimumWidth: implicitWidth
 
             Ez.Section {
                 objectName: "groupBackground"
                 title: qsTr("Background Association")
+                Layout.fillHeight: true
 
                 Ez.JsonField {
                     id: backgroundType
@@ -317,39 +306,15 @@ DatabaseEntryPage {
                         folder: "Frame"
                         button.text: qsTr("Set")
                     }
-                    Ez.Form {
-                        Ez.CheckBox {
-                            id: backScrollH
-                            objectName: "checkFrameBackScrollH"
-                            text: qsTr("Horizontal Scroll")
-                            jsonData: root.entry
-                            key: "background_a_scrollh"
-                            Layout.fillWidth: true
-                        }
-                        Ez.SpinBox {
-                            objectName: "spinFrameBackScrollH"
-                            jsonData: root.entry
-                            key: "background_a_scrollh_speed"
-                            from: -8
-                            to: 8
-                            enabled: backScrollH.checked
-                        }
-                        Ez.CheckBox {
-                            id: backScrollV
-                            objectName: "checkFrameBackScrollV"
-                            text: qsTr("Vertical Scroll")
-                            jsonData: root.entry
-                            key: "background_a_scrollv"
-                            Layout.fillWidth: true
-                        }
-                        Ez.SpinBox {
-                            objectName: "spinFrameBackScrollV"
-                            jsonData: root.entry
-                            key: "background_a_scrollv_speed"
-                            from: -8
-                            to: 8
-                            enabled: backScrollV.checked
-                        }
+                    Scroll {
+                        name: "FrameBackScrollH"
+                        text: qsTr("Horizontal Scroll")
+                        key: "background_a_scrollh"
+                    }
+                    Scroll {
+                        name: "FrameBackScrollV"
+                        text: qsTr("Vertical Scroll")
+                        key: "background_a_scrollv"
                     }
                 }
                 Ez.Section {
@@ -373,41 +338,17 @@ DatabaseEntryPage {
                         button.text: qsTr("Set")
                         enabled: foreground.checked
                     }
-                    Ez.Form {
+                    Scroll {
+                        name: "FrameForeScrollH"
+                        text: qsTr("Horizontal Scroll")
+                        key: "background_b_scrollh"
                         enabled: foreground.checked
-
-                        Ez.CheckBox {
-                            id: foreScrollH
-                            objectName: "checkFrameForeScrollH"
-                            text: qsTr("Horizontal Scroll")
-                            jsonData: root.entry
-                            key: "background_b_scrollh"
-                            Layout.fillWidth: true
-                        }
-                        Ez.SpinBox {
-                            objectName: "spinFrameForeScrollH"
-                            jsonData: root.entry
-                            key: "background_b_scrollh_speed"
-                            from: -8
-                            to: 8
-                            enabled: foreScrollH.checked
-                        }
-                        Ez.CheckBox {
-                            id: foreScrollV
-                            objectName: "checkFrameForeScrollV"
-                            text: qsTr("Vertical Scroll")
-                            jsonData: root.entry
-                            key: "background_b_scrollv"
-                            Layout.fillWidth: true
-                        }
-                        Ez.SpinBox {
-                            objectName: "spinFrameForeScrollV"
-                            jsonData: root.entry
-                            key: "background_b_scrollv_speed"
-                            from: -8
-                            to: 8
-                            enabled: foreScrollV.checked
-                        }
+                    }
+                    Scroll {
+                        name: "FrameForeScrollV"
+                        text: qsTr("Vertical Scroll")
+                        key: "background_b_scrollv"
+                        enabled: foreground.checked
                     }
                 }
                 Ez.Note {

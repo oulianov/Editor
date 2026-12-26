@@ -23,6 +23,7 @@
 #include <QTextImageFormat>
 #include <QTextCursor>
 #include "common/editor_settings.h"
+#include "common/filefinder.h"
 #include "model/game_runner.h"
 #include "qml_host.h"
 
@@ -282,6 +283,14 @@ QString EditorBridge::executableOf(const QUrl& file) const {
 
 QString EditorBridge::localPath(const QUrl& file) const {
 	return file.isLocalFile() ? file.toLocalFile() : file.toString();
+}
+
+QString EditorBridge::shownName(const QString& name) const {
+	return FileFinder::ShownName(name);
+}
+
+QString EditorBridge::storedName(const QString& text) const {
+	return FileFinder::StoredName(text);
 }
 
 QUrl EditorBridge::url(const QString& path) const {

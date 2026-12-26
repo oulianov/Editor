@@ -17,7 +17,7 @@
 
 #include "database_apply.h"
 #include "common/logging.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "model/data_merge.h"
 #include "model/database_list_data.h"
 #include "model/project_data.h"
@@ -41,15 +41,24 @@ DatabaseApply::Result DatabaseApply::apply(ProjectData& live, ProjectData& copy,
 	}
 	// the windows showing the project list what changed again
 	DatabaseListNotifier::assign(live, copy, sender);
-	// save counts the save
-	if (!file.save()) {
-		const QString message = tr("The database could not be written.");
-		return {Status::SaveFailed, file.saveFailed ? file.saveFailed(message) : message};
+	Result result = save(file);
+	if (result.status != Status::Applied) {
+		return result;
 	}
 	// the copy edited takes the count saved: the next Apply neither
 	// writes it back nor sees it as a change of the system to merge
 	copy.database().system.save_count = live.database().system.save_count;
 	base = live.database();
+	return result;
+}
+
+DatabaseApply::Result DatabaseApply::save(const File& file)
+{
+	// save counts the save
+	if (!file.save()) {
+		const QString message = tr("The database could not be written.");
+		return {Status::SaveFailed, file.saveFailed ? file.saveFailed(message) : message};
+	}
 	return {Status::Applied, {}};
 }
 

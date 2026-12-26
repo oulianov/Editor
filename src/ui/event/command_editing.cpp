@@ -21,7 +21,7 @@
 #include "model/command_catalog.h"
 #include "model/command_origin.h"
 #include "model/event_command_list_model.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "model/move_route_model.h"
 #include "model/project_data.h"
 #include "qmlbinding/qml_host.h"

@@ -694,6 +694,7 @@ Ez.DialogWindow {
             // the tiles: lower tiles, then obstacles of up to 2 x 2 upper tiles
             GridLayout {
                 columns: 3
+                uniformCellWidths: true
                 rowSpacing: Ez.Metrics.rowSpacing
                 columnSpacing: Ez.Metrics.columnSpacing
                 Layout.fillHeight: false

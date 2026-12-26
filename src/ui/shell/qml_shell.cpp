@@ -24,19 +24,21 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QScreen>
+#include <QSet>
 #include <QUrl>
 #include <kddockwidgets/LayoutSaver.h>
 #include <lcf/rpg/treemap.h>
 #include "core.h"
 #include "common/editor_settings.h"
-#include "common/script_link.h"
+#include "common/logging.h"
+#include "model/script_link.h"
 #include "controller/action_catalog.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "controller/map_tabs_controller.h"
 #include "controller/map_tree_drop.h"
 #include "controller/project_controller.h"
 #include "controller/shell_controller.h"
-#include "model/export_controller.h"
+#include "controller/export_controller.h"
 #include "model/editor_update.h"
 #include "model/game_patches.h"
 #include "model/game_runner.h"
@@ -48,16 +50,16 @@
 #include "model/project_soundfont.h"
 #include "model/test_play_options.h"
 #include "database_windows.h"
-#include "qml_engine.h"
+#include "qmlbinding/qml_engine.h"
 #include "qml_shell_dialogs.h"
 #include "qmlbinding/qml_host.h"
 #include "qmlbinding/resource_windows.h"
 #include "qmlbinding/test_play.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "model/game_setup.h"
 #include "ui/event/event_window.h"
 #include "ui/map/map_editor.h"
-#include "ui/picker/pickers.h"
+#include "qmlbinding/pickers.h"
 #include "ui/other/search_window_host.h"
 
 namespace {
@@ -129,8 +131,14 @@ QmlShell::QmlShell(QObject* parent) :
 
 QmlShell::~QmlShell()
 {
+	// the other windows left open (the search, the help, a window a script
+	// left) go first: they read the project and the singletons of the QML
+	// engine, which goes after this
+	const QPointer<QQuickWindow> main = m_window;
+	m_window.clear();
+	QmlHost::deleteAll();
 	// the views of the maps go before their editors and documents
-	delete m_window.data();
+	delete main.data();
 	qDeleteAll(m_editors);
 	m_editors.clear();
 	m_project->setViewSync({});
@@ -349,144 +357,97 @@ MapEditor* QmlShell::editorOf(int id) const
 	return m_editors.value(id);
 }
 
+const QHash<QString, QmlShell::Action>& QmlShell::actionTable()
+{
+	// one line per action of the catalog (ActionCatalog); checked: the state
+	// a checkable one has now
+	using Shell = QmlShell;
+	static const QHash<QString, Action> table = {
+		// Game Project
+		{"actionProjectNew", [](Shell& s, bool) { s.m_shell->newProject(); }},
+		{"actionProjectOpen", [](Shell& s, bool) { s.m_shell->openProjectWindow(); }},
+		{"actionProjectClose", [](Shell& s, bool) { s.m_shell->closeProject(); }},
+		{"actionProjectSettings", [](Shell& s, bool) { s.projectSettings(); }},
+		{"actionProjectOpenFolder", [](Shell& s, bool) { s.openGameFolder(); }},
+		{"actionGameDiskCreate", [](Shell& s, bool) { s.exportGame(); }},
+		{"actionProjectConvert2003", [](Shell& s, bool) { s.m_shell->convertProject(); }},
+		{"actionProjectManiacCheck", [](Shell& s, bool) { s.m_shell->checkManiac(ShellController::ManiacCheck::Asked); }},
+		{"actionProjectImport", [](Shell& s, bool) { s.m_shell->importProjectWindow(); }},
+		{"actionQuit", [](Shell& s, bool) { s.quit(); }},
+		// Maps
+		{"actionUndo", [](Shell& s, bool) { if (MapEditor* editor = s.currentEditor()) editor->undo(); }},
+		{"actionRedo", [](Shell& s, bool) { if (MapEditor* editor = s.currentEditor()) editor->redo(); }},
+		{"actionMapOpenStart", [](Shell& s, bool) { s.m_shell->openStartMap(); }},
+		{"actionMapGoTo", [](Shell& s, bool) { s.goToMap(); }},
+		{"actionMapSave", [](Shell& s, bool) { s.m_shell->saveMap(); }},
+		{"actionMapSaveAll", [](Shell& s, bool) { s.m_shell->saveAllMaps(); }},
+		{"actionMapRevert", [](Shell& s, bool) { s.m_shell->revertMap(); }},
+		{"actionLayerLower", [](Shell& s, bool) { s.m_shell->setLayer(EditorState::LOWER); }},
+		{"actionLayerUpper", [](Shell& s, bool) { s.m_shell->setLayer(EditorState::UPPER); }},
+		{"actionLayerEvents", [](Shell& s, bool) { s.m_shell->setLayer(EditorState::EVENT); }},
+		{"actionZoom100", [](Shell& s, bool) { if (MapEditor* editor = s.currentEditor()) editor->setScale(default_map_scale); }},
+		{"actionZoomIn", [](Shell& s, bool) { if (MapEditor* editor = s.currentEditor()) editor->zoomIn(); }},
+		{"actionZoomOut", [](Shell& s, bool) { if (MapEditor* editor = s.currentEditor()) editor->zoomOut(); }},
+		{"actionZoom1_1", [](Shell& s, bool) { s.zoomToRatio("actionZoom1_1"); }},
+		{"actionZoom3_4", [](Shell& s, bool) { s.zoomToRatio("actionZoom3_4"); }},
+		{"actionZoom1_2", [](Shell& s, bool) { s.zoomToRatio("actionZoom1_2"); }},
+		{"actionZoom1_4", [](Shell& s, bool) { s.zoomToRatio("actionZoom1_4"); }},
+		{"actionZoom1_8", [](Shell& s, bool) { s.zoomToRatio("actionZoom1_8"); }},
+		// the tools of the palette
+		{"actionDrawSelect", [](Shell& s, bool) { s.m_shell->setTool(EditorState::SELECT); }},
+		{"actionZoom", [](Shell& s, bool) { s.m_shell->setTool(EditorState::ZOOM); }},
+		{"actionDrawPen", [](Shell& s, bool) { s.m_shell->setTool(EditorState::PENCIL); }},
+		{"actionDrawRectangle", [](Shell& s, bool) { s.m_shell->setTool(EditorState::RECTANGLE); }},
+		{"actionDrawCircle", [](Shell& s, bool) { s.m_shell->setTool(EditorState::CIRCLE); }},
+		{"actionDrawFill", [](Shell& s, bool) { s.m_shell->setTool(EditorState::FILL); }},
+		// View
+		{"actionPaletteToggle", [](Shell& s, bool checked) { emit s.dockRequested(QStringLiteral("dockPalette"), checked); }},
+		{"actionMapTreeToggle", [](Shell& s, bool checked) { emit s.dockRequested(QStringLiteral("dockMapTree"), checked); }},
+		// Tools
+		{"actionDatabase", [](Shell& s, bool) { DatabaseWindows::open(s); }},
+		{"actionResourceManager", [](Shell& s, bool) { ResourceWindows::resourceManager(s.m_window); }},
+		{"actionJukebox", [](Shell& s, bool) { s.openJukebox(); }},
+		{"actionSearch", [](Shell& s, bool) { if (s.m_search) s.m_search->show(); }},
+		{"actionSettings", [](Shell& s, bool) { s.m_dialogs->settings(); }},
+		// not written yet (hidden in the menus)
+		{"actionScriptEditor", [](Shell&, bool) {}},
+		// Game
+		{"actionPlayTest", [](Shell& s, bool) { TestPlay::launch(s.m_window, {}); }},
+		{"actionPlayTestOptions", [](Shell& s, bool) { s.testPlayOptions(); }},
+		{"actionFullScreenToggle", [](Shell& s, bool checked) { s.m_shell->setTestPlayFullScreen(checked); }},
+		{"actionTitleBackgroundToggle", [](Shell& s, bool checked) { s.m_shell->setTestPlayShowTitle(checked); }},
+		// Help
+		{"actionContents", [](Shell& s, bool) { s.m_dialogs->help(QStringLiteral("top")); }},
+		{"actionAbout", [](Shell& s, bool) { s.m_dialogs->about(); }},
+		{"actionCheckUpdates", [](Shell&, bool) { EditorUpdater::instance().activate(); }},
+		// the map tree's
+		{"actionMapNew", [](Shell& s, bool) { s.m_shell->newMap(); }},
+		{"actionMapCopy", [](Shell& s, bool) { s.m_shell->copyMap(); }},
+		{"actionMapPaste", [](Shell& s, bool) { s.m_shell->pasteMap(); }},
+		{"actionMapDelete", [](Shell& s, bool) { s.m_shell->deleteMap(); }},
+		{"actionMapProperties", [](Shell& s, bool) { s.m_shell->mapProperties(); }},
+		{"actionMapGenerateDungeon", [](Shell& s, bool) { s.m_shell->generateDungeon(); }},
+		{"actionMapShift", [](Shell& s, bool) { s.m_shell->shiftMap(); }},
+		{"actionAreaNew", [](Shell& s, bool) { s.m_shell->newArea(); }},
+		{"actionAreaProperties", [](Shell& s, bool) { s.m_shell->areaProperties(); }},
+		{"actionAreaDelete", [](Shell& s, bool) { s.m_shell->deleteArea(); }},
+	};
+	return table;
+}
+
 void QmlShell::trigger(const QString& name, bool checked)
 {
+	const Action run = actionTable().value(name);
+	if (!run || !m_actions->contains(name)) {
+		qCWarning(lcQml).noquote() << "no action" << name << "in the catalog and in the table of the main window";
+		return;
+	}
 	if (!m_actions->isEnabled(name))
 		return;
 	// a checkable one is checked as the window shows it
 	if (m_actions->isCheckable(name))
 		m_actions->setChecked(name, checked);
-	auto is = [&name](const char* action) { return name == QLatin1String(action); };
-	MapEditor* editor = currentEditor();
-
-	// Game Project
-	if (is("actionProjectNew"))
-		m_shell->newProject();
-	else if (is("actionProjectOpen"))
-		m_shell->openProjectWindow();
-	else if (is("actionProjectClose"))
-		m_shell->closeProject();
-	else if (is("actionProjectSettings"))
-		projectSettings();
-	else if (is("actionProjectOpenFolder"))
-		openGameFolder();
-	else if (is("actionGameDiskCreate"))
-		exportGame();
-	else if (is("actionProjectConvert2003"))
-		m_shell->convertProject();
-	else if (is("actionProjectManiacCheck"))
-		m_shell->checkManiac(ShellController::ManiacCheck::Asked);
-	else if (is("actionProjectImport"))
-		m_shell->importProjectWindow();
-	else if (is("actionQuit"))
-		quit();
-	// Maps
-	else if (is("actionUndo")) {
-		if (editor)
-			editor->undo();
-	} else if (is("actionRedo")) {
-		if (editor)
-			editor->redo();
-	} else if (is("actionMapOpenStart"))
-		m_shell->openStartMap();
-	else if (is("actionMapGoTo"))
-		goToMap();
-	else if (is("actionMapSave"))
-		m_shell->saveMap();
-	else if (is("actionMapSaveAll"))
-		m_shell->saveAllMaps();
-	else if (is("actionMapRevert"))
-		m_shell->revertMap();
-	else if (is("actionLayerLower"))
-		m_shell->setLayer(EditorState::LOWER);
-	else if (is("actionLayerUpper"))
-		m_shell->setLayer(EditorState::UPPER);
-	else if (is("actionLayerEvents"))
-		m_shell->setLayer(EditorState::EVENT);
-	else if (is("actionZoom100")) {
-		if (editor)
-			editor->setScale(default_map_scale);
-	} else if (is("actionZoomIn")) {
-		if (editor)
-			editor->zoomIn();
-	} else if (is("actionZoomOut")) {
-		if (editor)
-			editor->zoomOut();
-	} else if (const double ratio = ShellController::zoomRatio(name); ratio > 0) {
-		if (editor)
-			editor->setScale(editor->ratioScale(ratio));
-		// a click on the checked ratio unchecks it: checked again
-		updateZoomActions();
-	}
-	// the tools of the palette
-	else if (is("actionDrawSelect"))
-		m_shell->setTool(EditorState::SELECT);
-	else if (is("actionZoom"))
-		m_shell->setTool(EditorState::ZOOM);
-	else if (is("actionDrawPen"))
-		m_shell->setTool(EditorState::PENCIL);
-	else if (is("actionDrawRectangle"))
-		m_shell->setTool(EditorState::RECTANGLE);
-	else if (is("actionDrawCircle"))
-		m_shell->setTool(EditorState::CIRCLE);
-	else if (is("actionDrawFill"))
-		m_shell->setTool(EditorState::FILL);
-	// View
-	else if (is("actionPaletteToggle"))
-		emit dockRequested(QStringLiteral("dockPalette"), checked);
-	else if (is("actionMapTreeToggle"))
-		emit dockRequested(QStringLiteral("dockMapTree"), checked);
-	// Tools
-	else if (is("actionDatabase"))
-		openDatabase();
-	else if (is("actionResourceManager"))
-		ResourceWindows::resourceManager(m_window);
-	else if (is("actionJukebox")) {
-		// one window, kept between openings
-		if (QQuickWindow* jukebox = ResourceWindows::jukebox(m_window))
-			connect(jukebox, SIGNAL(useAsGameSoundfont(QString)), this, SLOT(useAsGameSoundfont(QString)), Qt::UniqueConnection);
-	}
-	else if (is("actionSearch"))
-		openSearch();
-	else if (is("actionSettings"))
-		m_dialogs->settings();
-	// Game
-	else if (is("actionPlayTest"))
-		TestPlay::launch(m_window, {});
-	else if (is("actionPlayTestOptions"))
-		testPlayOptions();
-	else if (is("actionFullScreenToggle"))
-		m_shell->setTestPlayFullScreen(checked);
-	else if (is("actionTitleBackgroundToggle"))
-		m_shell->setTestPlayShowTitle(checked);
-	// Help
-	else if (is("actionContents"))
-		m_dialogs->help(QStringLiteral("top"));
-	else if (is("actionAbout"))
-		m_dialogs->about();
-	else if (is("actionCheckUpdates"))
-		EditorUpdater::instance().activate();
-	// the map tree's
-	else if (is("actionMapNew"))
-		m_shell->newMap();
-	else if (is("actionMapCopy"))
-		m_shell->copyMap();
-	else if (is("actionMapPaste"))
-		m_shell->pasteMap();
-	else if (is("actionMapDelete"))
-		m_shell->deleteMap();
-	else if (is("actionMapProperties"))
-		m_shell->mapProperties();
-	else if (is("actionMapGenerateDungeon"))
-		m_shell->generateDungeon();
-	else if (is("actionMapShift"))
-		m_shell->shiftMap();
-	else if (is("actionAreaNew"))
-		m_shell->newArea();
-	else if (is("actionAreaProperties"))
-		m_shell->areaProperties();
-	else if (is("actionAreaDelete"))
-		m_shell->deleteArea();
+	run(*this, checked);
 }
 
 void QmlShell::openNode(int id, bool keep)
@@ -737,7 +698,7 @@ void QmlShell::editEvent(int map, const lcf::rpg::Event& event, int page, int li
 
 void QmlShell::placeTeleport(int map, const QPoint& cell)
 {
-	MapDocument* doc = m_project->document(map);
+	const QPointer<MapDocument> doc = m_project->document(map);
 	if (!doc || !core().project())
 		return;
 	// RPG Maker's Select Location starts on this map; the facing after the
@@ -747,6 +708,9 @@ void QmlShell::placeTeleport(int map, const QPoint& cell)
 	request.current = {doc->id(), cell.x(), cell.y(), 0};
 	request.facing = facing;
 	const auto picked = Pickers::pickLocation(m_window.data(), request);
+	// its tab closed meanwhile
+	if (!doc)
+		return;
 	// the chipset of this map again, after the map shown in the picker
 	core().LoadChipset(doc->map().chipset_id);
 	if (!picked)
@@ -882,15 +846,19 @@ void QmlShell::exportGame()
 	QmlHost::exec(QStringLiteral("ExportWindow"), m_window, {{QStringLiteral("controller"), QVariant::fromValue(&controller)}});
 }
 
-void QmlShell::openDatabase()
+void QmlShell::openJukebox()
 {
-	DatabaseWindows::open(*this);
+	// one window, kept between openings
+	if (QQuickWindow* jukebox = ResourceWindows::jukebox(m_window))
+		connect(jukebox, SIGNAL(useAsGameSoundfont(QString)), this, SLOT(useAsGameSoundfont(QString)), Qt::UniqueConnection);
 }
 
-void QmlShell::openSearch()
+void QmlShell::zoomToRatio(const char* action)
 {
-	if (m_search)
-		m_search->show();
+	if (MapEditor* editor = currentEditor())
+		editor->setScale(editor->ratioScale(ShellController::zoomRatio(QLatin1String(action))));
+	// a click on the checked ratio unchecks it: checked again
+	updateZoomActions();
 }
 
 void QmlShell::goToMap()
@@ -1079,7 +1047,8 @@ bool QmlShell::syncExpandedFromView()
 	const QVariantMap view = viewState();
 	if (!view.contains(QStringLiteral("expanded")))
 		return false;
-	const QList<int> expanded = view.value(QStringLiteral("expanded")).value<QList<int>>();
+	const QList<int> ids = view.value(QStringLiteral("expanded")).value<QList<int>>();
+	const QSet<int> expanded(ids.begin(), ids.end());
 	bool changed = false;
 	for (int id : m_project->treeModel()->ids())
 		changed = m_project->treeModel()->setExpanded(id, expanded.contains(id)) || changed;

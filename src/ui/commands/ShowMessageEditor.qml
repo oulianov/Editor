@@ -56,13 +56,13 @@ ColumnLayout {
         Item {
             Layout.fillWidth: true
         }
-    }
-
-    MessageCodePopup {
-        id: codes
-        session: root.session
-        message: message
-        Layout.preferredWidth: 0
-        Layout.preferredHeight: 0
+        // in this row: under it, it would add a gap above the buttons
+        MessageCodePopup {
+            id: codes
+            session: root.session
+            message: message
+            Layout.preferredWidth: 0
+            Layout.preferredHeight: 0
+        }
     }
 }

@@ -22,6 +22,7 @@
 #include <QRectF>
 #include <array>
 #include <memory>
+#include <mutex>
 #include <vector>
 #include "render/chipset_tiles.h"
 
@@ -33,7 +34,8 @@
  * The pixels are those of ChipsetTiles, which TilePainter draws.
  *
  * Made once per ChipsetTiles (forTiles), on the GUI thread; the images are
- * then only read, from any thread.
+ * then only read, from any thread. The darkened ones are made the first time
+ * one is asked for, once for all the views.
  */
 class TileAtlas
 {
@@ -65,6 +67,12 @@ public:
 	/** The image of a sheet in a frame; its sides are powers of two, so the
 	 *  texture coordinates of the tiles are exact */
 	const QImage& image(Sheet sheet, int frame = 0) const;
+	/** image() darkened (darken) */
+	const QImage& darkImage(Sheet sheet, int frame = 0) const;
+	/** An image at half its brightness: each colour channel halved, the
+	 *  alpha kept (ARGB32_Premultiplied). Darkened textures draw a layer
+	 *  darkened exactly, in the software scene graph too (no shader). */
+	static QImage darken(const QImage& image);
 	/** Where a tile is in the images of its sheet; null for an id the
 	 *  chipset does not have */
 	QRect rect(short tile_id) const;
@@ -81,6 +89,9 @@ private:
 	std::shared_ptr<const ChipsetTiles> m_tiles;
 	int m_tileSize = 0;
 	std::array<std::vector<QImage>, SheetCount> m_images;
+	// made by the first darkImage()
+	mutable std::once_flag m_darkOnce;
+	mutable std::array<std::vector<QImage>, SheetCount> m_darkImages;
 	std::vector<QRect> m_rects;
 	std::vector<bool> m_empty;
 };

@@ -53,6 +53,16 @@ Fields anyString(Fields list, int minimum = 0) {
 	return list;
 }
 
+/** The texts typed in the fields name a file of a folder of the project: shown and written as such a name */
+Fields fileText(Fields list, const char* folder) {
+	for (auto& one : list) {
+		if (one.kind == Kind::String) {
+			one.folder = folder;
+		}
+	}
+	return list;
+}
+
 /** A mode and its value, an int32 by default */
 Fields int32Value(const char* id, Label label, int modeIndex, int slot, int index, const Modes& modes = numberModes(),
 	int minimum = int32Min, int maximum = int32Max) {
@@ -704,7 +714,7 @@ void addManiac(Table& table) {
 		onlyWhen(pictureNumber("picture", 0, 0, 2), "target", {1}),
 		section(QT_TRANSLATE_NOOP("ManiacCommandWidget", "File (PNG)")),
 		mode("fileMode", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Name given as"), 0, 1, stringModes()),
-		anyString(modeValue("file", "fileMode", 3, 0, int32Max, stringModes(), QT_TRANSLATE_NOOP("ManiacCommandWidget", "Name"))),
+		fileText(anyString(modeValue("file", "fileMode", 3, 0, int32Max, stringModes(), QT_TRANSLATE_NOOP("ManiacCommandWidget", "Name"))), PICTURE),
 		section(QT_TRANSLATE_NOOP("ManiacCommandWidget", "Options")),
 		onlyWhen(fields(
 			check("dynamic", 4, QT_TRANSLATE_NOOP("ManiacCommandWidget", "With the effects (tone, flash...)")).bit(0),
@@ -793,7 +803,8 @@ void addManiac(Table& table) {
 				int32Value("value1", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Value 1"), 0, 1, 2),
 				int32Value("value2", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Value 2"), 0, 2, 3),
 				int32Value("value3", QT_TRANSLATE_NOOP("ManiacCommandWidget", "Value 3"), 0, 3, 4),
-				anyString(value("name", QT_TRANSLATE_NOOP("ManiacCommandWidget", "File"), 0, 4, 5, 0, int32Max, stringModes()))),
+				// a charset or a sound, as the action
+				fileText(anyString(value("name", QT_TRANSLATE_NOOP("ManiacCommandWidget", "File"), 0, 4, 5, 0, int32Max, stringModes())), CHARSET)),
 				"actionMode", {1, 2})
 		), Flag::Maniac);
 	}

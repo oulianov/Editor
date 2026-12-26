@@ -242,7 +242,7 @@ namespace CommandSchema {
 		/** Enabled when all of them hold */
 		std::vector<Condition> enabled;
 		Flags flags;
-		/** File, Face, Charset: the folder of the project */
+		/** File, Face, Charset: the folder of the project; String: the text typed names a file of a folder */
 		const char* folder = nullptr;
 		/** MapX, MapY, Location: the Map field; Tile: the field of the layer */
 		const char* link = nullptr;
@@ -317,6 +317,10 @@ namespace CommandSchema {
 
 	/** What a number field reads missing: defaultValue, or the parameter it copies */
 	int defaultOf(const Field& field, const lcf::rpg::EventCommand& command);
+	/** What the whole parameter at index reads missing, and gets when the command
+	 *  grows: the defaults of the fields on it (the first of the alternatives on
+	 *  the same bits) */
+	int32_t defaultParameter(const Schema& schema, int index, const lcf::rpg::EventCommand& command);
 	/** The value of a number field (isNumber()); a missing parameter reads defaultOf() */
 	int read(const Field& field, const lcf::rpg::EventCommand& command);
 	/** Writes it in the bits of the field, the others are kept. The new
@@ -342,7 +346,10 @@ namespace CommandSchema {
 
 	/** The fields that take the place of a field when their rules show them (Field::replaces) */
 	std::vector<const Field*> replacementsOf(const Schema& schema, const Field& field);
-	/** One of them has its place: its value is given in another mode */
+	/** The one that has its place: its value is given in another mode; nullptr
+	 *  for none. maniac false: not a field of the Maniac Patch */
+	const Field* replacementOf(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command, bool maniac = true);
+	/** One of them has its place */
 	bool isReplaced(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command, bool maniac = true);
 	/** The command uses the value of the field: its rules show and enable it
 	 *  (Flag::Hidden or not), no other field has its place. maniac false: the

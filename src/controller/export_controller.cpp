@@ -16,8 +16,8 @@
  */
 
 #include "export_controller.h"
-#include "launcher_download.h"
-#include "controller/dialog_service.h"
+#include "model/launcher_download.h"
+#include "common/dialog_service.h"
 #include "model/project.h"
 #include <QCoreApplication>
 #include <QDesktopServices>

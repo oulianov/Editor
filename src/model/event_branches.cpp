@@ -16,7 +16,7 @@
  */
 
 #include "event_branches.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "model/command_access.h"
 #include "model/command_registry.h"
 #include "model/event_command_defaults.h"

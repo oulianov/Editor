@@ -17,13 +17,13 @@
 
 #include "command_list_editor.h"
 #include "command_editing.h"
-#include "common/script_link.h"
+#include "model/script_link.h"
 #include "model/call_command.h"
 #include "model/command_catalog.h"
 #include "model/command_colors.h"
 #include "model/event_command_defaults.h"
 #include "model/event_command_list_model.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "model/project.h"
 #include "model/project_data.h"
 #include "qmlbinding/database_entry.h"
@@ -31,7 +31,7 @@
 #include "qmlbinding/project_data_gadget.h"
 #include "qmlbinding/qml_dialog_service.h"
 #include "stringizer.h"
-#include "ui/picker/pickers.h"
+#include "qmlbinding/pickers.h"
 #include <QPalette>
 #include <QPointer>
 #include <QWindow>

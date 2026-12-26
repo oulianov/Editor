@@ -146,19 +146,20 @@ Ez.DialogWindow {
             Ez.TextField {
                 id: fontName
                 objectName: "lineFontName"
+                resource: true
                 // a font of the Font folder, or the name of a font of the system
                 placeholderText: qsTr("RPG2000 or RPG2000G")
                 Binding on text {
-                    value: root.values.maniac_message_font_name ?? ""
+                    value: Ez.Editor.shownName(root.values.maniac_message_font_name ?? "")
                     restoreMode: Binding.RestoreNone
                 }
-                onTextEdited: root.setValue("maniac_message_font_name", text)
+                onTextEdited: root.setValue("maniac_message_font_name", Ez.Editor.storedName(text))
                 Layout.fillWidth: true
                 buttons: Ez.FieldButton {
                     objectName: "pushFontName"
                     fused: true
                     onClicked: {
-                        const choice = Ez.Pickers.pickFile({ folder: "Font", preview: "None", name: fontName.text,
+                        const choice = Ez.Pickers.pickFile({ folder: "Font", preview: "None", name: Ez.Editor.storedName(fontName.text),
                                                              title: qsTr("Select Font") }, fontName)
                         if (choice) {
                             root.setValue("maniac_message_font_name", choice.name)

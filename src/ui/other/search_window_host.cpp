@@ -23,7 +23,7 @@
 #include "model/project_search.h"
 #include "qmlbinding/qml_host.h"
 #include "ui/shell/database_windows.h"
-#include "ui/shell/editor_window.h"
+#include "controller/editor_window.h"
 
 #include <QGuiApplication>
 #include <QQuickWindow>

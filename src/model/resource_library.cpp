@@ -33,7 +33,7 @@
 #include <algorithm>
 #include <iterator>
 #include "common/image_import.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "defines.h"
 #include "game_setup.h"
 
@@ -238,14 +238,14 @@ QVariant ResourceLibraryModel::data(const QModelIndex& index, int role) const
 	const Entry& entry = m_entries[m_rows[index.row()]];
 	switch (role) {
 	case Qt::DisplayRole:
-		return entry.rtp ? QCoreApplication::translate("ResourceManagerDialog", "%1 (RTP)").arg(entry.name) : entry.name;
+		return entry.rtp ? QCoreApplication::translate("ResourceManagerDialog", "%1 (RTP)").arg(FileFinder::ShownName(entry.name)) : FileFinder::ShownName(entry.name);
 	case Qt::ToolTipRole:
 		return QDir::toNativeSeparators(entry.path);
 	case Qt::ForegroundRole:
 		// the RTP's dimmed
 		return entry.rtp ? QVariant(QBrush(QGuiApplication::palette().color(QPalette::PlaceholderText))) : QVariant();
 	case NameRole:
-		return entry.name;
+		return FileFinder::ShownName(entry.name);
 	case PathRole:
 		return entry.path;
 	case OriginRole:
@@ -701,7 +701,7 @@ QStringList ResourceLibraryModel::fileInfo(const QString& path, const QString& n
 	const QFileInfo info(path);
 	QStringList lines;
 	lines << (rtp ? QCoreApplication::translate("ResourceManagerDialog", "RTP file: %1")
-		: QCoreApplication::translate("ResourceManagerDialog", "Game file: %1")).arg(name + QLatin1Char('.') + info.suffix());
+		: QCoreApplication::translate("ResourceManagerDialog", "Game file: %1")).arg(FileFinder::ShownName(name) + QLatin1Char('.') + info.suffix());
 	if (rtp) {
 		// which of the RTP folders: the one above its folder (CharSet...) and its subfolders
 		QString folder = QFileInfo(info.absolutePath()).absolutePath();
@@ -1041,7 +1041,7 @@ ResourceResult ResourceLibraryModel::renameCurrent(const QString& new_name)
 				&& exts.contains(QLatin1Char('.') + other.suffix().toLower())
 				&& other.absoluteFilePath() != info.absoluteFilePath()) {
 			return ResourceResult::failed(QCoreApplication::translate("ResourceManagerDialog", "The %1 folder already has a file named %2.")
-				.arg(folderName(), renamed));
+				.arg(folderName(), FileFinder::ShownName(renamed)));
 		}
 	}
 	const QString target = FileFinder::CombinePath(info.absolutePath(), name + QLatin1Char('.') + info.suffix());
@@ -1062,7 +1062,7 @@ ResourceResult ResourceLibraryModel::deleteCurrent()
 	const Entry entry = m_entries[m_current];
 	if (DialogService::instance().question(QCoreApplication::translate("ResourceManagerDialog", "Delete"),
 			QCoreApplication::translate("ResourceManagerDialog", "Delete %1 from the %2 folder of the game?")
-				.arg(entry.name + QLatin1Char('.') + QFileInfo(entry.path).suffix(), folderName()))
+				.arg(FileFinder::ShownName(entry.name) + QLatin1Char('.') + QFileInfo(entry.path).suffix(), folderName()))
 			!= DialogService::Answer::Yes) {
 		return ResourceResult::declined();
 	}

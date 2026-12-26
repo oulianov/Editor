@@ -16,7 +16,7 @@
  */
 
 #include "map_tree_dialogs.h"
-#include "location_picker.h"
+#include "qmlbinding/location_picker.h"
 #include "map_tree_forms.h"
 #include "model/map_tools.h"
 #include "qmlbinding/qml_host.h"

@@ -185,7 +185,7 @@ public:
 
 	Q_INVOKABLE QVariant pickFile(const QVariantMap& request, QQuickItem* from = nullptr);
 	Q_INVOKABLE QVariant pickEntry(const QVariantMap& request, QQuickItem* from = nullptr);
-	// in ui/maptree/location_picker.cpp
+	// in location_picker.cpp
 	Q_INVOKABLE QVariant pickLocation(const QVariantMap& request, QQuickItem* from = nullptr);
 	Q_INVOKABLE int openMapId() const;
 };

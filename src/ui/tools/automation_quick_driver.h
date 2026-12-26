@@ -17,11 +17,9 @@
 
 #pragma once
 
-#include <QRectF>
 #include <QStringList>
 #include <functional>
 
-class QQuickItem;
 class QQuickWindow;
 
 /**
@@ -29,6 +27,8 @@ class QQuickWindow;
  * QML interface: items found by their objectName (or the text of a button),
  * the mouse and the keys sent as the window system sends them, texts and
  * states read from the properties of the Qt Quick Controls.
+ *
+ * The commands are in tables, by topic (automation_quick_commands.h).
  */
 class AutomationQuickDriver
 {
@@ -53,23 +53,8 @@ public:
 	 */
 	bool run(QQuickWindow* window, const QStringList& args, bool* handled);
 
-	/** What check-layout finds wrong in window: each is a failure */
-	int checkLayout(QQuickWindow* window);
-	/** check-disabled: the disabled controls of window drawn as enabled ones, each a failure */
-	int checkDisabled(QQuickWindow* window);
-
-	/** The text an item shows (a field, a list, the tabs of a bar...) */
-	static QString itemText(QQuickItem* item);
-
 private:
-	QQuickItem* findItem(QQuickWindow* window, const QString& name) const;
-	QObject* findObject(QQuickWindow* window, const QString& name) const;
-	/** Scrolls what item is in (a Flickable) to show rect, of the item */
-	void scrollTo(QQuickItem* item, const QRectF& rect);
-	void click(QQuickWindow* window, QQuickItem* item, bool double_click = false);
-	void sendKey(QQuickWindow* window, int key, Qt::KeyboardModifiers modifiers, const QString& text);
-	bool setControl(QQuickItem* item, const QString& value);
-
 	Fail m_fail;
+	/** The time of the last input event sent */
 	ulong m_timestamp = 0;
 };

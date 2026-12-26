@@ -77,6 +77,13 @@ ColumnLayout {
         return field.kind === "Sample" && field.link === "flash"
     }
 
+    /** The only row of a section, its label the title of the section: the title is enough
+     *  (a label with the tag of an add-on stays) */
+    function repeatsTitle(section, field) {
+        return section.rows.length === 1 && Ez.SchemaTools.tr(field.label) === Ez.SchemaTools.tr(section.title)
+                && !field.origin && !(field.items ?? []).some(item => item.origin)
+    }
+
     /** The cells of a section's grid: a label and its controls per row (or one cell over both columns) */
     function cellsOf(section) {
         const cells = []
@@ -87,6 +94,7 @@ ColumnLayout {
             const field = row.field
             const options = row.options ?? []
             const labelled = !!(field.label && field.label.text) && field.kind !== "Check" && field.kind !== "Note"
+                              && !repeatsTitle(section, field)
             // (the options of the Maniac Patch only in its games)
             if (field.radio && options.some(option => option.inline.length > 0 && (!option.item.maniac || !hideManiacItems || session.maniac)
                                                 && Ez.Origins.shown(option.item.origin ?? ""))) {
@@ -115,7 +123,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     /** The sections shown, in rows of columns: one marked beside begins a
      *  column at the right of the one before it, one marked below goes under
@@ -180,12 +190,24 @@ ColumnLayout {
             /** Only a list (the layers of Zoom, the options to choose from): as
              *  wide as it, the columns beside take the rest */
             readonly property bool narrow: modelData.every(one => one.rows.every(row => root.isNarrow(row)))
+            /** Side by side: the last section shown of each column ends at the bottom of the highest one */
+            readonly property int lastShown: {
+                let last = -1
+                modelData.forEach((one, index) => {
+                    if (root.sectionShown(one)) {
+                        last = index
+                    }
+                })
+                return sectionRow.modelData.length > 1 ? last : -1
+            }
 
             visible: modelData.some(one => root.sectionShown(one))
             spacing: Ez.Metrics.sectionSpacing
-            Layout.fillWidth: !narrow || sectionRow.modelData.length === 1
+            // (lists alone share the width: no wider column takes it)
+            Layout.fillWidth: !narrow || sectionRow.modelData.length === 1 || sectionRow.share === 0
             // side by side: the same width, their tops aligned
             Layout.preferredWidth: sectionRow.modelData.length > 1 && !narrow ? sectionRow.share : -1
+            Layout.fillHeight: sectionRow.modelData.length > 1
             Layout.alignment: Qt.AlignTop
 
         Repeater {
@@ -195,6 +217,7 @@ ColumnLayout {
             id: section
 
             required property var modelData
+            required property int index
             readonly property string title: Ez.SchemaTools.tr(modelData.title)
             /** The add-on all its fields come from: its tag on its title, none on them ("" for none, or several) */
             readonly property string origin: {
@@ -217,9 +240,11 @@ ColumnLayout {
             visible: root.sectionShown(modelData)
             spacing: 0
             Layout.fillWidth: true
+            Layout.fillHeight: index === column.lastShown
 
             Ez.Section {
                 id: box
+                Layout.fillHeight: section.index === column.lastShown
                 visible: section.title !== ""
                 title: section.title
                 origin: section.origin
@@ -392,7 +417,8 @@ ColumnLayout {
                                 }
                                 Item {
                                     // the controls keep their width, the row reaches the end of the cell
-                                    Layout.fillWidth: !cell.modelData.fields.some(one => one.wide)
+                                    visible: !cell.modelData.fields.some(one => one.wide)
+                                    Layout.fillWidth: true
                                 }
                             }
                         }
@@ -421,10 +447,5 @@ ColumnLayout {
             text: Ez.Origins.warning(root.session.schema.origin)
             Layout.fillWidth: true
         }
-    }
-
-    // the sections at the top, the buttons at the bottom
-    Item {
-        Layout.fillHeight: true
     }
 }

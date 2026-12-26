@@ -18,6 +18,7 @@
 #pragma once
 
 #include <optional>
+#include <QRect>
 #include <QUndoCommand>
 #include <lcf/rpg/event.h>
 #include <lcf/rpg/map.h>
@@ -45,17 +46,19 @@ private:
 	bool m_pushed = false;
 };
 
-/** A layer of tiles */
+/** Tiles of a layer: the rectangle of cells a stroke changed, not the layer */
 class UndoDraw : public SwapCommand
 {
 public:
-	UndoDraw(MapDocument::Layer layer, std::vector<short> before, MapDocument *document);
+	/** before: the tiles as they were, in rows */
+	UndoDraw(MapDocument::Layer layer, const QRect& cells, std::vector<short> before, MapDocument *document);
 
 protected:
 	void swap() override;
 
 private:
 	MapDocument::Layer m_layer;
+	QRect m_cells;
 	std::vector<short> m_data;
 	MapDocument* m_document;
 };

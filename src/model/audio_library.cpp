@@ -94,7 +94,7 @@ QVariant AudioListModel::data(const QModelIndex& index, int role) const {
 	switch (role) {
 		case Qt::DisplayRole:
 		case NameRole:
-			return line.name;
+			return FileFinder::ShownName(line.name);
 		case Qt::ToolTipRole:
 			return line.path.isEmpty()
 				? QCoreApplication::translate("JukeboxDialog", "No file of this name in the game or in the RTP")
@@ -617,7 +617,7 @@ bool AudioLibraryModel::playRow(Kind kind, int row) {
 		return false;
 	}
 	if (line->path.isEmpty()) {
-		setStatus(QCoreApplication::translate("JukeboxDialog", "%1: no file of this name in the game or in the RTP.").arg(line->name), true);
+		setStatus(QCoreApplication::translate("JukeboxDialog", "%1: no file of this name in the game or in the RTP.").arg(FileFinder::ShownName(line->name)), true);
 		return false;
 	}
 	m_playingKind = kind;

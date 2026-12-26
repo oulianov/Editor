@@ -118,6 +118,11 @@ Ez.DialogWindow {
         Controls.SplitView {
             id: split
             orientation: Qt.Horizontal
+            // a gap to drag, not a line against the frames beside
+            handle: Item {
+                implicitWidth: Ez.Metrics.sectionSpacing
+                implicitHeight: Ez.Metrics.sectionSpacing
+            }
             Layout.fillWidth: true
             Layout.fillHeight: true
 
@@ -179,6 +184,8 @@ Ez.DialogWindow {
                     id: actions
                     spacing: Ez.Metrics.columnSpacing
                     Layout.fillWidth: true
+                    // the file shown takes the height left
+                    Layout.fillHeight: false
 
                     ColumnLayout {
                         spacing: Ez.Metrics.rowSpacing
@@ -217,13 +224,14 @@ Ez.DialogWindow {
                     }
                     ColumnLayout {
                         spacing: Ez.Metrics.rowSpacing
-                        Layout.alignment: Qt.AlignTop
+                        Layout.fillHeight: true
 
                         Ez.Section {
                             objectName: "groupImportAs"
                             title: qsTr("Import as")
                             enabled: library.canImport && root.image
-                            Layout.fillWidth: false
+                            // down to the button under it, level with the last one beside
+                            Layout.fillHeight: true
 
                             Ez.RadioButton {
                                 objectName: "radioImportPng"
@@ -247,9 +255,6 @@ Ez.DialogWindow {
                             Controls.ToolTip.text: qsTr("Show the folder of the file in the file manager")
                             onClicked: library.openFolder()
                         }
-                    }
-                    Item {
-                        Layout.fillWidth: true
                     }
                 }
 

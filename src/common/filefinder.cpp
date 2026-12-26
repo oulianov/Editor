@@ -199,6 +199,18 @@ QStringList FileFinder::SplitPath(const QString& path) {
 	return parts;
 }
 
+QString FileFinder::ShownName(const QString& name) {
+#ifdef Q_OS_WIN
+	return name;
+#else
+	return QString(name).replace(Separator, QLatin1Char('/'));
+#endif
+}
+
+QString FileFinder::StoredName(const QString& text) {
+	return QString(text).replace(QLatin1Char('/'), Separator);
+}
+
 QString FileFinder::ResourceKey(const QString& name) {
 	return name.toLower().replace(Separator, QLatin1Char('/'));
 }

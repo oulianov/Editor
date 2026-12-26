@@ -37,6 +37,14 @@ DatabaseEntryPage {
         }
     }
 
+    /** A button beside the battle screen or the pages */
+    component SideButton: Ez.Button {
+        property string toolTip
+        Layout.fillWidth: true
+        Controls.ToolTip.visible: hovered && toolTip !== ""
+        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+        Controls.ToolTip.text: toolTip
+    }
 
     Ez.TroopEditor {
         id: troop
@@ -81,11 +89,25 @@ DatabaseEntryPage {
         }
 
         Controls.SplitView {
+            id: split
+
+            // a line between the two parts, apart from them
+            readonly property int handleHeight: 2 * Ez.Metrics.sectionSpacing + 1
+
             orientation: Qt.Vertical
+            handle: Item {
+                implicitHeight: split.handleHeight
+                Rectangle {
+                    y: Ez.Metrics.sectionSpacing
+                    width: parent.width
+                    height: 1
+                    color: Ez.Metrics.sectionBorderColor
+                }
+            }
             // never smaller than its buttons and lists need (a SplitView does
             // not ask for it itself): a smaller window scrolls the page
             Layout.minimumWidth: Math.max(members.implicitWidth, events.implicitWidth)
-            Layout.minimumHeight: members.implicitHeight + events.Controls.SplitView.minimumHeight + 1
+            Layout.minimumHeight: members.implicitHeight + events.Controls.SplitView.minimumHeight + handleHeight
             Layout.fillWidth: true
             Layout.fillHeight: true
 
@@ -144,30 +166,28 @@ DatabaseEntryPage {
                 ColumnLayout {
                     spacing: Ez.Metrics.rowSpacing
                     Layout.alignment: Qt.AlignTop
+                    // as wide as its widest button
+                    Layout.fillWidth: false
 
-                    Ez.Button {
+                    SideButton {
                         objectName: "pushAdd"
                         text: qsTr("< Add")
-                        Layout.fillWidth: true
                         onClicked: root.addMember()
                     }
-                    Ez.Button {
+                    SideButton {
                         objectName: "pushRemove"
                         text: qsTr("Remove >")
-                        Layout.fillWidth: true
                         // the selected monster, else the last one
                         onClicked: troop.removeMember(canvas.selectedMember)
                     }
-                    Ez.Button {
+                    SideButton {
                         objectName: "pushRemoveAll"
                         text: qsTr("Remove All")
-                        Layout.fillWidth: true
                         onClicked: troop.removeAllMembers()
                     }
-                    Ez.Button {
+                    SideButton {
                         objectName: "pushAutoAlign"
                         text: qsTr("Auto-Align")
-                        Layout.fillWidth: true
                         onClicked: troop.autoAlign()
                     }
                     // automatic alignment and random appearance only exist in RPG Maker 2003
@@ -175,19 +195,11 @@ DatabaseEntryPage {
                         objectName: "groupAlignment"
                         title: qsTr("Alignment")
                         enabled: root.rpg2k3
-                        Ez.RadioButton {
-                            objectName: "radioManual"
-                            text: qsTr("Manual")
+                        Ez.RadioGroup {
                             jsonData: root.entry
                             key: "auto_alignment"
-                            value: 0
-                        }
-                        Ez.RadioButton {
-                            objectName: "radioAutomatic"
-                            text: qsTr("Automatic")
-                            jsonData: root.entry
-                            key: "auto_alignment"
-                            value: 1
+                            choices: [{ name: "radioManual", text: qsTr("Manual") },
+                                      { name: "radioAutomatic", text: qsTr("Automatic") }]
                         }
                     }
                     Ez.CheckBox {
@@ -200,13 +212,10 @@ DatabaseEntryPage {
                         Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                         Controls.ToolTip.text: qsTr("Some monsters of the group are randomly left out of the battle")
                     }
-                    Ez.Button {
+                    SideButton {
                         objectName: "pushChangeBackdrop"
                         text: qsTr("Change BG")
-                        Layout.fillWidth: true
-                        Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        Controls.ToolTip.text: qsTr("Background of this view and of the test battles")
+                        toolTip: qsTr("Background of this view and of the test battles")
                         // RPG Maker keeps it in the database: the background of the test battles
                         onClicked: {
                             const choice = Ez.Pickers.pickFile({ folder: "Backdrop", preview: "Image", name: backdrop.value ?? "" }, this)
@@ -215,13 +224,10 @@ DatabaseEntryPage {
                             }
                         }
                     }
-                    Ez.Button {
+                    SideButton {
                         objectName: "pushTestBattle"
                         text: qsTr("Test Battle")
-                        Layout.fillWidth: true
-                        Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        Controls.ToolTip.text: qsTr("Fights this monster group in the EasyRPG Player")
+                        toolTip: qsTr("Fights this monster group in the EasyRPG Player")
                         onClicked: Ez.Editor.exec("TestBattleDialog", { database: root.database, troopId: root.troopIndex + 1 }, this)
                     }
                 }
@@ -246,6 +252,7 @@ DatabaseEntryPage {
                     Ez.Section {
                         objectName: "groupTerrain"
                         title: qsTr("Habitat")
+                        framed: false
                         Layout.fillHeight: true
 
                         Ez.ArrayTable {
@@ -285,31 +292,28 @@ DatabaseEntryPage {
                     ColumnLayout {
                         spacing: Ez.Metrics.rowSpacing
                         Layout.alignment: Qt.AlignTop
+                        Layout.fillWidth: false
 
-                        Ez.Button {
+                        SideButton {
                             objectName: "pushNewPage"
                             text: qsTr("New Page")
-                            Layout.fillWidth: true
                             onClicked: root.showPage(troop.newPage())
                         }
-                        Ez.Button {
+                        SideButton {
                             objectName: "pushCopyPage"
                             text: qsTr("Copy Page")
-                            Layout.fillWidth: true
                             onClicked: troop.copyPage(tabPages.currentIndex)
                         }
-                        Ez.Button {
+                        SideButton {
                             objectName: "pushPastePage"
                             text: qsTr("Paste Page")
                             enabled: troop.canPastePage
-                            Layout.fillWidth: true
                             // after the current page
                             onClicked: root.showPage(troop.pastePage(tabPages.currentIndex))
                         }
-                        Ez.Button {
+                        SideButton {
                             objectName: "pushDeletePage"
                             text: qsTr("Delete Page")
-                            Layout.fillWidth: true
                             onClicked: root.showPage(troop.deletePage(tabPages.currentIndex))
                         }
                     }

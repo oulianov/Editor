@@ -51,12 +51,12 @@ DatabaseEntryPage {
                                              ? animations.str((id - 1) + "/name") : String(id))
         }
         const name = entry.str(prefix + "battler_name")
-        return name !== "" ? name + " (" + (entry.num(prefix + "battler_index") + 1) + ")" : ""
+        return name !== "" ? Ez.Editor.shownName(name) + " (" + (entry.num(prefix + "battler_index") + 1) + ")" : ""
     }
     function weaponGraphic(row) {
         const prefix = "weapons/" + row + "/"
         const name = entry.str(prefix + "weapon_name")
-        return name !== "" ? name + " (" + (entry.num(prefix + "weapon_index") + 1) + ")" : ""
+        return name !== "" ? Ez.Editor.shownName(name) + " (" + (entry.num(prefix + "weapon_index") + 1) + ")" : ""
     }
 
     // battler animations are only used by RPG Maker 2003

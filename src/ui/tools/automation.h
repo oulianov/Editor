@@ -21,8 +21,10 @@
 #include <QStringList>
 #include <QTemporaryDir>
 #include <memory>
+#include <utility>
 #include "automation_quick_driver.h"
 
+struct AutomationCommand;
 class QmlShell;
 
 /**
@@ -36,6 +38,9 @@ class QmlShell;
  *     check-layout
  *     close
  *     quit
+ *
+ * The commands are in tables, by topic (automation_commands.h); those on the
+ * window in front are AutomationQuickDriver's.
  *
  * The exit code is the number of failed commands and checks.
  */
@@ -52,18 +57,29 @@ public:
 
 	void start();
 
+	/*
+	 * For the commands (automation_commands.h)
+	 */
+
+	/** The main window */
+	QmlShell& window() const { return m_window; }
+	/** Reports a failure, with the line of the script */
+	void fail(const QString& message);
+	/** The arguments of the command are wrong: fails, saying what it takes */
+	bool usage();
+	/** False, a failure, without a project open */
+	bool requireProject();
+	/** What the last question asked by a command was answered (expect-answer) */
+	QString answer() const { return m_answer; }
+	void setAnswer(const QString& answer) { m_answer = answer; }
+	/** The copy of the project open-project-copy made, removed at the end; null for none */
+	const QTemporaryDir* projectCopy() const { return m_projectCopy.get(); }
+	void setProjectCopy(std::unique_ptr<QTemporaryDir> copy) { m_projectCopy = std::move(copy); }
+
 private:
 	void step();
 	bool run(const QStringList& args);
-	void fail(const QString& message);
-	/** qml-smoke: the QML stack in a window, saved as a PNG */
-	bool qmlSmoke(const QString& file);
-	/** edit-database-file, expect-database-file: a value of the database file on
-	 *  disk; expect-database: of the project's, in memory */
-	bool databaseFile(const QStringList& args);
-	/** edit-tree-file: the map tree file on disk changed apart from the
-	 *  Editor, as rpgsync changes it */
-	bool treeFile(const QStringList& args);
+	bool runCommand(const AutomationCommand& command, const QStringList& args);
 
 	QmlShell& m_window;
 	/** The commands on the windows (their items, the mouse, the keys) */
@@ -72,10 +88,9 @@ private:
 	QStringList m_lines;
 	int m_line = 0;
 	int m_failures = 0;
-	int m_delay = 0;
 	bool m_valid = false;
-	/** What the last dialog-service question was answered (expect-answer) */
+	/** The command that runs, for usage() */
+	const AutomationCommand* m_command = nullptr;
 	QString m_answer;
-	/** The copy of the project open-project-copy made, removed at the end */
 	std::unique_ptr<QTemporaryDir> m_projectCopy;
 };

@@ -229,7 +229,7 @@ DatabaseEntryPage {
             Layout.row: 0
             Layout.column: 3
             Layout.columnSpan: 2
-            Layout.rowSpan: 4
+            Layout.rowSpan: 3
             Layout.fillHeight: true
             Ez.Form {
                 Ez.FormLabel {
@@ -286,29 +286,14 @@ DatabaseEntryPage {
                 columns: 2
                 rowSpacing: Ez.Metrics.rowSpacing
                 columnSpacing: Ez.Metrics.columnSpacing
-                Ez.CheckBox {
-                    objectName: "checkDualWeapon"
-                    text: qsTr("Dual Arms")
-                    jsonData: root.entry
-                    key: "two_weapon"
-                }
-                Ez.CheckBox {
-                    objectName: "checkAI"
-                    text: qsTr("AI")
-                    jsonData: root.entry
-                    key: "auto_battle"
-                }
-                Ez.CheckBox {
-                    objectName: "checkFixedEquip"
-                    text: qsTr("Fixed Equip")
-                    jsonData: root.entry
-                    key: "lock_equipment"
-                }
-                Ez.CheckBox {
-                    objectName: "checkStrongDefense"
-                    text: qsTr("Strg Def")
-                    jsonData: root.entry
-                    key: "super_guard"
+                OptionList {
+                    entry: root.entry
+                    model: [
+                        { name: "checkDualWeapon", text: qsTr("Dual Arms"), key: "two_weapon" },
+                        { name: "checkAI", text: qsTr("AI"), key: "auto_battle" },
+                        { name: "checkFixedEquip", text: qsTr("Fixed Equip"), key: "lock_equipment" },
+                        { name: "checkStrongDefense", text: qsTr("Strg Def"), key: "super_guard" },
+                    ]
                 }
             }
         }
@@ -334,6 +319,8 @@ DatabaseEntryPage {
         Ez.Section {
             objectName: "groupBox_370"
             title: qsTr("Max Lv")
+            // beside the taller title of a check box: their fields on one line
+            Layout.alignment: Qt.AlignBottom
             Layout.row: 1
             Layout.column: 2
             Ez.SpinBox {
@@ -359,7 +346,6 @@ DatabaseEntryPage {
             Layout.row: 2
             Layout.column: 1
             Layout.columnSpan: 2
-            Layout.rowSpan: 2
             Layout.fillHeight: true
             enabled: root.rpg2k3
             RowLayout {
@@ -385,7 +371,7 @@ DatabaseEntryPage {
             title: qsTr("Hero Graphics")
             Layout.row: 3
             Layout.column: 0
-            Layout.rowSpan: 3
+            Layout.rowSpan: 2
             Layout.fillHeight: true
 
             Ez.Label {
@@ -453,7 +439,7 @@ DatabaseEntryPage {
         Ez.Section {
             objectName: "groupBox_242"
             title: qsTr("Curves")
-            Layout.row: 4
+            Layout.row: 3
             Layout.column: 1
             Layout.columnSpan: 2
             Layout.rowSpan: 2
@@ -472,8 +458,8 @@ DatabaseEntryPage {
         }
         Ez.Section {
             objectName: "groupBox_373"
-            title: qsTr("Unnarmed animation")
-            Layout.row: 4
+            title: qsTr("Unarmed animation")
+            Layout.row: 3
             Layout.column: 3
             Layout.columnSpan: 2
             Ez.RefComboBox {
@@ -489,7 +475,8 @@ DatabaseEntryPage {
         Ez.Section {
             objectName: "groupBox_375"
             title: qsTr("Skill Progression")
-            Layout.row: 5
+            framed: false
+            Layout.row: 4
             Layout.column: 3
             Layout.columnSpan: 2
             Layout.fillHeight: true
@@ -509,15 +496,16 @@ DatabaseEntryPage {
             entry: root.entry
             database: root.database
             horizontal: true
-            Layout.alignment: Qt.AlignTop
-            Layout.row: 6
+            Layout.fillHeight: true
+            Layout.row: 5
             Layout.column: 0
             Layout.columnSpan: 3
         }
         Ez.Section {
             objectName: "groupBox_376"
             title: qsTr("Status Ranks")
-            Layout.row: 6
+            framed: false
+            Layout.row: 5
             Layout.column: 3
             Layout.fillHeight: true
             RankTable {
@@ -533,7 +521,8 @@ DatabaseEntryPage {
         Ez.Section {
             objectName: "groupBox_377"
             title: qsTr("Attribute Ranks")
-            Layout.row: 6
+            framed: false
+            Layout.row: 5
             Layout.column: 4
             Layout.fillHeight: true
             RankTable {
@@ -551,7 +540,7 @@ DatabaseEntryPage {
             database: root.database
             columns: 3
             enabled: root.rpg2k3
-            Layout.row: 7
+            Layout.row: 6
             Layout.column: 0
             Layout.columnSpan: 5
         }
@@ -559,7 +548,7 @@ DatabaseEntryPage {
         // what only EasyRPG Player reads, in every game (its tag says so)
         ActorEasyRpgProperties {
             page: root
-            Layout.row: 8
+            Layout.row: 7
             Layout.column: 0
             Layout.columnSpan: 5
         }

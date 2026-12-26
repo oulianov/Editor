@@ -62,6 +62,8 @@ Ez.Section {
     property var groups: []
     /** What is declared in the section: at the top of the first column */
     default property alias leading: first.data
+    /** The widest label of what is declared: the fields of the first column aligned after it */
+    property real leadingLabelWidth: 0
 
     /** A 2003 game with its own battles, not RPG Maker 2000's (System page) */
     readonly property bool battle2k3: rpg2k3 && battle2k.value !== true
@@ -103,9 +105,22 @@ Ez.Section {
         return typeof part === "function" ? part() : part ?? missing
     }
 
+    /** The widest label before a field in the groups of a column: their fields are aligned after it */
+    function labelWidth(column) {
+        const labels = Array.from(groups).filter(group => (group.column ?? 0) === column)
+            .reduce((options, group) => options.concat(group.options), [])
+            .filter(option => option.kind === "number" || option.kind === "choice")
+            .map(option => Math.ceil(labelMetrics.advanceWidth(option.text ?? "")) + 1)
+        return Math.max(column === 0 ? leadingLabelWidth : 0, ...labels)
+    }
+
     objectName: "groupEasyRpgProperties"
     origin: "player"
 
+    FontMetrics {
+        id: labelMetrics
+        font: Ez.Metrics.font
+    }
     Ez.JsonField {
         id: battle2k
         source: root.database
@@ -195,6 +210,7 @@ Ez.Section {
                     text: modelData.text ?? ""
                     enabled: need === ""
                     visible: (modelData.kind === "number" || modelData.kind === "choice") && root.now(modelData.shown, true)
+                    Layout.minimumWidth: root.labelWidth(group.modelData.column ?? 0)
                     Layout.row: index
                     Layout.column: 0
                     Ez.OriginTip {

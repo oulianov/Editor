@@ -234,6 +234,7 @@ Ez.DialogWindow {
                         textRole: "name"
                         valueRole: "code"
                         model: [{ code: "", name: qsTr("System Language") }].concat(Ez.Editor.languages)
+                        Layout.fillWidth: true
                     }
                     // every window light or dark at once on OK, title bars and
                     // menus too where the system can
@@ -248,6 +249,7 @@ Ez.DialogWindow {
                             { value: "light", text: qsTr("Light") },
                             { value: "dark", text: qsTr("Dark") }
                         ]
+                        Layout.fillWidth: true
                     }
                 }
                 // none without a place to look for them (Ez.Updater)
@@ -297,6 +299,7 @@ Ez.DialogWindow {
                             { value: false, text: qsTr("RPG Maker 2003's order") },
                             { value: true, text: qsTr("By topic") }
                         ]
+                        Layout.fillWidth: true
                         Controls.ToolTip.visible: hovered
                         Controls.ToolTip.text: qsTr("RPG Maker 2003's order: Control Switches, Control Variables and Timer Operations "
                                                     + "are on the Messages & Party tab, as in RPG Maker 2003. By topic: on the Flow & System tab.")

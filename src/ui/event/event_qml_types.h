@@ -23,7 +23,7 @@
 #include <QObject>
 #include <QtQmlIntegration>
 #include "model/event_command_list_model.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "model/move_route_model.h"
 
 /** The event edited by an event window (EventEditorWindow.qml) */

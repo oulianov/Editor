@@ -45,7 +45,7 @@ Ez.DialogWindow {
     function firstSize() {
         const titleRoom = 32
         let width = list === "" ? 1276 : 480
-        let height = list === "" ? Math.max(850, screenArea.height * 0.7) : 420
+        let height = list === "" ? Math.max(1010, screenArea.height * 0.7) : 420
         if (screenArea.width > 0 && screenArea.height > 0) {
             width = Math.min(width, screenArea.width - 2 * titleRoom)
             height = Math.min(height, screenArea.height - 2 * titleRoom)

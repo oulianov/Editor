@@ -73,7 +73,7 @@ DatabaseEntryPage {
         }
         Ez.TextField {
             objectName: vehicle.fieldName
-            text: vehicle.fileName === "" ? "" : vehicle.fileName + " (" + (vehicle.index + 1) + ")"
+            text: vehicle.fileName === "" ? "" : Ez.Editor.shownName(vehicle.fileName) + " (" + (vehicle.index + 1) + ")"
             readOnly: true
             Layout.fillWidth: true
             Layout.minimumWidth: 100 + buttonsWidth
@@ -100,6 +100,12 @@ DatabaseEntryPage {
     component Choice: Ez.ComboBox {
         jsonData: root.system
         Layout.fillWidth: true
+    }
+
+    /** A screen transition: all as wide, as the widest one needs */
+    component Transition: Choice {
+        Layout.preferredWidth: 1
+        Layout.minimumWidth: transitions.boxWidth
     }
 
     /** The heroes of the starting party: as many as were chosen, in order */
@@ -136,6 +142,17 @@ DatabaseEntryPage {
         qsTr("Zoom Out"), qsTr("Mosaic"), qsTr("Waver Screen"), qsTr("Instantaneous")]
         .map((text, i) => ({ text: text, value: i }))
 
+    readonly property var musics: [
+        { text: qsTr("Title Screen"), key: "title_music", name: "lineTitleMusic" },
+        { text: qsTr("Battle"), key: "battle_music", name: "lineBattleMusic" },
+        { text: qsTr("Victory"), key: "battle_end_music", name: "lineVictoryMusic" },
+        { text: qsTr("Inn"), key: "inn_music", name: "lineInnMusic" },
+        { text: qsTr("Skiff"), key: "boat_music", name: "lineBoatMusic" },
+        { text: qsTr("Ship"), key: "ship_music", name: "lineShipMusic" },
+        { text: qsTr("Airship"), key: "airship_music", name: "lineAirshipMusic" },
+        { text: qsTr("Game Over Screen"), key: "gameover_music", name: "lineGameOverMusic" },
+    ]
+
     RowLayout {
         id: columns
         spacing: Ez.Metrics.sectionSpacing
@@ -147,6 +164,7 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             // the rest of the row, halved (its combo boxes keep their width)
             Layout.preferredWidth: Math.max(implicitWidth, (root.column.room - 2 * columns.spacing - middle.Layout.preferredWidth) / 2)
             Layout.minimumWidth: implicitWidth
@@ -225,6 +243,7 @@ DatabaseEntryPage {
             }
             Ez.Section {
                 title: qsTr("Starting Party")
+                Layout.fillHeight: true
                 Ez.Form {
                     Repeater {
                         model: [qsTr("First Member"), qsTr("Second Member"), qsTr("Third Member"), qsTr("Fourth Member")]
@@ -272,6 +291,7 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             // a third of the row, wider for the combo boxes of the screen transitions
             Layout.preferredWidth: Math.max(implicitWidth, (root.column.room - 2 * columns.spacing) / 3)
             Layout.minimumWidth: implicitWidth
@@ -280,14 +300,7 @@ DatabaseEntryPage {
                 title: qsTr("System BGM")
                 Ez.Form {
                     Repeater {
-                        model: [{ text: qsTr("Title Screen"), key: "title_music", name: "lineTitleMusic" },
-                                { text: qsTr("Battle"), key: "battle_music", name: "lineBattleMusic" },
-                                { text: qsTr("Victory"), key: "battle_end_music", name: "lineVictoryMusic" },
-                                { text: qsTr("Inn"), key: "inn_music", name: "lineInnMusic" },
-                                { text: qsTr("Skiff"), key: "boat_music", name: "lineBoatMusic" },
-                                { text: qsTr("Ship"), key: "ship_music", name: "lineShipMusic" },
-                                { text: qsTr("Airship"), key: "airship_music", name: "lineAirshipMusic" },
-                                { text: qsTr("Game Over Screen"), key: "gameover_music", name: "lineGameOverMusic" }]
+                        model: root.musics
                         Ez.FormLabel {
                             required property var modelData
                             required property int index
@@ -297,15 +310,13 @@ DatabaseEntryPage {
                         }
                     }
                     Repeater {
-                        model: ["title_music", "battle_music", "battle_end_music", "inn_music", "boat_music", "ship_music",
-                                "airship_music", "gameover_music"]
+                        model: root.musics
                         Audio {
-                            required property string modelData
+                            required property var modelData
                             required property int index
                             music: true
-                            key: modelData
-                            fieldName: ["lineTitleMusic", "lineBattleMusic", "lineVictoryMusic", "lineInnMusic", "lineBoatMusic",
-                                        "lineShipMusic", "lineAirshipMusic", "lineGameOverMusic"][index]
+                            key: modelData.key
+                            fieldName: modelData.name
                             Layout.row: index
                             Layout.column: 1
                         }
@@ -314,7 +325,11 @@ DatabaseEntryPage {
             }
             Ez.Section {
                 title: qsTr("Screen Transitions")
+                Layout.fillHeight: true
                 GridLayout {
+                    id: transitions
+                    readonly property real boxWidth: Array.from(children).filter(child => child.objectName.startsWith("combo"))
+                        .reduce((width, box) => Math.max(width, box.implicitWidth), 0)
                     columns: 3
                     rowSpacing: Ez.Metrics.rowSpacing
                     columnSpacing: Ez.Metrics.columnSpacing
@@ -332,53 +347,41 @@ DatabaseEntryPage {
                     TransitionLabel {
                         text: qsTr("Map Transitions")
                     }
-                    Choice {
+                    Transition {
                         objectName: "comboTransitionOut"
                         key: "transition_out"
                         model: root.eraseChoices
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: implicitWidth
                     }
-                    Choice {
+                    Transition {
                         objectName: "comboTransitionIn"
                         key: "transition_in"
                         model: root.showChoices
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: implicitWidth
                     }
                     TransitionLabel {
                         text: qsTr("Battle Entry")
                     }
-                    Choice {
+                    Transition {
                         objectName: "comboBattleStartOut"
                         key: "battle_start_fadeout"
                         model: root.eraseChoices
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: implicitWidth
                     }
-                    Choice {
+                    Transition {
                         objectName: "comboBattleStartIn"
                         key: "battle_start_fadein"
                         model: root.showChoices
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: implicitWidth
                     }
                     TransitionLabel {
                         text: qsTr("Battle Exit")
                     }
-                    Choice {
+                    Transition {
                         objectName: "comboBattleEndOut"
                         key: "battle_end_fadeout"
                         model: root.eraseChoices
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: implicitWidth
                     }
-                    Choice {
+                    Transition {
                         objectName: "comboBattleEndIn"
                         key: "battle_end_fadein"
                         model: root.showChoices
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: implicitWidth
                     }
                 }
             }
@@ -389,12 +392,14 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             // the rest of the row; the file fields narrow down to 100 pixels
             Layout.preferredWidth: root.column.room - 2 * columns.spacing - middle.Layout.preferredWidth - left.Layout.preferredWidth
             Layout.minimumWidth: implicitWidth - (Ez.Metrics.fieldWidth - 100)
 
             Ez.Section {
                 title: qsTr("System Sound Effects")
+                Layout.fillHeight: true
                 Ez.Form {
                     Repeater {
                         model: [qsTr("Cursor"), qsTr("Select Choice"), qsTr("Cancel"), qsTr("Buzzer"), qsTr("Battle Transition"),
@@ -433,12 +438,16 @@ DatabaseEntryPage {
     // what only EasyRPG Player reads, RPG_RT.exe ignoring it: options of
     // the database (System), as the Player reads them
     SystemEasyRpgProperties {
+        id: playerOptions
         page: root
+        leadingLabelWidth: Math.max(battleSystemLabel.implicitWidth, experienceLabel.implicitWidth, saveFilesLabel.implicitWidth)
         entry: root.system
         Ez.Form {
             // an RPG Maker 2003 game only: a 2000 game has its own battles
             Ez.FormLabel {
+                id: battleSystemLabel
                 text: qsTr("Battle system")
+                Layout.minimumWidth: playerOptions.labelWidth(0)
                 visible: root.rpg2k3
             }
             Choice {
@@ -471,7 +480,9 @@ DatabaseEntryPage {
                 Controls.ToolTip.text: qsTr("Attack, Skill, Defend and Item for every hero. Off: the battle commands each hero has in RPG Maker 2003.")
             }
             Ez.FormLabel {
+                id: experienceLabel
                 text: qsTr("Experience curve")
+                Layout.minimumWidth: playerOptions.labelWidth(0)
             }
             Choice {
                 objectName: "comboExperienceCurve"
@@ -484,7 +495,9 @@ DatabaseEntryPage {
                                             + "RPG_RT.exe keeps its engine's.")
             }
             Ez.FormLabel {
+                id: saveFilesLabel
                 text: qsTr("Save files")
+                Layout.minimumWidth: playerOptions.labelWidth(0)
             }
             // the Player's own range
             Ez.SpinBox {
@@ -493,6 +506,7 @@ DatabaseEntryPage {
                 key: "easyrpg_max_savefiles"
                 from: 3
                 to: 99
+                Layout.fillWidth: true
                 Controls.ToolTip.visible: hovered
                 Controls.ToolTip.text: qsTr("How many saved games the save and load screens show (15 unless changed). "
                                             + "RPG_RT.exe keeps its 15.")

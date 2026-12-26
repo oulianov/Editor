@@ -63,6 +63,11 @@ Ez.DialogWindow {
     }
 
     Controls.SplitView {
+        // a gap to drag, not a line against the frames beside
+        handle: Item {
+            implicitWidth: Ez.Metrics.sectionSpacing
+            implicitHeight: Ez.Metrics.sectionSpacing
+        }
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 220
@@ -105,6 +110,8 @@ Ez.DialogWindow {
 
                     /** Changes when the lines change (a search, a node expanded) */
                     property int revision: 0
+                    /** Scrolled by the user: the map chosen is no longer kept in view */
+                    property bool scrolled: false
 
                     /** The line of a map by its text, shown first (the scripts' click-item) */
                     function automationItem(text) {
@@ -132,6 +139,14 @@ Ez.DialogWindow {
                     activeFocusOnTab: true
                     boundsBehavior: Flickable.StopAtBounds
                     highlightMoveDuration: 0
+                    onMovementStarted: scrolled = true
+                    // the window laid out gives the list its height: the map
+                    // chosen centered again, not cut by the edge
+                    onHeightChanged: {
+                        if (!scrolled) {
+                            positionViewAtIndex(Math.max(0, currentIndex), ListView.Center)
+                        }
+                    }
                     // the line of the map shown (again after a search, a node expanded)
                     currentIndex: revision >= 0 ? root.picker.maps.rowOf(root.picker.mapId) : -1
                     model: root.picker.maps
@@ -256,8 +271,10 @@ Ez.DialogWindow {
                     text: modelData
                     checked: root.facing === index
                     onToggled: root.facing = index
-                    Layout.fillWidth: true
                 }
+            }
+            Item {
+                Layout.fillWidth: true
             }
         }
     }

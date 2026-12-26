@@ -18,6 +18,7 @@
 #pragma once
 
 #include "stringizer.h"
+#include "model/command_access.h"
 #include <lcf/rpg/eventcommand.h>
 #include <QString>
 #include <QStringList>
@@ -36,28 +37,19 @@ namespace StringizerParts
 	/** The database the names are read from (Stringizer::Scope) */
 	const lcf::rpg::Database& database();
 
-	/** A parameter of the command, fallback when it has less */
-	inline int parameter(const lcf::rpg::EventCommand& com, size_t index, int fallback = 0)
-	{
-		return index < com.parameters.size() ? com.parameters[index] : fallback;
-	}
+	using CommandAccess::nibble;
+	using CommandAccess::param;
 
-	/** The parameters of a command, read as parameter() reads them: p(3), p(5, 100) */
+	/** The parameters of a command, read as param() reads them: p(3), p(5, 100) */
 	struct Parameters
 	{
 		const lcf::rpg::EventCommand& com;
 
 		int operator()(size_t index, int fallback = 0) const
 		{
-			return parameter(com, index, fallback);
+			return param(com, index, fallback);
 		}
 	};
-
-	/** Maniac Patch: the mode of a value in the 4 bits of slot of a parameter */
-	inline int modeOf(int modes, int slot)
-	{
-		return (modes >> (slot * 4)) & 15;
-	}
 
 	/** V[0012], or with its name V[0012:Name] */
 	QString variable(int id, bool show_name = false);
@@ -73,6 +65,8 @@ namespace StringizerParts
 	/** A text of the command, or with the Maniac Patch a string variable:
 	 *  T[x] (mode 1) or T[V[x]] (mode 2) */
 	QString textOr(int mode, int id, const QString& text);
+	/** The file a command or a move names, as it is shown (FileFinder::ShownName) */
+	QString fileName(const lcf::DBString& name);
 	/** A string given by a mode: 0 the first line of the text, quoted, 1 T[x], 2 T[V[x]] */
 	QString maniacString(int mode, int value, const QString& text);
 	/** A map: its id and its name */

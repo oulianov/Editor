@@ -127,7 +127,8 @@ GridLayout {
             }
             Item {
                 // the controls keep their width, the row reaches the end of the cell
-                Layout.fillWidth: !controls.modelData.fields.some(one => one.wide)
+                visible: !controls.modelData.fields.some(one => one.wide)
+                Layout.fillWidth: true
             }
         }
     }

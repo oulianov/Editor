@@ -31,7 +31,7 @@
 #include <lcf/rpg/mapinfo.h>
 #include <lcf/rpg/start.h>
 #include "editor_state.h"
-#include "stale_choice.h"
+#include "common/stale_choice.h"
 
 class ProjectData;
 class QUndoStack;
@@ -105,8 +105,9 @@ public:
 	void setScrollPosition(int x, int y);
 
 	// The data that undo and redo exchange (map_undo.h)
-	const std::vector<short>& layerData(Layer layer) const;
-	void setLayerData(Layer layer, std::vector<short> data);
+	/** Exchanges the tiles of cells of a layer with these, in rows; a stroke
+	 *  in progress on the layer is dropped */
+	void swapTiles(Layer layer, const QRect& cells, std::vector<short>& tiles);
 	std::optional<lcf::rpg::Event> eventData(int id) const;
 	/** Adds, replaces or (none) removes the event with this id */
 	void setEventData(int id, const std::optional<lcf::rpg::Event>& data);
@@ -299,11 +300,20 @@ signals:
 
 private:
 	int index(int x, int y) const;
+	std::vector<short>& layerData(Layer layer);
 	std::vector<short>& working(Layer layer);
+	/** The cells around those of the working layer that differ from the
+	 *  map's; null when they are the same */
+	QRect strokeCells(Layer layer) const;
+	/** The working layer is the map's again; the cells that change */
+	QRect resetWorking(Layer layer);
+	/** The working layer becomes the map's: an undo step */
+	void commitLayer(Layer layer, const QRect& cells);
 	/** Autotile borders on the working lower layer, in x1, y1 - x2, y2 */
 	void bindArea(int x1, int y1, int x2, int y2);
-	/** The borders of the lower layer near a stroke (unless not bind), and the redraw */
-	void updateArea(Layer layer, int x1, int y1, int x2, int y2, bool bind = true);
+	/** The borders of the lower layer near a stroke (unless not bind), and
+	 *  the redraw, with the cells reset before the stroke was drawn again */
+	void updateArea(Layer layer, int x1, int y1, int x2, int y2, bool bind = true, const QRect& reset = QRect());
 	void pushStart(const lcf::rpg::Start& old_start);
 	/** Merges what another program changed in the file since it was read;
 	 *  false when both sides changed the same thing (conflicts) */

@@ -83,12 +83,12 @@ DatabaseEntryPage {
         path: "system/easyrpg_use_rpg2k_battle_system"
     }
 
-    /** A rate of 0 to 10 and its value */
     /** A label of the power: a long one (French...) on two lines, the page fits the window */
     component PowerLabel: Ez.FormLabel {
         wrapMode: Text.Wrap
         Layout.maximumWidth: 150
     }
+    /** A rate of 0 to 10 and its value */
     component Rate: RowLayout {
         id: rate
         property alias name: slider.objectName
@@ -225,6 +225,7 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: (root.column.room - 2 * columns.spacing) / 3
             Layout.minimumWidth: implicitWidth
 
@@ -257,6 +258,7 @@ DatabaseEntryPage {
             }
             Ez.Section {
                 title: qsTr("Power")
+                Layout.fillHeight: true
                 visible: root.normal
                 Ez.Form {
                     PowerLabel {
@@ -289,6 +291,7 @@ DatabaseEntryPage {
                         key: "power"
                         from: 0
                         to: 9999
+                        Layout.fillWidth: true
                     }
                     PowerLabel {
                         text: qsTr("Success Rate")
@@ -300,6 +303,7 @@ DatabaseEntryPage {
                         from: 0
                         to: 100
                         suffix: "%"
+                        Layout.fillWidth: true
                     }
                     // the Maniac Patch: the hit rate counts the target's evasion, as
                     // a physical attack (RPG Maker 2000's failure message 3, "dodge");
@@ -334,6 +338,7 @@ DatabaseEntryPage {
             }
             Ez.Section {
                 title: qsTr("Sound Effect")
+                Layout.fillHeight: root.type !== 3
                 visible: !root.normal
                 Ez.AudioField {
                     fieldName: "lineSound"
@@ -356,6 +361,7 @@ DatabaseEntryPage {
             }
             Ez.Section {
                 title: qsTr("Activation Allowed")
+                Layout.fillHeight: true
                 visible: root.type === 3
                 RowLayout {
                     spacing: 2 * Ez.Metrics.columnSpacing
@@ -380,6 +386,7 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: (root.column.room - 2 * columns.spacing) / 3
             Layout.minimumWidth: implicitWidth
 
@@ -387,7 +394,8 @@ DatabaseEntryPage {
                 objectName: "groupEffects"
                 title: root.allies ? qsTr("Increase") : qsTr("Decrease")
                 visible: root.normal
-                Repeater {
+                OptionList {
+                    entry: root.entry
                     model: [
                         { name: "checkAffectHp", text: qsTr("HP"), key: "affect_hp" },
                         { name: "checkAffectMp", text: qsTr("MP"), key: "affect_sp" },
@@ -398,17 +406,11 @@ DatabaseEntryPage {
                         { name: "checkAbsorb", text: qsTr("Absorb"), key: "absorb_damage" },
                         { name: "checkIgnoreDefense", text: qsTr("Ignore Defense"), key: "ignore_defense" },
                     ]
-                    Ez.CheckBox {
-                        required property var modelData
-                        objectName: modelData.name
-                        text: modelData.text
-                        jsonData: root.entry
-                        key: modelData.key
-                    }
                 }
             }
             Ez.Section {
                 title: qsTr("Using Message")
+                Layout.fillHeight: true
                 enabled: root.has2kMessages
                 // the labels above the fields, with what the placeholders (%S...)
                 // stand for, as RPG Maker 2000's English version shows them

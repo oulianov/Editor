@@ -80,6 +80,108 @@ DatabaseEntryPage {
         path: "battler_animation_id"
     }
 
+    /** A battle message: its title (with what %S stands for) and its text */
+    component Message: Ez.Section {
+        id: message
+        /** The objectName of the field */
+        property string name
+        property string key
+        /** Its text cannot be changed */
+        property bool locked: false
+        framed: false
+        Ez.TextField {
+            objectName: message.name
+            jsonData: root.entry
+            key: message.key
+            enabled: root.has2kMessages && !message.locked
+            Layout.fillWidth: true
+        }
+    }
+    /** A number between the words of an effect */
+    component Points: Ez.SpinBox {
+        jsonData: root.entry
+        from: 0
+        to: 999
+        enabled: !root.death
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.minimumWidth: implicitWidth
+    }
+    /** What the condition does to the HP or the MP, each turn of a battle and on the map */
+    component PointEffects: Ez.Section {
+        id: effects
+        /** The objectNames of its controls ("HPEffect": spinHPEffectValue...) */
+        property string name
+        /** Its fields ("hp_change_": hp_change_max...) */
+        property string prefix
+        /** The objectNames of its two sections */
+        property var sections: []
+        property string maximumText
+        property string unit
+        property string everyText
+        Layout.fillHeight: true
+
+        Ez.RadioGroup {
+            jsonData: root.entry
+            key: effects.prefix + "type"
+            columns: 3
+            enabled: root.rpg2k3 && !root.death
+            choices: [
+                { name: "radio" + effects.name + "None", text: qsTr("None"), value: 2 },
+                { name: "radio" + effects.name + "Recovery", text: qsTr("Recovery"), value: 1 },
+                { name: "radio" + effects.name + "Damage", text: qsTr("Damage"), value: 0 },
+            ]
+        }
+        Ez.Section {
+            objectName: effects.sections[0]
+            title: qsTr("Effect per turn in Battle")
+            RowLayout {
+                spacing: Ez.Metrics.columnSpacing
+                Points {
+                    objectName: "spin" + effects.name + "Percentage"
+                    key: effects.prefix + "max"
+                    to: 100
+                    suffix: qsTr(" %")
+                }
+                Ez.Label {
+                    objectName: "label" + effects.name + "Battle_1"
+                    text: effects.maximumText
+                }
+                Points {
+                    objectName: "spin" + effects.name + "Value"
+                    key: effects.prefix + "val"
+                }
+                Ez.Label {
+                    objectName: "label" + effects.name + "Battle_2"
+                    text: effects.unit
+                }
+            }
+        }
+        Ez.Section {
+            objectName: effects.sections[1]
+            title: qsTr("Effect on Field Map")
+            RowLayout {
+                spacing: Ez.Metrics.columnSpacing
+                Points {
+                    objectName: "spin" + effects.name + "FieldValue"
+                    key: effects.prefix + "map_val"
+                }
+                Ez.Label {
+                    objectName: "label" + effects.name + "Field_1"
+                    text: effects.everyText
+                }
+                Points {
+                    objectName: "spin" + effects.name + "FieldSteps"
+                    key: effects.prefix + "map_steps"
+                }
+                Ez.Label {
+                    objectName: "label" + effects.name + "Field_2"
+                    text: qsTr("steps")
+                }
+            }
+        }
+    }
+
     GridLayout {
         columns: 5
         rowSpacing: Ez.Metrics.sectionSpacing
@@ -215,27 +317,11 @@ DatabaseEntryPage {
             Layout.column: 0
             Layout.fillHeight: true
             // the chance of each resistance rank, A to E
-            Repeater {
-                model: 5
-                RowLayout {
-                    id: rateRow
-                    required property int index
-                    spacing: Ez.Metrics.columnSpacing
-                    Image {
-                        source: "qrc:/ranks/rank" + rateRow.index
-                        sourceSize.width: 16
-                        sourceSize.height: 16
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinRate" + "ABCDE"[rateRow.index]
-                        jsonData: root.entry
-                        key: "abcde"[rateRow.index] + "_rate"
-                        from: 0
-                        to: 100
-                        suffix: qsTr(" %")
-                        Layout.fillWidth: true
-                    }
-                }
+            RankRates {
+                entry: root.entry
+                name: "spinRate"
+                suffix: qsTr(" %")
+                Layout.fillWidth: true
             }
         }
         Ez.Section {
@@ -326,33 +412,15 @@ DatabaseEntryPage {
                     { name: "radioStatAlterationDouble", text: qsTr("Double"), value: 1 },
                 ]
             }
-            Ez.CheckBox {
+            OptionList {
+                entry: root.entry
                 enabled: !root.death
-                objectName: "checkStatAffectAttack"
-                text: qsTr("Attack")
-                jsonData: root.entry
-                key: "affect_attack"
-            }
-            Ez.CheckBox {
-                enabled: !root.death
-                objectName: "checkStatAffectDefense"
-                text: qsTr("Defense")
-                jsonData: root.entry
-                key: "affect_defense"
-            }
-            Ez.CheckBox {
-                enabled: !root.death
-                objectName: "checkStatAffectIntelligence"
-                text: qsTr("Intelligence")
-                jsonData: root.entry
-                key: "affect_spirit"
-            }
-            Ez.CheckBox {
-                enabled: !root.death
-                objectName: "checkStatAffectAgility"
-                text: qsTr("Agility")
-                jsonData: root.entry
-                key: "affect_agility"
+                model: [
+                    { name: "checkStatAffectAttack", text: qsTr("Attack"), key: "affect_attack" },
+                    { name: "checkStatAffectDefense", text: qsTr("Defense"), key: "affect_defense" },
+                    { name: "checkStatAffectIntelligence", text: qsTr("Intelligence"), key: "affect_spirit" },
+                    { name: "checkStatAffectAgility", text: qsTr("Agility"), key: "affect_agility" },
+                ]
             }
         }
 
@@ -364,60 +432,37 @@ DatabaseEntryPage {
             Layout.rowSpan: 2
             Layout.fillHeight: true
 
-            Ez.Section {
+            Message {
                 objectName: "groupBox_299"
                 title: qsTr("Infliction (Actor)") + " [" + qsTr("%S = Hero") + "]"
-                Ez.TextField {
-                    objectName: "lineMessageInflictionActor"
-                    jsonData: root.entry
-                    key: "message_actor"
-                    enabled: root.has2kMessages
-                    Layout.fillWidth: true
-                }
+                name: "lineMessageInflictionActor"
+                key: "message_actor"
             }
-            Ez.Section {
+            Message {
                 objectName: "groupBox_300"
                 title: qsTr("Infliction (Enemy)") + " [" + qsTr("%S = Monster") + "]"
-                Ez.TextField {
-                    objectName: "lineMessageInflictionEnemy"
-                    jsonData: root.entry
-                    key: "message_enemy"
-                    enabled: root.has2kMessages
-                    Layout.fillWidth: true
-                }
+                name: "lineMessageInflictionEnemy"
+                key: "message_enemy"
             }
-            Ez.Section {
+            Message {
                 objectName: "groupBox_301"
                 title: qsTr("Already affected") + " [" + qsTr("%S = Target") + "]"
-                Ez.TextField {
-                    objectName: "lineMessageAlreadyAffected"
-                    jsonData: root.entry
-                    key: "message_already"
-                    enabled: root.has2kMessages && !root.death
-                    Layout.fillWidth: true
-                }
+                name: "lineMessageAlreadyAffected"
+                key: "message_already"
+                locked: root.death
             }
-            Ez.Section {
+            Message {
                 objectName: "groupBox_302"
                 title: qsTr("Per turn message") + " [" + qsTr("%S = Target") + "]"
-                Ez.TextField {
-                    objectName: "lineMessagePerTurn"
-                    jsonData: root.entry
-                    key: "message_affected"
-                    enabled: root.has2kMessages && !root.death
-                    Layout.fillWidth: true
-                }
+                name: "lineMessagePerTurn"
+                key: "message_affected"
+                locked: root.death
             }
-            Ez.Section {
+            Message {
                 objectName: "groupBox_303"
                 title: qsTr("Recovery") + " [" + qsTr("%S = Target") + "]"
-                Ez.TextField {
-                    objectName: "lineMessageRecovery"
-                    jsonData: root.entry
-                    key: "message_recovery"
-                    enabled: root.has2kMessages
-                    Layout.fillWidth: true
-                }
+                name: "lineMessageRecovery"
+                key: "message_recovery"
             }
         }
         Ez.Section {
@@ -488,171 +533,31 @@ DatabaseEntryPage {
             }
         }
 
-        Ez.Section {
+        PointEffects {
             objectName: "groupBox_290"
             title: qsTr("HP effects")
+            name: "HPEffect"
+            prefix: "hp_change_"
+            sections: ["groupBox_291", "groupBox_292"]
+            maximumText: qsTr("of maximum HP +")
+            unit: qsTr("HP")
+            everyText: qsTr("HP every")
             Layout.row: 4
             Layout.column: 1
             Layout.columnSpan: 2
-            Layout.fillHeight: true
-
-            Ez.RadioGroup {
-                jsonData: root.entry
-                key: "hp_change_type"
-                columns: 3
-                enabled: root.rpg2k3 && !root.death
-                choices: [
-                    { name: "radioHPEffectNone", text: qsTr("None"), value: 2 },
-                    { name: "radioHPEffectRecovery", text: qsTr("Recovery"), value: 1 },
-                    { name: "radioHPEffectDamage", text: qsTr("Damage"), value: 0 },
-                ]
-            }
-            Ez.Section {
-                objectName: "groupBox_291"
-                title: qsTr("Effect per turn in Battle")
-                RowLayout {
-                    spacing: Ez.Metrics.columnSpacing
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinHPEffectPercentage"
-                        jsonData: root.entry
-                        key: "hp_change_max"
-                        from: 0
-                        to: 100
-                        suffix: qsTr(" %")
-                    }
-                    Ez.Label {
-                        objectName: "labelHPEffectBattle_1"
-                        text: qsTr("of maximum HP +")
-                    }
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinHPEffectValue"
-                        jsonData: root.entry
-                        key: "hp_change_val"
-                        from: 0
-                        to: 999
-                    }
-                    Ez.Label {
-                        objectName: "labelHPEffectBattle_2"
-                        text: qsTr("HP")
-                    }
-                }
-            }
-            Ez.Section {
-                objectName: "groupBox_292"
-                title: qsTr("Effect on Field Map")
-                RowLayout {
-                    spacing: Ez.Metrics.columnSpacing
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinHPEffectFieldValue"
-                        jsonData: root.entry
-                        key: "hp_change_map_val"
-                        from: 0
-                        to: 999
-                    }
-                    Ez.Label {
-                        objectName: "labelHPEffectField_1"
-                        text: qsTr("HP every")
-                    }
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinHPEffectFieldSteps"
-                        jsonData: root.entry
-                        key: "hp_change_map_steps"
-                        from: 0
-                        to: 999
-                    }
-                    Ez.Label {
-                        objectName: "labelHPEffectField_2"
-                        text: qsTr("steps")
-                    }
-                }
-            }
         }
-        Ez.Section {
+        PointEffects {
             objectName: "groupBox_293"
             title: qsTr("MP effects")
+            name: "MPEffect"
+            prefix: "sp_change_"
+            sections: ["groupBox_294", "groupBox_295"]
+            maximumText: qsTr("of maximum MP +")
+            unit: qsTr("MP")
+            everyText: qsTr("MP every")
             Layout.row: 4
             Layout.column: 3
             Layout.columnSpan: 2
-            Layout.fillHeight: true
-
-            Ez.RadioGroup {
-                jsonData: root.entry
-                key: "sp_change_type"
-                columns: 3
-                enabled: root.rpg2k3 && !root.death
-                choices: [
-                    { name: "radioMPEffectNone", text: qsTr("None"), value: 2 },
-                    { name: "radioMPEffectRecovery", text: qsTr("Recovery"), value: 1 },
-                    { name: "radioMPEffectDamage", text: qsTr("Damage"), value: 0 },
-                ]
-            }
-            Ez.Section {
-                objectName: "groupBox_294"
-                title: qsTr("Effect per turn in Battle")
-                RowLayout {
-                    spacing: Ez.Metrics.columnSpacing
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinMPEffectPercentage"
-                        jsonData: root.entry
-                        key: "sp_change_max"
-                        from: 0
-                        to: 100
-                        suffix: qsTr(" %")
-                    }
-                    Ez.Label {
-                        objectName: "labelMPEffectBattle_1"
-                        text: qsTr("of maximum MP +")
-                    }
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinMPEffectValue"
-                        jsonData: root.entry
-                        key: "sp_change_val"
-                        from: 0
-                        to: 999
-                    }
-                    Ez.Label {
-                        objectName: "labelMPEffectBattle_2"
-                        text: qsTr("MP")
-                    }
-                }
-            }
-            Ez.Section {
-                objectName: "groupBox_295"
-                title: qsTr("Effect on Field Map")
-                RowLayout {
-                    spacing: Ez.Metrics.columnSpacing
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinMPEffectFieldValue"
-                        jsonData: root.entry
-                        key: "sp_change_map_val"
-                        from: 0
-                        to: 999
-                    }
-                    Ez.Label {
-                        objectName: "labelMPEffectField_1"
-                        text: qsTr("MP every")
-                    }
-                    Ez.SpinBox {
-                        enabled: !root.death
-                        objectName: "spinMPEffectFieldSteps"
-                        jsonData: root.entry
-                        key: "sp_change_map_steps"
-                        from: 0
-                        to: 999
-                    }
-                    Ez.Label {
-                        objectName: "labelMPEffectField_2"
-                        text: qsTr("steps")
-                    }
-                }
-            }
         }
 
         // what only EasyRPG Player reads, in every game (its tag says so)

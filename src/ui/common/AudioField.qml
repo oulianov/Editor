@@ -99,6 +99,7 @@ RowLayout {
         objectName: root.fieldName
         jsonData: root.jsonData
         key: root.prefix + "name"
+        resource: true
         readOnly: true
         Layout.fillWidth: true
         Layout.minimumWidth: 100 + buttonsWidth

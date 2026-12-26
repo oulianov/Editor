@@ -16,10 +16,8 @@
  */
 
 #include "soundfont.h"
-#include "core.h"
 #include "common/logging.h"
 #include "midi_synth.h"
-#include "model/project.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -30,8 +28,12 @@
 #include <QSettings>
 #include <QVariantMap>
 #include <cstring>
+#include <utility>
 
 namespace {
+
+/** Tells the folder of the project open (Soundfonts::setProjectFolderSource) */
+std::function<QString()> projectFolderSource;
 
 /** The Editor default (Settings > Paths) */
 constexpr const char* kEditorDefaultKey = "audio_soundfont";
@@ -236,8 +238,11 @@ QString Soundfonts::gameSoundfontTarget(const QString& folder) {
 }
 
 QString Soundfonts::projectFolder() {
-	const auto& project = core().project();
-	return project ? project->projectDir().absolutePath() : QString();
+	return projectFolderSource ? projectFolderSource() : QString();
+}
+
+void Soundfonts::setProjectFolderSource(std::function<QString()> source) {
+	projectFolderSource = std::move(source);
 }
 
 QString Soundfonts::editorDefault() {

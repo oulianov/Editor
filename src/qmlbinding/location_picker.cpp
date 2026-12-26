@@ -19,14 +19,14 @@
 #include "common/dbstring.h"
 #include "common/search_match.h"
 #include "core.h"
+#include "controller/editor_window.h"
 #include "controller/map_tabs_controller.h"
 #include "controller/project_controller.h"
 #include "controller/shell_controller.h"
 #include "model/project.h"
 #include "model/project_data.h"
 #include "qmlbinding/qml_host.h"
-#include "ui/shell/editor_window.h"
-#include "ui/picker/pickers.h"
+#include "qmlbinding/pickers.h"
 #include <QGuiApplication>
 #include <QHash>
 #include <QQuickItem>

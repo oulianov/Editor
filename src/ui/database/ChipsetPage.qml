@@ -227,6 +227,7 @@ DatabaseEntryPage {
                     objectName: "pushUniformTerrain"
                     text: qsTr("Set Uniform Terrain")
                     enabled: canvas.lowerLayer
+                    Layout.leftMargin: 20
                     Controls.ToolTip.visible: hovered
                     Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                     Controls.ToolTip.text: qsTr("Gives one terrain to all the tiles of the lower layer")

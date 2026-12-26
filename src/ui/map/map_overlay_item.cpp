@@ -221,7 +221,10 @@ void MapOverlay::setArea(const QRect& cells)
 
 void MapOverlay::changed()
 {
-	polish();
+	// a map in a tab behind asks for no frame (the ants of its selection
+	// march on): it is laid out once shown
+	if (isVisible())
+		polish();
 }
 
 void MapOverlay::applyCursor()
@@ -258,7 +261,7 @@ void MapOverlay::itemChange(ItemChange change, const ItemChangeData& value)
 		changed();
 	} else if (change == ItemParentHasChanged) {
 		watchViewport();
-	} else if (change == ItemDevicePixelRatioHasChanged) {
+	} else if (change == ItemDevicePixelRatioHasChanged || change == ItemVisibleHasChanged) {
 		changed();
 	}
 	QQuickItem::itemChange(change, value);

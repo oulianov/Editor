@@ -177,10 +177,15 @@ Ez.DialogWindow {
         id: split
         objectName: "splitterPicker"
         orientation: Qt.Horizontal
+        // a gap to drag, not a line against the frames beside
+        handle: Item {
+            implicitWidth: Ez.Metrics.sectionSpacing
+            implicitHeight: Ez.Metrics.sectionSpacing
+        }
         Layout.fillWidth: true
         Layout.fillHeight: true
-        implicitWidth: (root.picker.hasSubfolders ? folders.implicitWidth + 8 : 0)
-            + files.implicitWidth + side.implicitWidth + 8
+        implicitWidth: (root.picker.hasSubfolders ? folders.implicitWidth + Ez.Metrics.sectionSpacing : 0)
+            + files.implicitWidth + side.implicitWidth + Ez.Metrics.sectionSpacing
         implicitHeight: Math.max(files.implicitHeight, side.implicitHeight)
 
         // the folder and its subfolders, when it has some

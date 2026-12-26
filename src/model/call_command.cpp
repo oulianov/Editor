@@ -16,8 +16,10 @@
  */
 
 #include "call_command.h"
+#include "model/command_access.h"
 #include "model/command_catalog.h"
 #include "model/command_origin.h"
+#include "model/command_registry.h"
 #include "model/command_schema.h"
 #include "model/event_branches.h"
 #include "model/event_command_defaults.h"
@@ -30,6 +32,8 @@
 #include <string_view>
 
 using namespace CommandSchema;
+using CommandAccess::nibble;
+using CommandAccess::param;
 
 namespace {
 using Command = CallCommand::Command;
@@ -39,38 +43,24 @@ using Given = CallCommand::Given;
 /** The first value (Given::Values) */
 constexpr int firstValue = 5;
 
-int parameterOf(const Command& command, int index) {
-	return index >= 0 && index < static_cast<int>(command.parameters.size()) ? command.parameters[index] : 0;
-}
-
-int nibble(int bits, int slot) {
-	return static_cast<int>((static_cast<uint32_t>(bits) >> (slot * 4)) & 15);
-}
-
 /** The values written in a Call Command (not more than its parameters) */
 int valueCount(const Command& call) {
 	if (CallCommand::given(call) != Given::Values) {
 		return 0;
 	}
-	return std::clamp(parameterOf(call, 3), 0, std::max(0, static_cast<int>(call.parameters.size()) - firstValue));
+	return std::clamp(param(call, 3), 0, std::max(0, static_cast<int>(call.parameters.size()) - firstValue));
 }
 
 /** The mode of a value: 0 a constant, 1 a variable, 2 a variable pointer */
 int modeOf(const Command& call, int value) {
-	return nibble(parameterOf(call, parameterOf(call, 2) + value / 4), value % 4);
+	return nibble(param(call, param(call, 2) + value / 4), value % 4);
 }
 
-/** The commands that always have a block, and Call Command itself */
-bool isBlock(Code code) {
-	switch (code) {
-		case Code::ConditionalBranch:
-		case Code::ConditionalBranch_B:
-		case Code::Loop:
-		case Code::ShowChoice:
-			return true;
-		default:
-			return false;
-	}
+/** The commands that always have a block */
+bool isBlock(int code) {
+	using CommandRegistry::Shape;
+	const Shape shape = CommandRegistry::shapeOf(code);
+	return shape == Shape::Block || shape == Shape::BranchBlock;
 }
 
 /** The name of a kind of command, empty for none (the catalog's entry of the battle commands is none) */
@@ -85,8 +75,7 @@ QString blockReason() {
 
 /** A command with its block or its next lines cannot be called, whatever calls it */
 QString codeReason(const Command& command) {
-	const auto code = static_cast<Code>(command.code);
-	if (isBlock(code) || !EventBranches::handlers(command).empty()) {
+	if (isBlock(command.code) || !EventBranches::handlers(command).empty()) {
 		return blockReason();
 	}
 	if (!CallCommand::isCallable(command.code)) {
@@ -336,11 +325,11 @@ CallCommand::Parameter describe(const Schema& schema, const Names& labels, const
 }
 
 CallCommand::Given CallCommand::given(const Command& call) {
-	return static_cast<Given>(nibble(parameterOf(call, 0), 1));
+	return static_cast<Given>(nibble(param(call, 0), 1));
 }
 
 bool CallCommand::isCallable(int code) {
-	return !nameOf(code).isEmpty() && !isBlock(static_cast<Code>(code)) && code != static_cast<int>(Code::Maniac_CallCommand);
+	return !nameOf(code).isEmpty() && !isBlock(code) && code != static_cast<int>(Code::Maniac_CallCommand);
 }
 
 std::vector<CallCommand::Code> CallCommand::callable() {
@@ -404,7 +393,7 @@ CallCommand::Command CallCommand::toCall(const Command& command) {
 
 	Command call = command;
 	call.code = static_cast<int32_t>(Code::Maniac_CallCommand);
-	call.parameters = lcf::DBArray<int32_t>(parameters.begin(), parameters.end());
+	CommandAccess::setParams(call, parameters);
 	return call;
 }
 
@@ -418,10 +407,10 @@ int CallCommand::firstCallable(const std::vector<Command>& commands) {
 }
 
 QString CallCommand::whyNotCommand(const Command& call) {
-	const int modes = parameterOf(call, 0);
+	const int modes = param(call, 0);
 	if (nibble(modes, 0) != 0) {
 		return QCoreApplication::translate("ManiacCommandWidget", "The command code is in a variable: %1")
-			.arg(variableText(nibble(modes, 0), parameterOf(call, 1)));
+			.arg(variableText(nibble(modes, 0), param(call, 1)));
 	}
 	if (nibble(modes, 3) != 0) {
 		return QCoreApplication::translate("ManiacCommandWidget", "The text is in a string variable");
@@ -433,12 +422,12 @@ QString CallCommand::whyNotCommand(const Command& call) {
 			return QCoreApplication::translate("ManiacCommandWidget", "The parameters are expressions");
 		default:
 			// none: a command without parameters
-			if (nibble(modes, 2) != 0 || parameterOf(call, 3) > 0) {
+			if (nibble(modes, 2) != 0 || param(call, 3) > 0) {
 				return QCoreApplication::translate("ManiacCommandWidget", "The parameters are in variables");
 			}
 			break;
 	}
-	if (parameterOf(call, 1) == 0) {
+	if (param(call, 1) == 0) {
 		return QCoreApplication::translate("ManiacCommandWidget", "No command is chosen");
 	}
 	const int count = valueCount(call);
@@ -448,13 +437,13 @@ QString CallCommand::whyNotCommand(const Command& call) {
 			continue;
 		}
 		const QString name = parameters(call)[i].name;
-		const QString variable = variableText(mode, parameterOf(call, firstValue + i));
+		const QString variable = variableText(mode, param(call, firstValue + i));
 		return name.isEmpty() ? QCoreApplication::translate("ManiacCommandWidget", "Parameter %1 is in a variable: %2").arg(i).arg(variable)
 			: QCoreApplication::translate("ManiacCommandWidget", "Parameter %1 (%2) is in a variable: %3").arg(i).arg(name, variable);
 	}
 
 	Command called;
-	called.code = parameterOf(call, 1);
+	called.code = param(call, 1);
 	const auto first = call.parameters.begin() + std::min<size_t>(firstValue, call.parameters.size());
 	called.parameters = lcf::DBArray<int32_t>(first, first + count);
 	return codeReason(called);
@@ -465,7 +454,7 @@ std::optional<CallCommand::Command> CallCommand::toCommand(const Command& call) 
 		return std::nullopt;
 	}
 	Command command = call;
-	command.code = parameterOf(call, 1);
+	command.code = param(call, 1);
 	const auto first = call.parameters.begin() + std::min<size_t>(firstValue, call.parameters.size());
 	command.parameters = lcf::DBArray<int32_t>(first, first + valueCount(call));
 	return command;
@@ -475,19 +464,19 @@ std::vector<CallCommand::Parameter> CallCommand::parameters(const Command& call)
 	const int count = valueCount(call);
 	std::vector<Parameter> result(static_cast<size_t>(count));
 	// a code in a variable: any command
-	const Schema* schema = nibble(parameterOf(call, 0), 0) == 0 ? CommandSchema::find(static_cast<Code>(parameterOf(call, 1))) : nullptr;
+	const Schema* schema = nibble(param(call, 0), 0) == 0 ? CommandSchema::find(static_cast<Code>(param(call, 1))) : nullptr;
 	if (!schema || count == 0) {
 		return result;
 	}
 	Called called;
-	called.command.code = parameterOf(call, 1);
+	called.command.code = param(call, 1);
 	std::vector<int32_t> values;
 	for (int i = 0; i < count; ++i) {
 		const bool constant = modeOf(call, i) == 0;
 		called.known.push_back(constant);
-		values.push_back(constant ? parameterOf(call, firstValue + i) : 0);
+		values.push_back(constant ? param(call, firstValue + i) : 0);
 	}
-	called.command.parameters = lcf::DBArray<int32_t>(values.begin(), values.end());
+	CommandAccess::setParams(called.command, values);
 	const Names names = namesOf(*schema);
 	for (int i = 0; i < count; ++i) {
 		result[static_cast<size_t>(i)] = describe(*schema, names, called, i);

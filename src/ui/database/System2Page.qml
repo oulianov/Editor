@@ -164,7 +164,7 @@ DatabaseEntryPage {
             GridLayout {
                 columns: 3
                 rowSpacing: Ez.Metrics.rowSpacing
-                columnSpacing: 2 * Ez.Metrics.columnSpacing
+                columnSpacing: Ez.Metrics.columnSpacing
                 Repeater {
                     model: [
                         { key: "initialize", text: qsTr("Initialize") },
@@ -204,6 +204,7 @@ DatabaseEntryPage {
                 // read down the first column, then the second
                 flow: GridLayout.TopToBottom
                 rows: 5
+                uniformCellWidths: true
                 rowSpacing: Ez.Metrics.rowSpacing
                 columnSpacing: Ez.Metrics.columnSpacing
                 Layout.fillWidth: true

@@ -18,7 +18,7 @@
 #include "event_window.h"
 #include "common/editor_settings.h"
 #include "model/event_command_list_model.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "model/project.h"
 #include "model/project_data.h"
 #include "qmlbinding/qml_host.h"

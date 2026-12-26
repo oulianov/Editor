@@ -86,7 +86,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     SchemaForm {
         session: root.session
@@ -107,7 +109,7 @@ ColumnLayout {
             title: qsTr("Events the Search Ignores")
             Layout.fillWidth: true
             Layout.preferredWidth: lastRow.share
-            Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
 
             // the radio buttons of the form's values, the variable on their line
             GridLayout {
@@ -218,7 +220,7 @@ ColumnLayout {
             title: qsTr("Move Frequency")
             Layout.fillWidth: true
             Layout.preferredWidth: lastRow.share
-            Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
 
             GridLayout {
                 columns: 2
@@ -275,9 +277,5 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    Item {
-        Layout.fillHeight: true
     }
 }

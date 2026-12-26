@@ -184,6 +184,10 @@ FocusScope {
     }
     /** Expands these nodes (the others collapse), parents first */
     function applyExpanded(ids) {
+        // the rows are expanded here, parents first: onExpanded has nothing
+        // to add
+        const held = holdExpanded
+        holdExpanded = true
         view.collapseRecursively()
         const set = {}
         for (const id of ids) {
@@ -198,6 +202,7 @@ FocusScope {
                 }
             }
         }
+        holdExpanded = held
         revision++
     }
     /** Expanded as the map tree's data says, the project always */
@@ -525,13 +530,22 @@ FocusScope {
                 root.revision++
                 return
             }
+            // a map without children: the view says expanded all the same,
+            // nothing is. The tree data marks such maps expanded (RPG Maker
+            // does), so they are in expandedSet
+            if (!view.isExpanded(row)) {
+                return
+            }
             const id = root.idAt(row)
             root.expandedSet[id] = true
             root.shell.setExpanded(id, true)
-            // its children expanded before it collapsed show so again
+            // its children expanded before it collapsed show so again: those
+            // that have children (expanding another one changes nothing and
+            // would be tried again without end)
             for (const child of root.shell.treeIds()) {
                 const shown = root.rowOf(child)
-                if (shown >= 0 && root.expandedSet[child] && !view.isExpanded(shown)) {
+                if (shown >= 0 && root.expandedSet[child] && !view.isExpanded(shown)
+                        && root.shell.tree.hasChildren(root.shell.treeIndex(child))) {
                     view.expand(shown)
                 }
             }

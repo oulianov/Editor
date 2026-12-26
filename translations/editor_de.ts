@@ -164,7 +164,7 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>Unnarmed animation</source>
+        <source>Unarmed animation</source>
         <translation>Animation ohne Waffe</translation>
     </message>
     <message>

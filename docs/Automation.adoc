@@ -485,7 +485,10 @@ the first troop (`lineTrigger`, `pushTrigger`, `commands`).
 The pickers are QML windows: the resource picker (`PickerDialog`: the
 list `filesystemView`, the current file starting with `> `; when the folder
 has subfolders, their tree `treeFolders`, its lines with the number of
-files (`click-item treeFolders heroes [2]`); `labelInfo`,
+files (`click-item treeFolders heroes [2]`) and the files of the subfolders
+with the separator of the system (`click heroes/Alex.png`, on Windows
+`click heroes\Alex.png`), as every control and list shows such a name: the
+data has `heroes\Alex` everywhere (`expect-database`); `labelInfo`,
 `pushZoomOut` and `pushZoomIn`; for a pose `radioFacing0` to `3` and
 `radioFrame0` to `2`; for a monster `sliderHue` and `spinHue`; for a music
 or sound `groupFadeIn`, `sliderFadeIn`, `sliderVolume`, `sliderTempo`,

@@ -18,15 +18,16 @@
 #include "map_events_item.h"
 #include <QCoreApplication>
 #include <QMatrix4x4>
+#include <QPainter>
 #include <QPixmap>
 #include <QQuickWindow>
 #include <QSGImageNode>
 #include <QSGOpacityNode>
-#include <QSGRectangleNode>
 #include <QSGTexture>
 #include <QSGTransformNode>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include "core.h"
 #include "defines.h"
 #include "map_item_support.h"
@@ -83,6 +84,30 @@ std::shared_ptr<const QImage> loadCharset(const QString& name)
 		charset = dummy;
 	}
 	return charset;
+}
+
+// The frame of an event (TilePainter::renderEventFrame), its lines `unit`
+// pixels thick; the same picture for the frames of a size (one texture in a
+// window)
+QImage frameImage(const QSize& size, int unit)
+{
+	static QHash<std::pair<QSize, int>, QImage> images;
+	const std::pair key(size, unit);
+	if (const auto it = images.constFind(key); it != images.constEnd())
+		return it.value();
+	QImage image(size, QImage::Format_ARGB32_Premultiplied);
+	image.fill(FrameColor);
+	const QRect inside = image.rect().adjusted(unit, unit, -unit, -unit);
+	if (!inside.isEmpty()) {
+		QPainter painter(&image);
+		painter.setCompositionMode(QPainter::CompositionMode_Source);
+		painter.fillRect(inside, Qt::transparent);
+	}
+	// a few zooms are used at once
+	if (images.size() > 64)
+		images.clear();
+	images.insert(key, image);
+	return image;
 }
 
 // A marker as TilePainter draws it in a cell of pixels x pixels of the
@@ -428,12 +453,6 @@ QSGNode* MapEventsView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 		return QRect(QPoint(x1, y1), QPoint(static_cast<int>(std::round((at.x() + 1) * cell)) - 1,
 			static_cast<int>(std::round((at.y() + 1) * cell)) - 1));
 	};
-	auto addRect = [&](QSGNode* parent, const QRect& rect) {
-		QSGRectangleNode* node = window()->createRectangleNode();
-		node->setColor(FrameColor);
-		node->setRect(QRectF(rect));
-		parent->appendChildNode(node);
-	};
 	auto addImage = [&](QSGNode* parent, QSGTexture* texture, const QRect& rect, const QRectF& source) {
 		QSGImageNode* node = window()->createImageNode();
 		node->setTexture(texture);
@@ -447,17 +466,24 @@ QSGNode* MapEventsView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 	// TilePainter::renderEvent and renderEventFrame, a pixel of their
 	// picture `unit` pixels of the screen
 	const int unit = std::max(1, static_cast<int>(std::round(dpr)));
+	auto insideOf = [&](const Event& event) {
+		const QRect dest = cellRect(event.cell);
+		const int inset = dest.width() / unit / 6 * unit;
+		return dest.adjusted(inset, inset, -inset, -inset);
+	};
+	// every frame first, an image each: they share a texture, and four lines
+	// an event would make the software scene graph slow (map_overlay_item.cpp)
 	for (const Event& event : m_events) {
 		if (!cells.contains(event.cell))
 			continue;
-		const QRect dest = cellRect(event.cell);
-		const int inset = dest.width() / unit / 6 * unit;
-		const QRect inside = dest.adjusted(inset, inset, -inset, -inset);
-		const QRect frame = inside.adjusted(-unit, -unit, unit, unit);
-		addRect(root->events, QRect(frame.left(), frame.top(), frame.width(), unit));
-		addRect(root->events, QRect(frame.left(), frame.bottom() - unit + 1, frame.width(), unit));
-		addRect(root->events, QRect(frame.left(), frame.top(), unit, frame.height()));
-		addRect(root->events, QRect(frame.right() - unit + 1, frame.top(), unit, frame.height()));
+		const QRect frame = insideOf(event).adjusted(-unit, -unit, unit, unit);
+		const QImage image = frameImage(frame.size(), unit);
+		addImage(root->events, textureOf(image), frame, QRectF(image.rect()));
+	}
+	for (const Event& event : m_events) {
+		if (!cells.contains(event.cell))
+			continue;
+		const QRect inside = insideOf(event);
 		if (inside.isEmpty())
 			continue;
 		if (event.charset) {

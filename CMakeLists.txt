@@ -69,8 +69,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Source Files
 set(EDITOR_SOURCES
 	src/common/dbstring.h
+	src/common/dialog_service.cpp
+	src/common/dialog_service.h
+	src/common/edit_locks.cpp
+	src/common/edit_locks.h
 	src/common/editor_settings.cpp
 	src/common/editor_settings.h
+	src/common/stale_choice.h
 	src/common/translations.cpp
 	src/common/translations.h
 	src/common/audio_backend.h
@@ -90,14 +95,12 @@ set(EDITOR_SOURCES
 	src/common/logging.cpp
 	src/common/logging.h
 	src/common/filefinder.h
-	src/common/exfont.cpp
 	src/common/game_font.cpp
 	src/common/rpg_rt_exe.cpp
 	src/common/rtp_names.cpp
 	src/common/rtp_names.h
 	src/common/ini_file.cpp
 	src/common/ini_file.h
-	src/common/exfont.h
 	src/common/game_font.h
 	src/common/rpg_rt_exe.h
 	src/common/image_import.cpp
@@ -110,10 +113,12 @@ set(EDITOR_SOURCES
 	src/controller/action_catalog.h
 	src/controller/database_apply.cpp
 	src/controller/database_apply.h
-	src/controller/dialog_service.cpp
-	src/controller/dialog_service.h
-	src/controller/edit_locks.cpp
-	src/controller/edit_locks.h
+	src/controller/editor_window.cpp
+	src/controller/editor_window.h
+	src/controller/event_editor_controller.cpp
+	src/controller/event_editor_controller.h
+	src/controller/export_controller.cpp
+	src/controller/export_controller.h
 	src/controller/map_tabs_controller.cpp
 	src/controller/map_tabs_controller.h
 	src/controller/map_tree_drop.cpp
@@ -169,6 +174,8 @@ set(EDITOR_SOURCES
 	src/model/event_command_defaults.cpp
 	src/model/event_command_defaults.h
 	src/model/event_command_list.cpp
+	src/model/exfont.cpp
+	src/model/exfont.h
 	src/model/move_route_codec.cpp
 	src/model/move_route_codec.h
 	src/model/move_route_model.cpp
@@ -176,8 +183,6 @@ set(EDITOR_SOURCES
 	src/model/event_command_list.h
 	src/model/event_command_list_model.cpp
 	src/model/event_command_list_model.h
-	src/model/event_editor_controller.cpp
-	src/model/event_editor_controller.h
 	src/model/event_page_defaults.h
 	src/model/experience_curve.cpp
 	src/model/experience_curve.h
@@ -187,8 +192,6 @@ set(EDITOR_SOURCES
 	src/model/export_references.h
 	src/model/game_export.cpp
 	src/model/game_export.h
-	src/model/export_controller.cpp
-	src/model/export_controller.h
 	src/model/file_picker_model.cpp
 	src/model/file_picker_model.h
 	src/model/file_sort.cpp
@@ -199,6 +202,8 @@ set(EDITOR_SOURCES
 	src/model/player_download.h
 	src/model/editor_update.cpp
 	src/model/editor_update.h
+	src/model/script_link.cpp
+	src/model/script_link.h
 	src/model/web_player.cpp
 	src/model/web_player.h
 	src/model/resource_library.cpp
@@ -224,8 +229,6 @@ set(EDITOR_SOURCES
 	src/model/maniac_compat.h
 	src/model/dungeon_generator.cpp
 	src/model/dungeon_generator.h
-	src/common/script_link.cpp
-	src/common/script_link.h
 	src/model/data_merge.cpp
 	src/model/data_merge.h
 	src/model/game_patches.cpp
@@ -258,7 +261,6 @@ set(EDITOR_SOURCES
 	src/model/search_suggestions.h
 	src/model/project_watcher.cpp
 	src/model/project_watcher.h
-	src/model/stale_choice.h
 	src/model/test_battle.cpp
 	src/model/test_battle.h
 	src/model/test_play_options.cpp
@@ -295,14 +297,17 @@ set(EDITOR_SOURCES
 	src/stringizer_p.h
 	src/stringizer_rpgmaker.cpp
 	src/stringizer_rpgmaker_scene.cpp
-	src/ui/common/help.cpp
-	src/ui/common/help.h
+	src/qmlbinding/help.cpp
+	src/qmlbinding/help.h
 	src/model/database_list_data.cpp
 	src/model/database_list_data.h
 	src/model/enemy_graphics.cpp
 	src/model/enemy_graphics.h
 	src/ui/event/command_editing.cpp
 	src/ui/event/command_editing.h
+	src/ui/event/command_editor_checks.cpp
+	src/ui/event/command_editor_lines.cpp
+	src/ui/event/command_editor_lines.h
 	src/ui/event/command_editor_registry.cpp
 	src/ui/event/command_editor_registry.h
 	src/ui/event/event_window.cpp
@@ -420,6 +425,7 @@ set(EDITOR_QML_UI
 	src/ui/common/ZoomView.qml
 	src/ui/database/ActorEasyRpgProperties.qml
 	src/ui/database/ActorPage.qml
+	src/ui/database/AmountForm.qml
 	src/ui/database/AnimationTimingDialog.qml
 	src/ui/database/AttributePage.qml
 	src/ui/database/AutocompleteDialog.qml
@@ -450,7 +456,9 @@ set(EDITOR_QML_UI
 	src/ui/database/ManiacMessageDialog.qml
 	src/ui/database/MassCopyClearDialog.qml
 	src/ui/database/MassModifyDialog.qml
+	src/ui/database/OptionList.qml
 	src/ui/database/ParameterGraphs.qml
+	src/ui/database/RankRates.qml
 	src/ui/database/RankTable.qml
 	src/ui/database/SetUniformTerrainDialog.qml
 	src/ui/database/SkillEasyRpgProperties.qml
@@ -552,8 +560,7 @@ set_source_files_properties(src/ui/common/Metrics.qml PROPERTIES QT_QML_SINGLETO
 set_source_files_properties(src/ui/common/Origins.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # the texts and the origins of the schemas of the commands
 set_source_files_properties(src/ui/commands/SchemaTools.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-list(APPEND EDITOR_SOURCES src/ui/shell/qml_engine.cpp src/ui/shell/qml_engine.h
-	src/ui/shell/editor_window.cpp src/ui/shell/editor_window.h
+list(APPEND EDITOR_SOURCES src/qmlbinding/qml_engine.cpp src/qmlbinding/qml_engine.h
 	src/ui/shell/database_windows.cpp src/ui/shell/database_windows.h
 	src/ui/shell/qml_shell_dialogs.cpp src/ui/shell/qml_shell_dialogs.h)
 
@@ -562,8 +569,15 @@ list(APPEND EDITOR_SOURCES src/ui/shell/qml_engine.cpp src/ui/shell/qml_engine.h
 set(EDITOR_QML_INTERFACE
 	src/qmlbinding/battler_animation_preview.cpp
 	src/qmlbinding/battler_animation_preview.h
+	src/qmlbinding/command_adjustments.cpp
+	src/qmlbinding/command_adjustments.h
 	src/qmlbinding/command_edit_session.cpp
 	src/qmlbinding/command_edit_session.h
+	src/qmlbinding/command_edit_session_pickers.cpp
+	src/qmlbinding/command_edit_session_project.cpp
+	src/qmlbinding/command_edit_session_rules.cpp
+	src/qmlbinding/command_schema_view.cpp
+	src/qmlbinding/command_schema_view.h
 	src/qmlbinding/database_entry.cpp
 	src/qmlbinding/database_entry.h
 	src/qmlbinding/database_session.cpp
@@ -591,6 +605,10 @@ set(EDITOR_QML_INTERFACE
 	src/qmlbinding/json_view.cpp
 	src/qmlbinding/json_view.h
 	src/qmlbinding/lcf_glaze.h
+	src/qmlbinding/location_picker.cpp
+	src/qmlbinding/location_picker.h
+	src/qmlbinding/pickers.cpp
+	src/qmlbinding/pickers.h
 	src/qmlbinding/project_data_gadget.cpp
 	src/qmlbinding/project_data_gadget.h
 	src/qmlbinding/preview_image.cpp
@@ -598,6 +616,8 @@ set(EDITOR_QML_INTERFACE
 	src/qmlbinding/preview_image.h
 	src/qmlbinding/project_image_provider.cpp
 	src/qmlbinding/project_image_provider.h
+	src/qmlbinding/variable_expressions.cpp
+	src/qmlbinding/variable_expressions.h
 	src/qmlbinding/project_windows.cpp
 	src/qmlbinding/project_windows.h
 	src/qmlbinding/qml_dialog_service.cpp
@@ -619,6 +639,8 @@ set(EDITOR_QML_INTERFACE
 	src/qmlbinding/troop_editor.h
 	src/qmlbinding/vocabulary_table.cpp
 	src/qmlbinding/vocabulary_table.h
+	src/ui/common/combo_popup_list.cpp
+	src/ui/common/combo_popup_list.h
 	src/ui/canvas/animation_canvas.cpp
 	src/ui/canvas/animation_canvas.h
 	src/ui/canvas/chipset_canvas.cpp
@@ -656,8 +678,6 @@ set(EDITOR_QML_INTERFACE
 	src/ui/map/map_texture_cache.h
 	src/ui/map/tile_palette.cpp
 	src/ui/map/tile_palette.h
-	src/ui/maptree/location_picker.cpp
-	src/ui/maptree/location_picker.h
 	src/ui/maptree/map_tree_forms.cpp
 	src/ui/maptree/map_tree_forms.h
 	src/ui/maptree/maptree_qml_types.h
@@ -667,8 +687,6 @@ set(EDITOR_QML_INTERFACE
 	src/ui/picker/faceset_painted_item.h
 	src/ui/picker/monster_painted_item.cpp
 	src/ui/picker/monster_painted_item.h
-	src/ui/picker/pickers.cpp
-	src/ui/picker/pickers.h
 	src/ui/picker/sprite_painted_item.cpp
 	src/ui/picker/sprite_painted_item.h
 	src/ui/shell/platform_menu.cpp
@@ -863,6 +881,7 @@ target_include_directories(${EXE_NAME}
 		# the headers of the QML types, for the type registration of the module
 		${CMAKE_CURRENT_SOURCE_DIR}/src/qmlbinding
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/canvas
+		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/common
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/event
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/map
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/maptree
@@ -1035,9 +1054,26 @@ target_sources(${EXE_NAME} PRIVATE "resources/Resources.qrc")
 
 # Script runner (--script, docs/Automation.adoc), for tests and screenshots
 target_sources(${EXE_NAME} PRIVATE src/ui/tools/automation.cpp src/ui/tools/automation.h
-	src/ui/tools/automation_quick_driver.cpp src/ui/tools/automation_quick_driver.h)
-# its commands of the QML map canvas
-target_sources(${EXE_NAME} PRIVATE src/ui/tools/automation_quick_map.cpp src/ui/tools/automation_quick_map.h)
+	src/ui/tools/automation_commands.h
+	src/ui/tools/automation_checks.cpp
+	src/ui/tools/automation_diagnostics.cpp
+	src/ui/tools/automation_dialogs.cpp
+	src/ui/tools/automation_dungeon.cpp
+	src/ui/tools/automation_game.cpp
+	src/ui/tools/automation_project.cpp
+	src/ui/tools/automation_window.cpp
+	src/ui/tools/automation_quick_commands.cpp src/ui/tools/automation_quick_commands.h
+	src/ui/tools/automation_quick_controls.cpp
+	src/ui/tools/automation_quick_driver.cpp src/ui/tools/automation_quick_driver.h
+	src/ui/tools/automation_quick_expect.cpp
+	src/ui/tools/automation_quick_input.cpp
+	src/ui/tools/automation_quick_items.cpp src/ui/tools/automation_quick_items.h
+	src/ui/tools/automation_quick_layout.cpp
+	src/ui/tools/automation_quick_map.cpp src/ui/tools/automation_quick_map.h
+	src/ui/tools/automation_quick_map_commands.cpp
+	src/ui/tools/automation_quick_palette.cpp
+	src/ui/tools/automation_quick_screenshots.cpp
+	src/ui/tools/automation_quick_views.cpp)
 # wheel: trackpad events injected like the platform's
 target_link_libraries(${EXE_NAME} PRIVATE Qt6::GuiPrivate)
 

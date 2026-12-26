@@ -44,6 +44,14 @@
 #define RELOAD_EXTERNAL_KEY "reload_external_changes"
 #define LANGUAGE_KEY "language"
 #define COLOR_SCHEME_KEY "color_scheme"
+// Settings of the test play
+#define PLAYER_PATH_KEY "player_path"
+#define TESTPLAY_FULLSCREEN_KEY "testplay_fullscreen"
+#define TESTPLAY_SHOW_TITLE_KEY "testplay_show_title"
+/** The zoom of the Player's window (0: the Player's own size), see GameRunner::displayOptions */
+#define TESTPLAY_WINDOW_ZOOM_KEY "testplay_window_zoom"
+/** Test play leaves MIDI music to the Player's own soundfont setting (no --soundfont) */
+#define TESTPLAY_PLAYER_SOUNDFONT_KEY "testplay_player_soundfont"
 
 /****************************
  *	   PROJECT SETTINGS		*

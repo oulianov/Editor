@@ -20,7 +20,6 @@
 #include <QColor>
 #include <QHash>
 #include <QImage>
-#include <QObject>
 #include <QQuickItem>
 #include <QStringList>
 #include <QVariant>
@@ -32,89 +31,15 @@
 #include <lcf/rpg/event.h>
 #include <lcf/rpg/eventcommand.h>
 
+#include "command_schema_view.h"
 #include "json.h"
 #include "json_t.h"
 #include "json_view.h"
-#include "model/command_schema.h"
+#include "variable_expressions.h"
 
 class MoveRouteModel;
 class ProjectData;
 class QWindow;
-
-/**
- * The schema of a command for QML (CommandSchema::Schema): its fields as
- * maps, and the layout of its form (SchemaForm.qml). The texts are
- * {context, text, number}: QML translates them (qsTranslate), so they follow
- * the language of the interface.
- *
- * A field: {id, kind ("Number", "Switch"...), label, index, shift, bits,
- * path (its pointer in the session), minimum, maximum, step, defaultValue,
- * suffix, items [{value, text, rpg2003, maniac, kept, origin}], radio,
- * slider, inline, inverted, hidden, extension, rpg2003, maniac, equipment,
- * off, folder, link, limit, list (the database list of an ID: "switches"...),
- * none (the items before the list's entries: {text, value}, or null),
- * origin, wide (its control takes the width of its row: the lists, the
- * texts)}. The origin of a field or an item is the add-on it comes from
- * (CommandOrigin::ofFlags: "maniac", "rpg2003"...; "" for none): the
- * editors grey it while the game does not run it, and tag it (Ez.Origins).
- *
- * sections: [{title (a text or null), rows}], a row: {field, inline: [the
- * fields after it on its row], options: [{item, inline}] for radio buttons,
- * each with the fields on its line}.
- */
-class CommandSchemaView : public QObject {
-	Q_OBJECT
-	QML_ELEMENT
-	QML_UNCREATABLE("A command editor's session makes it")
-	/** There is a schema (else: the raw editor) */
-	Q_PROPERTY(bool valid READ valid CONSTANT)
-	/** The editor is hand-written (the fields describe it) */
-	Q_PROPERTY(bool custom READ custom CONSTANT)
-	/** Its fields hide when their rules fail (as the Maniac Patch editors); else they are greyed */
-	Q_PROPERTY(bool hides READ hides CONSTANT)
-	/** The add-on the command comes from (CommandOrigin::ofCode), "" for none */
-	Q_PROPERTY(QString origin READ origin CONSTANT)
-	Q_PROPERTY(QVariantMap title READ title CONSTANT)
-	Q_PROPERTY(QVariantList fields READ fields CONSTANT)
-	Q_PROPERTY(QVariantList sections READ sections CONSTANT)
-
-public:
-	explicit CommandSchemaView(const CommandSchema::Schema* schema, QObject* parent = nullptr);
-
-	bool valid() const {
-		return m_schema != nullptr;
-	}
-	bool custom() const;
-	bool hides() const;
-	QString origin() const;
-	QVariantMap title() const;
-	QVariantList fields() const {
-		return m_fields;
-	}
-	QVariantList sections() const {
-		return m_sections;
-	}
-	const CommandSchema::Schema* schema() const {
-		return m_schema;
-	}
-
-	/** The field with this id as a map (empty for none) */
-	Q_INVOKABLE QVariantMap field(const QString& id) const;
-
-	/** A text as QML translates it: {context, text, number} */
-	static QVariantMap label(const CommandSchema::Label& label);
-	/** The pointer of a field in a session: "/parameters/3", "/parameters/0@4:4", "/string" */
-	static QString pathOf(const CommandSchema::Field& field);
-	/** The list of the database of an ID kind ("switches"...), "" for the others */
-	static QString listOf(CommandSchema::Kind kind);
-
-private:
-	QVariantMap fieldMap(const CommandSchema::Field& field) const;
-
-	const CommandSchema::Schema* m_schema;
-	QVariantList m_fields;
-	QVariantList m_sections;
-};
 
 /**
  * What an editor of an event command edits: a copy of the command as JSON,
@@ -139,6 +64,12 @@ private:
  * (database, its lists for the Ez.RefComboBox), the engine and the patches
  * of the game (rpg2k3, commands2k3, maniac: GameSetup's, followed while the
  * editor is open), the maps and the events of the map of the event.
+ *
+ * Its files: command_edit_session.cpp (the values, read and written),
+ * _rules.cpp (the fields shown and enabled), _project.cpp (the lists, maps,
+ * tiles, music and symbols of the project), _pickers.cpp (the windows to
+ * choose a value). Beside them: CommandSchemaView (the schema for QML),
+ * CommandAdjustments (what a write changes besides), VariableExpressions.
  */
 class CommandEditSession : public Json {
 	Q_OBJECT
@@ -182,30 +113,6 @@ class CommandEditSession : public Json {
 
 public:
 	using Code = lcf::rpg::EventCommand::Code;
-
-	struct Location {
-		int map = 0;
-		int x = 0;
-		int y = 0;
-		/** The facing chosen with the cell (0 retained, 1 up...), -1: not asked */
-		int direction = -1;
-		/** A cell of map only (the map of the event: no Map field) */
-		bool fixed = false;
-	};
-	/** Chooses a cell on a map of the project, over a window (nothing: cancelled) */
-	using LocationPicker = std::function<std::optional<Location>(QWindow* over, ProjectData& project, const Location& current)>;
-	/** A tile to choose: its place in the chipset (0-143), or its ID in the map (id) */
-	struct TileChoice {
-		int map = 0;
-		/** 0 lower, 1 upper */
-		int layer = 0;
-		int tile = 0;
-		bool id = false;
-		/** The chipset, 0: the one of the map */
-		int chipset = 0;
-	};
-	/** Chooses a tile of a chipset */
-	using TilePicker = std::function<std::optional<int>(QWindow* over, ProjectData& project, const TileChoice& request)>;
 
 	explicit CommandEditSession(const lcf::rpg::EventCommand& command, QObject* parent = nullptr);
 	~CommandEditSession() override;
@@ -383,13 +290,13 @@ public:
 		m_acceptor = std::move(acceptor);
 	}
 
-	bool canPickLocation() const;
-	bool canPickTile() const;
+	bool canPickLocation() const {
+		return true;
+	}
+	bool canPickTile() const {
+		return true;
+	}
 	QObject* moveRoute() const;
-	/** How the editors pick a cell or a tile (by default: Pickers::pickLocation
-	 *  and the Select Tile window of the map tree); tests replace them */
-	static void setLocationPicker(LocationPicker picker);
-	static void setTilePicker(TilePicker picker);
 
 signals:
 	void revisionChanged();
@@ -408,12 +315,6 @@ private:
 	QVariant readSlot(const Slot& slot) const;
 	/** Writes a slot (changed: the command differs now); false: not a value of it */
 	bool writeSlot(const Slot& slot, const QVariant& value, bool* changed);
-	/** Writes bits of a parameter, growing the list with the schema's defaults */
-	bool writeBits(int index, int shift, int bits, int value);
-	/** After a change: defaults of the fields shown, the suggestions of the command */
-	void adjust(const lcf::rpg::EventCommand& before, int index);
-	/** The fields of the schema the rules show (by position) */
-	std::vector<bool> shown() const;
 	const CommandSchema::Field* field(const QString& id) const;
 	const CommandSchema::Schema* schemaOf() const;
 
@@ -434,15 +335,10 @@ private:
 	QVariantMap m_extras;
 	Acceptor m_acceptor;
 	int m_revision = 0;
-	/** Writing: the changes the session makes itself are not adjusted again */
-	bool m_adjusting = false;
 	mutable QHash<QString, std::shared_ptr<Slot>> m_slots;
-	/** Control Variables: the words of the expressions, where the target's is (-1: nowhere) */
-	std::vector<int32_t> m_targetWords;
-	std::vector<int32_t> m_operandWords;
-	int m_targetAt = -1;
-	/** Places the expressions of Control Variables in the parameters */
-	void layoutExpressions();
+	/** Control Variables: its expressions (Maniac Patch) */
+	VariableExpressions m_expressions;
+	void makeMoveRoute();
 	/** Move Event: the route edited */
 	MoveRouteModel* m_moveRoute = nullptr;
 	/** The ExFont of the game, read once asked */

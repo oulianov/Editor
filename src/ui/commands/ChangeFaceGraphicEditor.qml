@@ -26,6 +26,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     Ez.Section {
         title: qsTr("Face Graphic")
@@ -62,7 +65,7 @@ ColumnLayout {
                 Ez.FormLabel {
                     objectName: "faceFile"
                     text: root.fileName === "" ? qsTr("(None)")
-                                               : qsTr("%1, face %2").arg(root.fileName).arg(root.revision < 0 ? 0 : root.session.read("face"))
+                                               : qsTr("%1, face %2").arg(Ez.Editor.shownName(root.fileName)).arg(root.revision < 0 ? 0 : root.session.read("face"))
                 }
             }
         }
@@ -126,9 +129,5 @@ ColumnLayout {
                       once: "faceOnce", intervalPositive: "faceIntervalPositive", framesPositive: "faceFramesPositive",
                       turnaroundInterval: "faceTurnaroundInterval" })
         }
-    }
-
-    Item {
-        Layout.fillHeight: true
     }
 }

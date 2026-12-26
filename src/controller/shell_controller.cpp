@@ -28,7 +28,7 @@
 #include <utility>
 #include "core.h"
 #include "action_catalog.h"
-#include "dialog_service.h"
+#include "common/dialog_service.h"
 #include "map_tabs_controller.h"
 #include "project_controller.h"
 #include "shell_dialogs.h"
@@ -37,6 +37,7 @@
 #include "common/logging.h"
 #include "common/translations.h"
 #include "model/game_patches.h"
+#include "defines.h"
 #include "model/game_runner.h"
 #include "model/game_setup.h"
 #include "model/maniac_compat.h"

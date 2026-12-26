@@ -26,6 +26,11 @@
 namespace {
 // tiles in a row of a sheet: 512 pixels for tiles of 16
 constexpr int Columns = 32;
+
+const QImage& frameOf(const std::vector<QImage>& frames, int frame)
+{
+	return frames[static_cast<size_t>(std::clamp(frame, 0, static_cast<int>(frames.size()) - 1))];
+}
 }
 
 TileAtlas::TileAtlas(std::shared_ptr<const ChipsetTiles> tiles) :
@@ -164,8 +169,29 @@ int TileAtlas::frame(Sheet sheet, int water_frame, int animated_tile_frame)
 
 const QImage& TileAtlas::image(Sheet sheet, int frame) const
 {
-	const auto& frames = m_images[static_cast<size_t>(sheet)];
-	return frames[static_cast<size_t>(std::clamp(frame, 0, static_cast<int>(frames.size()) - 1))];
+	return frameOf(m_images[static_cast<size_t>(sheet)], frame);
+}
+
+const QImage& TileAtlas::darkImage(Sheet sheet, int frame) const
+{
+	std::call_once(m_darkOnce, [this] {
+		for (size_t s = 0; s < SheetCount; s++)
+			for (const QImage& image : m_images[s])
+				m_darkImages[s].push_back(darken(image));
+	});
+	return frameOf(m_darkImages[static_cast<size_t>(sheet)], frame);
+}
+
+QImage TileAtlas::darken(const QImage& image)
+{
+	// premultiplied, the colour halved stays within the alpha
+	QImage dark = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+	for (int y = 0; y < dark.height(); y++) {
+		auto* line = reinterpret_cast<QRgb*>(dark.scanLine(y));
+		for (int x = 0; x < dark.width(); x++)
+			line[x] = (line[x] & 0xff000000u) | ((line[x] >> 1) & 0x007f7f7fu);
+	}
+	return dark;
 }
 
 QRect TileAtlas::rect(short tile_id) const

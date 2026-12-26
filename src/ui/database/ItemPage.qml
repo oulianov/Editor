@@ -58,11 +58,6 @@ DatabaseEntryPage {
         jsonData: root.entry
         Layout.fillWidth: true
     }
-    /** An option of the item */
-    component Option: Ez.CheckBox {
-        jsonData: root.entry
-    }
-
     // the name, type, description, price and uses
     GridLayout {
         columns: 4
@@ -135,8 +130,9 @@ DatabaseEntryPage {
         id: columns
 
         /** The two columns of lists share what the settings leave */
-        readonly property real listWidth: Math.max(0, (root.column.room - first.implicitWidth - second.implicitWidth
-                                                       - 3 * spacing) / 2)
+        readonly property real listWidth: Math.max(0, (root.column.room - first.implicitWidth
+                                                       - (second.visible ? second.implicitWidth + spacing : 0)
+                                                       - 2 * spacing) / 2)
 
         spacing: Ez.Metrics.sectionSpacing
         Layout.fillWidth: true
@@ -147,13 +143,16 @@ DatabaseEntryPage {
             id: first
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
 
             Ez.Section {
                 title: qsTr("Weapon")
                 visible: root.weapon
                 Ez.Form {
                     Ez.FormLabel {
+                        id: handsLabel
                         text: qsTr("Hands Required")
+                        Layout.minimumWidth: weaponNumbers.labelsNeed
                     }
                     Ez.RadioGroup {
                         jsonData: root.entry
@@ -161,35 +160,17 @@ DatabaseEntryPage {
                         columns: 2
                         choices: [{ name: "radioOneHand", text: qsTr("One") }, { name: "radioBothHands", text: qsTr("Both") }]
                     }
-                    Ez.FormLabel {
-                        text: qsTr("MP Consumed")
-                    }
-                    Amount {
-                        objectName: "spinMpCost"
-                        key: "sp_cost"
-                        from: 0
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Hit Probability")
-                    }
-                    Amount {
-                        objectName: "spinHit"
-                        key: "hit"
-                        from: 0
-                        to: 100
-                        suffix: "%"
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Critical Bonus")
-                    }
-                    Amount {
-                        objectName: "spinCriticalBonus"
-                        key: "critical_hit"
-                        from: 0
-                        to: 100
-                        suffix: "%"
-                    }
+                }
+                AmountForm {
+                    id: weaponNumbers
+                    entry: root.entry
+                    labelWidth: handsLabel.implicitWidth
+                    fields: [
+                        { name: "spinMpCost", text: qsTr("MP Consumed"), key: "sp_cost", from: 0, to: 999 },
+                        { name: "spinHit", text: qsTr("Hit Probability"), key: "hit", from: 0, to: 100, suffix: "%" },
+                        { name: "spinCriticalBonus", text: qsTr("Critical Bonus"), key: "critical_hit", from: 0, to: 100,
+                          suffix: "%" },
+                    ]
                 }
             }
             Ez.Section {
@@ -232,65 +213,38 @@ DatabaseEntryPage {
             Ez.Section {
                 title: qsTr("HP Recovery")
                 visible: root.medicine
-                Ez.Form {
-                    Ez.FormLabel {
-                        text: qsTr("Percentage of Max HP")
-                    }
-                    Amount {
-                        objectName: "spinHpRate"
-                        key: "recover_hp_rate"
-                        from: 0
-                        to: 100
-                        suffix: "%"
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Additional HP")
-                    }
-                    Amount {
-                        objectName: "spinHp"
-                        key: "recover_hp"
-                        from: 0
-                        to: 9999
-                    }
+                AmountForm {
+                    id: hpRecovery
+                    entry: root.entry
+                    labelWidth: mpRecovery.labelsNeed
+                    fields: [
+                        { name: "spinHpRate", text: qsTr("Percentage of Max HP"), key: "recover_hp_rate", from: 0, to: 100, suffix: "%" },
+                        { name: "spinHp", text: qsTr("Additional HP"), key: "recover_hp", from: 0, to: 9999 },
+                    ]
                 }
             }
             Ez.Section {
                 title: qsTr("MP Recovery")
                 visible: root.medicine
-                Ez.Form {
-                    Ez.FormLabel {
-                        text: qsTr("Percentage of Max MP")
-                    }
-                    Amount {
-                        objectName: "spinMpRate"
-                        key: "recover_sp_rate"
-                        from: 0
-                        to: 100
-                        suffix: "%"
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Additional MP")
-                    }
-                    Amount {
-                        objectName: "spinMp"
-                        key: "recover_sp"
-                        from: 0
-                        to: 999
-                    }
+                AmountForm {
+                    id: mpRecovery
+                    entry: root.entry
+                    labelWidth: hpRecovery.labelsNeed
+                    fields: [
+                        { name: "spinMpRate", text: qsTr("Percentage of Max MP"), key: "recover_sp_rate", from: 0, to: 100, suffix: "%" },
+                        { name: "spinMp", text: qsTr("Additional MP"), key: "recover_sp", from: 0, to: 999 },
+                    ]
                 }
             }
             Ez.Section {
                 title: qsTr("Options")
                 visible: root.medicine
-                Option {
-                    objectName: "checkFieldOnly"
-                    text: qsTr("Only Usable on the Field Map")
-                    key: "occasion_field1"
-                }
-                Option {
-                    objectName: "checkDeadOnly"
-                    text: qsTr("Only Usable on Dead Characters")
-                    key: "ko_only"
+                OptionList {
+                    entry: root.entry
+                    model: [
+                        { name: "checkFieldOnly", text: qsTr("Only Usable on the Field Map"), key: "occasion_field1" },
+                        { name: "checkDeadOnly", text: qsTr("Only Usable on Dead Characters"), key: "ko_only" },
+                    ]
                 }
             }
 
@@ -298,61 +252,16 @@ DatabaseEntryPage {
             Ez.Section {
                 title: qsTr("Base Statistic Change")
                 visible: root.type === 8
-                Ez.Form {
-                    Ez.FormLabel {
-                        text: qsTr("Maximum HP")
-                    }
-                    Amount {
-                        objectName: "spinMaxHp"
-                        key: "max_hp_points"
-                        from: -9999
-                        to: 9999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Maximum MP")
-                    }
-                    Amount {
-                        objectName: "spinMaxMp"
-                        key: "max_sp_points"
-                        from: -999
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Attack")
-                    }
-                    Amount {
-                        objectName: "spinSeedAttack"
-                        key: "atk_points2"
-                        from: -999
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Defense")
-                    }
-                    Amount {
-                        objectName: "spinSeedDefense"
-                        key: "def_points2"
-                        from: -999
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Intelligence")
-                    }
-                    Amount {
-                        objectName: "spinSeedIntelligence"
-                        key: "spi_points2"
-                        from: -999
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Agility")
-                    }
-                    Amount {
-                        objectName: "spinSeedAgility"
-                        key: "agi_points2"
-                        from: -999
-                        to: 999
-                    }
+                AmountForm {
+                    entry: root.entry
+                    fields: [
+                        { name: "spinMaxHp", text: qsTr("Maximum HP"), key: "max_hp_points", from: -9999, to: 9999 },
+                        { name: "spinMaxMp", text: qsTr("Maximum MP"), key: "max_sp_points", from: -999, to: 999 },
+                        { name: "spinSeedAttack", text: qsTr("Attack"), key: "atk_points2", from: -999, to: 999 },
+                        { name: "spinSeedDefense", text: qsTr("Defense"), key: "def_points2", from: -999, to: 999 },
+                        { name: "spinSeedIntelligence", text: qsTr("Intelligence"), key: "spi_points2", from: -999, to: 999 },
+                        { name: "spinSeedAgility", text: qsTr("Agility"), key: "agi_points2", from: -999, to: 999 },
+                    ]
                 }
             }
 
@@ -375,21 +284,19 @@ DatabaseEntryPage {
                 visible: root.switchItem
                 RowLayout {
                     spacing: 2 * Ez.Metrics.columnSpacing
-                    Option {
-                        objectName: "checkOccasionField"
-                        text: qsTr("Field")
-                        key: "occasion_field2"
-                    }
-                    Option {
-                        objectName: "checkOccasionBattle"
-                        text: qsTr("Battle")
-                        key: "occasion_battle"
+                    OptionList {
+                        entry: root.entry
+                        model: [
+                            { name: "checkOccasionField", text: qsTr("Field"), key: "occasion_field2" },
+                            { name: "checkOccasionBattle", text: qsTr("Battle"), key: "occasion_battle" },
+                        ]
                     }
                 }
             }
             // what only EasyRPG Player reads, in every game (its tag says so)
             ItemEasyRpgProperties {
                 page: root
+                Layout.fillHeight: true
             }
         }
 
@@ -397,115 +304,60 @@ DatabaseEntryPage {
         ColumnLayout {
             id: second
             spacing: Ez.Metrics.sectionSpacing
+            visible: root.equipment || root.book || root.special
             Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
 
             Ez.Section {
                 title: qsTr("Statistic Change")
                 visible: root.equipment
-                Ez.Form {
-                    Ez.FormLabel {
-                        text: qsTr("Attack")
-                    }
-                    Amount {
-                        objectName: "spinAttack"
-                        key: "atk_points1"
-                        from: -999
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Defense")
-                    }
-                    Amount {
-                        objectName: "spinDefense"
-                        key: "def_points1"
-                        from: -999
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Intelligence")
-                    }
-                    Amount {
-                        objectName: "spinIntelligence"
-                        key: "spi_points1"
-                        from: -999
-                        to: 999
-                    }
-                    Ez.FormLabel {
-                        text: qsTr("Agility")
-                    }
-                    Amount {
-                        objectName: "spinAgility"
-                        key: "agi_points1"
-                        from: -999
-                        to: 999
-                    }
+                AmountForm {
+                    entry: root.entry
+                    fields: [
+                        { name: "spinAttack", text: qsTr("Attack"), key: "atk_points1", from: -999, to: 999 },
+                        { name: "spinDefense", text: qsTr("Defense"), key: "def_points1", from: -999, to: 999 },
+                        { name: "spinIntelligence", text: qsTr("Intelligence"), key: "spi_points1", from: -999, to: 999 },
+                        { name: "spinAgility", text: qsTr("Agility"), key: "agi_points1", from: -999, to: 999 },
+                    ]
                 }
             }
             Ez.Section {
                 title: qsTr("Options")
                 visible: root.weapon
-                Option {
-                    objectName: "checkPreemptive"
-                    text: qsTr("Always Attack First")
-                    key: "preemptive"
-                }
-                Option {
-                    objectName: "checkDualAttack"
-                    text: qsTr("Attack Twice")
-                    key: "dual_attack"
-                }
-                Option {
-                    objectName: "checkAttackAll"
-                    text: qsTr("Attack All Enemies")
-                    key: "attack_all"
-                }
-                Option {
-                    objectName: "checkIgnoreEvasion"
-                    text: qsTr("Ignore Enemy Evasion")
-                    key: "ignore_evasion"
-                }
-                Option {
-                    objectName: "checkWeaponCursed"
-                    text: qsTr("Cursed")
-                    key: "cursed"
-                    enabled: root.rpg2k3
+                OptionList {
+                    entry: root.entry
+                    rpg2k3: root.rpg2k3
+                    model: [
+                        { name: "checkPreemptive", text: qsTr("Always Attack First"), key: "preemptive" },
+                        { name: "checkDualAttack", text: qsTr("Attack Twice"), key: "dual_attack" },
+                        { name: "checkAttackAll", text: qsTr("Attack All Enemies"), key: "attack_all" },
+                        { name: "checkIgnoreEvasion", text: qsTr("Ignore Enemy Evasion"), key: "ignore_evasion" },
+                        { name: "checkWeaponCursed", text: qsTr("Cursed"), key: "cursed", needs2k3: true },
+                    ]
                 }
             }
             Ez.Section {
                 title: qsTr("Options")
                 visible: root.armor
-                Option {
-                    objectName: "checkPreventCritical"
-                    text: qsTr("Prevent Critical Hits")
-                    key: "prevent_critical"
-                }
-                Option {
-                    objectName: "checkRaiseEvasion"
-                    text: qsTr("Increased Evasion")
-                    key: "raise_evasion"
-                }
-                Option {
-                    objectName: "checkHalfMp"
-                    text: qsTr("Half MP Consumption")
-                    key: "half_sp_cost"
-                }
-                Option {
-                    objectName: "checkNoTerrainDamage"
-                    text: qsTr("No Terrain Damage")
-                    key: "no_terrain_damage"
-                }
-                Option {
-                    objectName: "checkArmorCursed"
-                    text: qsTr("Cursed")
-                    key: "cursed"
-                    enabled: root.rpg2k3
+                OptionList {
+                    entry: root.entry
+                    rpg2k3: root.rpg2k3
+                    model: [
+                        { name: "checkPreventCritical", text: qsTr("Prevent Critical Hits"), key: "prevent_critical" },
+                        { name: "checkRaiseEvasion", text: qsTr("Increased Evasion"), key: "raise_evasion" },
+                        { name: "checkHalfMp", text: qsTr("Half MP Consumption"), key: "half_sp_cost" },
+                        { name: "checkNoTerrainDamage", text: qsTr("No Terrain Damage"), key: "no_terrain_damage" },
+                        { name: "checkArmorCursed", text: qsTr("Cursed"), key: "cursed", needs2k3: true },
+                    ]
                 }
             }
             // skill books, skill scrolls, and equipment invoking a skill (RPG Maker 2003)
             Ez.Section {
                 title: root.book ? qsTr("Skill Learned") : root.special ? qsTr("Invoke Skill") : qsTr("Skill")
+                Layout.fillHeight: true
                 visible: root.equipment || root.book || root.special
-                Option {
+                Ez.CheckBox {
+                    jsonData: root.entry
                     objectName: "checkUseSkill"
                     text: qsTr("Invoke Skill When Used")
                     key: "use_skill"
@@ -551,6 +403,7 @@ DatabaseEntryPage {
             Ez.Section {
                 title: root.weapon ? qsTr("Attack Attribute") : qsTr("Resistance")
                 visible: root.equipment
+                framed: false
                 Layout.fillHeight: true
                 BitTable {
                     objectName: "listAttributes"
@@ -565,6 +418,7 @@ DatabaseEntryPage {
             }
             Ez.Section {
                 title: root.medicine ? qsTr("Cure Condition") : qsTr("Conditions")
+                framed: !root.medicine
                 Layout.fillHeight: true
                 // equipment: whether it inflicts or resists them, and how often (RPG Maker 2003 can reverse it)
                 GridLayout {

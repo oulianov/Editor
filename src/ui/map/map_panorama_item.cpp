@@ -32,13 +32,13 @@
 #include "core.h"
 #include "defines.h"
 #include "map_item_support.h"
-#include "map_layer_item.h"
 #include "map_texture_cache.h"
 #include "common/dbstring.h"
 #include "common/filefinder.h"
 #include "model/project.h"
 #include "render/panorama.h"
 #include "render/picture_cache.h"
+#include "render/tile_atlas.h"
 
 namespace {
 
@@ -404,7 +404,7 @@ QSGNode* MapPanoramaView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData
 	const std::vector<Panorama::Copy> copies = Panorama::copies(size, map + back,
 		area.isEmpty() ? area : area.adjusted(0, 0, back.width(), back.height()));
 	if (m_darkened && m_darkKey != m_picture->cacheKey()) {
-		m_darkPicture = MapLayerView::darken(*m_picture);
+		m_darkPicture = TileAtlas::darken(*m_picture);
 		m_darkKey = m_picture->cacheKey();
 	}
 	const QImage& shown = m_darkened ? m_darkPicture : *m_picture;

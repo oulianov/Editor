@@ -19,10 +19,10 @@
 
 #include <QString>
 #include <QStringList>
-#include "model/stale_choice.h"
+#include "common/stale_choice.h"
 
 /**
- * How the controllers ask the user and tell them about failures, without
+ * How the model and the controllers ask the user and tell them about failures, without
  * knowing the interface: the main window installs one (QmlShellDialogService).
  * The questions wait for the answer.
  *

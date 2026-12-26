@@ -15,15 +15,6 @@ import org.easyrpg.editor as Ez
 DatabaseEntryPage {
     id: root
 
-    /** The picture of a resistance rank (0: A) */
-    component Rank: Image {
-        property int rank
-        source: "qrc:/ranks/rank" + rank
-        sourceSize.width: 16
-        sourceSize.height: 16
-        Layout.alignment: Qt.AlignVCenter
-    }
-
     Ez.Form {
         Ez.FormLabel {
             text: qsTr("Name:")
@@ -53,64 +44,13 @@ DatabaseEntryPage {
     Ez.Section {
         objectName: "groupBox_56"
         title: qsTr("Damage Multiplier")
-        // the ranks A to E and the rate of each
-        Ez.Form {
+        RankRates {
+            entry: root.entry
+            name: "spin"
+            to: 100000
+            lowestE: root.rpg2k3 ? -99999 : 0
+            suffix: qsTr(" %")
             Layout.fillWidth: false
-            Rank {
-                rank: 0
-            }
-            Ez.SpinBox {
-                objectName: "spinA"
-                jsonData: root.entry
-                key: "a_rate"
-                from: 0
-                to: 100000
-                suffix: qsTr(" %")
-            }
-            Rank {
-                rank: 1
-            }
-            Ez.SpinBox {
-                objectName: "spinB"
-                jsonData: root.entry
-                key: "b_rate"
-                from: 0
-                to: 100000
-                suffix: qsTr(" %")
-            }
-            Rank {
-                rank: 2
-            }
-            Ez.SpinBox {
-                objectName: "spinC"
-                jsonData: root.entry
-                key: "c_rate"
-                from: 0
-                to: 100000
-                suffix: qsTr(" %")
-            }
-            Rank {
-                rank: 3
-            }
-            Ez.SpinBox {
-                objectName: "spinD"
-                jsonData: root.entry
-                key: "d_rate"
-                from: 0
-                to: 100000
-                suffix: qsTr(" %")
-            }
-            Rank {
-                rank: 4
-            }
-            Ez.SpinBox {
-                objectName: "spinE"
-                jsonData: root.entry
-                key: "e_rate"
-                from: root.rpg2k3 ? -99999 : 0
-                to: 100000
-                suffix: qsTr(" %")
-            }
         }
     }
 }

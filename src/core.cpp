@@ -18,6 +18,7 @@
 #include "core.h"
 #include "common/rtp_names.h"
 #include "common/editor_settings.h"
+#include "common/soundfont.h"
 #include "model/game_setup.h"
 #include <QDir>
 
@@ -45,6 +46,9 @@ Core::Core() :
 	m_chipsetTiles(std::make_shared<const ChipsetTiles>())
 {
 	m_tileSize = 16;
+	Soundfonts::setProjectFolderSource([this] {
+		return m_project ? m_project->projectDir().absolutePath() : QString();
+	});
 	// the callers connect to Core
 	connect(&m_editorState, &EditorState::toolChanged, this, &Core::toolChanged);
 	connect(&m_editorState, &EditorState::layerChanged, this, &Core::layerChanged);

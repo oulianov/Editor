@@ -85,6 +85,10 @@ public:
 	static Result apply(ProjectData& live, ProjectData& copy, lcf::rpg::Database& base,
 		const File& file, DialogService& dialogs, QObject* sender = nullptr);
 
+	/** Writes the project's database, edited in place, when no other
+	 *  program changed its file (else apply() merges it) */
+	static Result save(const File& file);
+
 private:
 	/** Merges what another program changed in the file into copy; false
 	 *  when it cannot be read, or both sides changed an entry (conflicts) */

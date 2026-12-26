@@ -29,7 +29,7 @@ import org.easyrpg.editor as Ez
  * text, checked(row) and toggle(row, on) for a check box (named name +
  * row), a radio button with exclusive: true (one line of the column
  * chosen: a click on it does not uncheck it), icon(row) for a picture
- * before the text; alignment (Text.AlignRight for numbers,
+ * before the text (in a column without check boxes); alignment (Text.AlignRight for numbers,
  * Text.AlignHCenter: a check box or radio button centred), elide
  * (Text.ElideMiddle for paths) and dimmed(row) (a value the game cannot
  * reach...) for the text, toolTip for its title. The cells are read again
@@ -83,7 +83,7 @@ FocusScope {
                     cells.push(column.exclusive ? (column.checked(row) ? "(x)" : "( )")
                                                 : (column.checked(row) ? "[x]" : "[ ]"))
                 }
-                if (column.icon) {
+                if (column.icon && !column.checked) {
                     cells.push(String(column.icon(row)).split("/").pop())
                 }
                 if (column.text) {
@@ -324,53 +324,61 @@ FocusScope {
                             height: line.height
                             clip: true
 
-                            Row {
-                                // a check box or radio button alone: centred when the column is
+                            // the check box, the radio button or the picture before
+                            // the text: only the one its column has is made
+                            Loader {
+                                id: lead
+                                active: !!cell.modelData.checked || !!cell.modelData.icon
+                                // alone: centred when the column is
                                 x: cell.modelData.alignment === Text.AlignHCenter && !cell.modelData.text
                                    ? Math.max(0, Math.floor((cell.width - width) / 2)) : Ez.Metrics.listTextPadding
-                                height: parent.height
-                                spacing: Ez.Metrics.columnSpacing
-
+                                anchors.verticalCenter: parent.verticalCenter
+                                sourceComponent: !cell.modelData.checked ? picture : cell.modelData.exclusive ? radio : check
+                            }
+                            Component {
+                                id: check
                                 Controls.CheckBox {
-                                    visible: !!cell.modelData.checked && !cell.modelData.exclusive
-                                    objectName: visible && cell.modelData.name ? cell.modelData.name + line.index : ""
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    objectName: cell.modelData.name ? cell.modelData.name + line.index : ""
                                     padding: 0
                                     // no text: no room for one
                                     spacing: 0
                                     font: Ez.Metrics.font
-                                    checked: visible && line.index < root.rows && root.cell(cell.modelData.checked, line.index, root.revision)
+                                    checked: line.index < root.rows && root.cell(cell.modelData.checked, line.index, root.revision)
                                     onToggled: cell.modelData.toggle(line.index, checked)
                                 }
-                                // one per line, each in a cell of its own: the
-                                // column's toggle unchecks the others
+                            }
+                            // one per line, each in a cell of its own: the
+                            // column's toggle unchecks the others
+                            Component {
+                                id: radio
                                 Controls.RadioButton {
-                                    visible: !!cell.modelData.checked && !!cell.modelData.exclusive
-                                    objectName: visible && cell.modelData.name ? cell.modelData.name + line.index : ""
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    objectName: cell.modelData.name ? cell.modelData.name + line.index : ""
                                     padding: 0
                                     spacing: 0
                                     font: Ez.Metrics.font
-                                    checked: visible && line.index < root.rows && root.cell(cell.modelData.checked, line.index, root.revision)
+                                    checked: line.index < root.rows && root.cell(cell.modelData.checked, line.index, root.revision)
                                     onToggled: cell.modelData.toggle(line.index, checked)
                                 }
+                            }
+                            Component {
+                                id: picture
                                 Image {
-                                    visible: !!cell.modelData.icon
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    source: visible && line.index < root.rows ? root.cell(cell.modelData.icon, line.index, root.revision) : ""
+                                    source: line.index < root.rows ? root.cell(cell.modelData.icon, line.index, root.revision) : ""
                                     sourceSize.height: Math.min(16, line.height)
                                 }
-                                Ez.Label {
-                                    visible: !!cell.modelData.text
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: cell.width - x - 2 * Ez.Metrics.listTextPadding
-                                    text: visible && line.index < root.rows ? (root.cell(cell.modelData.text, line.index, root.revision) ?? "") : ""
-                                    horizontalAlignment: cell.modelData.alignment ?? Text.AlignLeft
-                                    opacity: !!cell.modelData.dimmed && line.index < root.rows
-                                             && root.cell(cell.modelData.dimmed, line.index, root.revision) ? 0.5 : 1
-                                    elide: cell.modelData.elide ?? Text.ElideRight
-                                    color: line.current && view.activeFocus ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
-                                }
+                            }
+                            Ez.Label {
+                                readonly property real leadPart: lead.width > 0 ? lead.width + Ez.Metrics.columnSpacing : 0
+                                visible: !!cell.modelData.text
+                                x: Ez.Metrics.listTextPadding + leadPart
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: cell.width - leadPart - 2 * Ez.Metrics.listTextPadding
+                                text: visible && line.index < root.rows ? (root.cell(cell.modelData.text, line.index, root.revision) ?? "") : ""
+                                horizontalAlignment: cell.modelData.alignment ?? Text.AlignLeft
+                                opacity: !!cell.modelData.dimmed && line.index < root.rows
+                                         && root.cell(cell.modelData.dimmed, line.index, root.revision) ? 0.5 : 1
+                                elide: cell.modelData.elide ?? Text.ElideRight
+                                color: line.current && view.activeFocus ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                             }
                         }
                     }

@@ -19,7 +19,7 @@
 #include <QCoreApplication>
 #include <QScopedValueRollback>
 #include "core.h"
-#include "dialog_service.h"
+#include "common/dialog_service.h"
 #include "project_controller.h"
 #include "common/dbstring.h"
 #include "model/map_document.h"

@@ -180,7 +180,7 @@ int FilePickerModel::rowCount(const QModelIndex& parent) const
 QString FilePickerModel::fileName(const Entry& entry) const
 {
 	const QString name = entry.name.section(FileFinder::Separator, m_folders->m_folders[m_folders->m_current].depth);
-	return name + QLatin1Char('.') + QFileInfo(entry.path).suffix();
+	return FileFinder::ShownName(name) + QLatin1Char('.') + QFileInfo(entry.path).suffix();
 }
 
 QVariant FilePickerModel::data(const QModelIndex& index, int role) const

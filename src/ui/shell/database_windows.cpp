@@ -20,7 +20,7 @@
 #include <QScreen>
 #include <QVariantMap>
 #include "core.h"
-#include "editor_window.h"
+#include "controller/editor_window.h"
 #include "qmlbinding/qml_host.h"
 
 namespace {

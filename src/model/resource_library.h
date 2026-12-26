@@ -164,7 +164,7 @@ public:
 	Q_ENUM(Origin)
 
 	enum Role {
-		/** The file without its extension, after its subfolders ("heroes\Alex";
+		/** The file without its extension, after its subfolders, as it is shown (FileFinder::ShownName: "heroes/Alex";
 		 *  DisplayRole: "name (RTP)" for the RTP's) */
 		NameRole = Qt::UserRole + 1,
 		PathRole,

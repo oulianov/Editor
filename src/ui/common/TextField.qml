@@ -14,6 +14,11 @@ import org.easyrpg.editor as Ez
  * window of its own size: the text is in a fixed-width font, with a line
  * after the last character (longer text can still be typed).
  *
+ * resource: the text is the name of a file of a folder of the game: shown with
+ * the separator of the system ("heroes/Alex" on macOS and Linux), typed with
+ * either, written as the data has it ("heroes\Alex"). Without jsonData, text
+ * is the name shown (Ez.Editor.shownName, storedName).
+ *
  * buttons: the buttons choosing its value ("...": Ez.FieldButton with
  * fused), drawn in its frame at its right, a thin line before each, as the
  * "..." of Ez.RefComboBox: one control, not buttons beside it. The first
@@ -34,6 +39,8 @@ Controls.TextField {
     property string key: ""
     /** Characters RPG Maker lets type (0: no limit shown) */
     property int limit: 0
+    /** The name of a file of a folder of the game (CharSet, Music...) */
+    property bool resource: false
     /** The buttons in the frame, at the right (Ez.FieldButton { fused: true }) */
     property alias buttons: buttonRow.children
     /** The width they take in the frame (0: none shown) */
@@ -117,13 +124,28 @@ Controls.TextField {
     Binding {
         target: root
         property: "text"
-        value: field.value ?? ""
+        value: root.resource ? Ez.Editor.shownName(field.value ?? "") : field.value ?? ""
         when: field.valid
         restoreMode: Binding.RestoreNone
     }
     onTextEdited: {
+        if (resource) {
+            // the other separator typed: shown as this one at once, the cursor stays
+            // (remove and insert keep the binding of a text given)
+            const shown = Ez.Editor.shownName(Ez.Editor.storedName(text))
+            if (shown !== text) {
+                const at = cursorPosition
+                for (let i = 0; i < shown.length; ++i) {
+                    if (text[i] !== shown[i]) {
+                        remove(i, i + 1)
+                        insert(i, shown[i])
+                    }
+                }
+                cursorPosition = at
+            }
+        }
         if (field.valid) {
-            field.value = text
+            field.value = resource ? Ez.Editor.storedName(text) : text
         }
     }
 

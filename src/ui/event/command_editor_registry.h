@@ -22,8 +22,10 @@
 #include <QStringList>
 #include <lcf/rpg/event.h>
 #include <lcf/rpg/eventcommand.h>
+#include <memory>
 #include <vector>
 
+class CommandEditSession;
 class ProjectData;
 class QWindow;
 
@@ -87,6 +89,18 @@ namespace CommandEditorRegistry {
 	 * @param warn Says that the command has no editor of its own
 	 */
 	bool editRaw(QWindow* over, ProjectData& project, lcf::rpg::EventCommand& command, bool warn = false);
+
+	/**
+	 * The session of the editor of commands[index]: its command, the lines and
+	 * the branches it owns (alone: no other line), where it is
+	 *
+	 * @param result What OK gives, a copy of commands changed; nullptr: no OK
+	 */
+	std::unique_ptr<CommandEditSession> makeSession(QWindow* over, ProjectData& project,
+		const std::vector<lcf::rpg::EventCommand>& commands, int index, const Context& context, bool alone,
+		std::vector<lcf::rpg::EventCommand>* result);
+
+	// The checks of the automation (command_editor_checks.cpp)
 
 	/**
 	 * Opens the editor of every command with settings on a new command of

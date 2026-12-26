@@ -49,7 +49,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     Ez.Section {
         title: qsTr("Patch")
@@ -73,9 +75,5 @@ ColumnLayout {
         session: root.session
         only: [1]
         Layout.fillHeight: false
-    }
-
-    Item {
-        Layout.fillHeight: true
     }
 }

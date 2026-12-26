@@ -39,7 +39,7 @@ RowLayout {
 
     Ez.TextField {
         id: component
-        text: root.pickerData.filename
+        text: Ez.Editor.shownName(root.pickerData.filename)
         readOnly: true
         Layout.fillWidth: true
         Layout.minimumWidth: 100

@@ -156,6 +156,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
+    // the sections at the top, the buttons right under them
+    Layout.fillHeight: false
+    Layout.alignment: Qt.AlignTop
 
     /** A Maniac Patch expression of the command, the target's or the operand's */
     component ExpressionField: ColumnLayout {
@@ -349,21 +352,16 @@ ColumnLayout {
             spacing: Ez.Metrics.sectionSpacing
             Ez.Section {
                 title: qsTr("Operation")
-                Ez.Form {
-                    Ez.FormLabel {
-                        text: qsTr("Operation")
-                    }
-                    Ez.ComboBox {
-                        objectName: "operation"
-                        jsonData: root.session
-                        key: "/parameters/3"
-                        enabledRole: "enabled"
-                        toolTipRole: "why"
-                        originRole: "origin"
-                        Layout.fillWidth: true
-                        model: root.choices(root.operationNames, root.operationOrigin,
-                                            root.revision < 0 ? 0 : root.session.read("operation"), 0)
-                    }
+                Ez.ComboBox {
+                    objectName: "operation"
+                    jsonData: root.session
+                    key: "/parameters/3"
+                    enabledRole: "enabled"
+                    toolTipRole: "why"
+                    originRole: "origin"
+                    Layout.fillWidth: true
+                    model: root.choices(root.operationNames, root.operationOrigin,
+                                        root.revision < 0 ? 0 : root.session.read("operation"), 0)
                 }
             }
             Ez.Section {
@@ -446,9 +444,5 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    Item {
-        Layout.fillHeight: true
     }
 }

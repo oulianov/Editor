@@ -42,7 +42,9 @@ public:
 	ChipsetTiles(const lcf::rpg::Chipset& chipset, QPixmap image, int tile_size);
 
 	/** The tiles of a chipset of the project: its image in the project,
-	 *  else in its RTP folders (Project::findFile); none for the ID 0 */
+	 *  else in its RTP folders (Project::findFile); none for the ID 0. The
+	 *  same tiles for the same chipset while they are used, until its image
+	 *  or its settings change (Core and the views of a map share them) */
 	static std::shared_ptr<const ChipsetTiles> load(const Project& project, const lcf::rpg::Chipset& chipset,
 		int tile_size);
 

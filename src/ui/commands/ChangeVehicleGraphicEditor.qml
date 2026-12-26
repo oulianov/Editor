@@ -39,12 +39,12 @@ RowLayout {
         opened = true
     }
 
-    spacing: Ez.Metrics.columnSpacing
+    spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
 
     Ez.Section {
         title: qsTr("Vehicle")
-        Layout.alignment: Qt.AlignTop
+        Layout.fillHeight: true
         Repeater {
             model: ["radioBoat", "radioSkiff", "radioAirship"]
             CommandRadio {
@@ -59,7 +59,7 @@ RowLayout {
     }
     Ez.Section {
         title: qsTr("Graphic")
-        Layout.alignment: Qt.AlignTop
+        Layout.fillHeight: true
         Ez.SpriteField {
             objectName: "viewVehicle"
             preview: "CharSet"
@@ -67,8 +67,5 @@ RowLayout {
             key: "/string"
             indexKey: "/parameters/1"
         }
-    }
-    Item {
-        Layout.fillWidth: true
     }
 }

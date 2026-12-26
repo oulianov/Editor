@@ -102,7 +102,9 @@ ColumnLayout {
 
     spacing: Ez.Metrics.sectionSpacing
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    // the sections at the top without a list, the buttons right under them
+    Layout.fillHeight: root.given === 4 || root.count > 0
+    Layout.alignment: Qt.AlignTop
 
     Ez.CallCommandLink {
         id: link
@@ -389,10 +391,5 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    Item {
-        visible: root.given !== 4 && root.count === 0
-        Layout.fillHeight: true
     }
 }

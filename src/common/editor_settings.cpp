@@ -17,7 +17,6 @@
 
 #include "editor_settings.h"
 #include "defines.h"
-#include "model/game_runner.h"
 #include <QSettings>
 #include <QCoreApplication>
 #include <QDir>

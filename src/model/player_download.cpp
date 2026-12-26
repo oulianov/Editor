@@ -16,7 +16,7 @@
  */
 
 #include "player_download.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "model/game_runner.h"
 #include "common/editor_settings.h"
 #include "model/launcher_download.h"

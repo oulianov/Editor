@@ -32,7 +32,7 @@
 #include <memory>
 #include "model/maniac_compat.h"
 #include "controller/workspace_store.h"
-#include "editor_window.h"
+#include "controller/editor_window.h"
 
 class ActionCatalog;
 class EditorState;
@@ -217,6 +217,10 @@ private:
 	void placeTeleport(int map, const QPoint& cell);
 
 	// the actions
+	/** What an action does; checked: the state a checkable one has now */
+	using Action = void (*)(QmlShell& shell, bool checked);
+	/** The actions by name: one line for each of the catalog's */
+	static const QHash<QString, Action>& actionTable();
 	/** soundfont: a file chosen as the game soundfont (the Jukebox), copied
 	 *  on OK; page: the page shown first ("engine", "player"; else the
 	 *  first). On OK, the
@@ -226,8 +230,9 @@ private:
 	/** The game's folder in the file manager of the system (Finder, Explorer...) */
 	void openGameFolder();
 	void exportGame();
-	void openDatabase();
-	void openSearch();
+	void openJukebox();
+	/** The map shown at the ratio of an action of Map Zoom (actionZoom1_2...) */
+	void zoomToRatio(const char* action);
 	/** Go to Map: a map chosen by its number or name, shown */
 	void goToMap();
 	void testPlayOptions();

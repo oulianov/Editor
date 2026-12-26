@@ -85,8 +85,8 @@ namespace StringizerParts
 			QStringList shown;
 			int slot = 1;
 			for (const auto& [index, name] : settings) {
-				if (modeOf(modes, slot)) {
-					shown << Stringizer::tr(name) + " " + modeValue(modeOf(modes, slot), parameter(com, index));
+				if (nibble(modes, slot)) {
+					shown << Stringizer::tr(name) + " " + modeValue(nibble(modes, slot), param(com, index));
 				}
 				++slot;
 			}
@@ -104,13 +104,13 @@ namespace StringizerParts
 	{
 		// Maniac Patch: the transition in a variable (its mode in p1)
 		return Stringizer::tr("Erase Screen") + ": "
-			+ valueOr(parameter(com, 1), com.parameters[0], Stringizer::eraseTransitionName(com.parameters[0]));
+			+ valueOr(param(com, 1), com.parameters[0], Stringizer::eraseTransitionName(com.parameters[0]));
 	}
 
 	QString stringizeShowScreen(const lcf::rpg::EventCommand& com)
 	{
 		return Stringizer::tr("Show Screen") + ": "
-			+ valueOr(parameter(com, 1), com.parameters[0], Stringizer::showTransitionName(com.parameters[0]));
+			+ valueOr(param(com, 1), com.parameters[0], Stringizer::showTransitionName(com.parameters[0]));
 	}
 
 	QString stringizeTintScreen(const lcf::rpg::EventCommand& com)
@@ -189,9 +189,9 @@ namespace StringizerParts
 			const int op = com.parameters[0];
 			QString result = Stringizer::tr("Pan Screen") + ": "
 				+ (op < 6 ? Stringizer::tr("Shift") : Stringizer::tr("Scroll to")) + " ("
-				+ modeValue(modeOf(modes, 0), com.parameters[2]) + "," + modeValue(modeOf(modes, 1), com.parameters[3]) + ") px, "
-				+ (op == 4 || op == 6 ? Stringizer::tr("Speed") + " " + modeValue(modeOf(modes, 2), parameter(com, 5))
-					: modeValue(modeOf(modes, 2), parameter(com, 5)) + " " + Stringizer::tr("frames"));
+				+ modeValue(nibble(modes, 0), com.parameters[2]) + "," + modeValue(nibble(modes, 1), com.parameters[3]) + ") px, "
+				+ (op == 4 || op == 6 ? Stringizer::tr("Speed") + " " + modeValue(nibble(modes, 2), param(com, 5))
+					: modeValue(nibble(modes, 2), param(com, 5)) + " " + Stringizer::tr("frames"));
 			if (op >= 6 && (com.parameters[4] & 2)) {
 				result += ", " + Stringizer::tr("Centered");
 			}
@@ -244,15 +244,15 @@ namespace StringizerParts
 	{
 		const Parameters p{com};
 		// Maniac Patch: the modes of the id (p17) and of the magnification (p20)
-		QString result = Stringizer::tr("Show Picture") + ": " + modeValue(modeOf(p(17), 0), p(0));
-		result += ", " + ToQString(com.string);
+		QString result = Stringizer::tr("Show Picture") + ": " + modeValue(nibble(p(17), 0), p(0));
+		result += ", " + fileName(com.string);
 		// RPG Maker 2003 1.12: its last p18 characters, the value of the variable p19
 		if (p(19) != 0) {
 			result += " " + Stringizer::tr("(last %n characters: %1)", nullptr, p(18)).arg(variable(p(19)));
 		}
 		result += ", (" + modeValue(p(1) & 0xff, p(2)) + ","
 			+ modeValue(p(1) & 0xff, p(3)) + "), "
-			+ Stringizer::tr("Magnification") + " " + modeValue(modeOf(p(20), 0), p(5, 100)) + "%, "
+			+ Stringizer::tr("Magnification") + " " + modeValue(nibble(p(20), 0), p(5, 100)) + "%, "
 			+ Stringizer::tr("Transparency") + " " + QString::number(p(6)) + "/"
 			+ QString::number(p(14, p(6)) & 0xff) + "%, "
 			+ Stringizer::tr("Color") + QStringLiteral(" (R%1,G%2,B%3,S%4)").arg(p(8, 100)).arg(p(9, 100)).arg(p(10, 100)).arg(p(11, 100));
@@ -271,13 +271,13 @@ namespace StringizerParts
 		QString result = Stringizer::tr("Move Picture") + ": " + modeValue(p(17) & 0xff, p(0));
 		result += ", (" + modeValue(p(1) & 0xff, p(2)) + ","
 			+ modeValue(p(1) & 0xff, p(3)) + "), "
-			+ Stringizer::tr("Magnification") + " " + modeValue(modeOf(p(20), 0), p(5, 100)) + "%, "
+			+ Stringizer::tr("Magnification") + " " + modeValue(nibble(p(20), 0), p(5, 100)) + "%, "
 			+ Stringizer::tr("Transparency") + " " + QString::number(p(6)) + "/"
 			+ QString::number(p(16, p(6)) & 0xff) + "%, "
 			+ Stringizer::tr("Color") + QStringLiteral(" (R%1,G%2,B%3,S%4)").arg(p(8, 100)).arg(p(9, 100)).arg(p(10, 100)).arg(p(11, 100));
 		result += ", " + pictureEffect(p(12), p(13));
 		// Maniac Patch: a negative time is in frames
-		result += ", " + (modeOf(p(17), 2) ? modeValue(modeOf(p(17), 2), p(14)) + "/10s"
+		result += ", " + (nibble(p(17), 2) ? modeValue(nibble(p(17), 2), p(14)) + "/10s"
 			: p(14) < 0 ? Stringizer::tr("%1 frames").arg(-p(14)) : tenthSeconds(p(14)));
 		if (p(15) & 1) {
 			result += " " + Stringizer::tr("(Wait)");
@@ -287,7 +287,7 @@ namespace StringizerParts
 
 	QString stringizeErasePicture(const lcf::rpg::EventCommand& com)
 	{
-		const int kind = parameter(com, 1);
+		const int kind = param(com, 1);
 		QString result = Stringizer::tr("Erase Picture") + ": ";
 		if (kind == 5) {
 			return result + Stringizer::tr("All Pictures");
@@ -307,32 +307,32 @@ namespace StringizerParts
 	{
 		// Maniac Patch: where it is shown in p3 (2 a picture, 3 a position,
 		// 4 the one in two variables), the modes of the values in p4
-		const int modes = parameter(com, 4);
-		const int target = parameter(com, 1);
+		const int modes = param(com, 4);
+		const int target = param(com, 1);
 		QString where;
-		switch (parameter(com, 3)) {
+		switch (param(com, 3)) {
 			case 0:
 			case 1:
-				where = modeOf(modes, 1) ? Stringizer::tr("Event") + " " + valueOr(modeOf(modes, 1), target, {}) : characterName(target);
+				where = nibble(modes, 1) ? Stringizer::tr("Event") + " " + valueOr(nibble(modes, 1), target, {}) : characterName(target);
 				break;
 			case 2:
-				where = Stringizer::tr("Picture") + " " + valueOr(modeOf(modes, 1), target, QString::number(target));
+				where = Stringizer::tr("Picture") + " " + valueOr(nibble(modes, 1), target, QString::number(target));
 				break;
 			case 3:
-				where = QString("(%1, %2)").arg(modeValue(modeOf(modes, 3), parameter(com, 6)), modeValue(modeOf(modes, 4), parameter(com, 7)));
+				where = QString("(%1, %2)").arg(modeValue(nibble(modes, 3), param(com, 6)), modeValue(nibble(modes, 4), param(com, 7)));
 				break;
 			case 4:
-				where = QString("(%1, %2)").arg(modeValue(modeOf(modes, 3) + 1, parameter(com, 6)), modeValue(modeOf(modes, 4) + 1, parameter(com, 7)));
+				where = QString("(%1, %2)").arg(modeValue(nibble(modes, 3) + 1, param(com, 6)), modeValue(nibble(modes, 4) + 1, param(com, 7)));
 				break;
 			default:
 				where = Stringizer::tr("Unknown");
 		}
 		QString result = Stringizer::tr("Show Battle Animation") + ": "
-			+ valueOr(modeOf(modes, 0), com.parameters[0], Stringizer::animationName(com.parameters[0])) + ", " + where;
-		if (parameter(com, 2) & 1) {
+			+ valueOr(nibble(modes, 0), com.parameters[0], Stringizer::animationName(com.parameters[0])) + ", " + where;
+		if (param(com, 2) & 1) {
 			result += " " + Stringizer::tr("(Wait)");
 		}
-		if (parameter(com, 3) == 1) {
+		if (param(com, 3) == 1) {
 			result += ", " + Stringizer::tr("Global Scope");
 		}
 		return result;
@@ -347,12 +347,12 @@ namespace StringizerParts
 	QString stringizeFlashSprite(const lcf::rpg::EventCommand& com)
 	{
 		// Maniac Patch: the modes of the event and of the colors in p7
-		const int modes = parameter(com, 7);
+		const int modes = param(com, 7);
 		QString result = Stringizer::tr("Flash Sprite") + ": "
-			+ (modeOf(modes, 0) ? Stringizer::tr("Event") + " " + modeValue(modeOf(modes, 0), com.parameters[0]) : characterName(com.parameters[0]))
-			+ QStringLiteral(", (R%1,G%2,B%3)").arg(modeValue(modeOf(modes, 1), com.parameters[1]), modeValue(modeOf(modes, 2), com.parameters[2]),
-				modeValue(modeOf(modes, 3), com.parameters[3]))
-			+ ", " + Stringizer::tr("Strength") + " " + modeValue(modeOf(modes, 4), com.parameters[4])
+			+ (nibble(modes, 0) ? Stringizer::tr("Event") + " " + modeValue(nibble(modes, 0), com.parameters[0]) : characterName(com.parameters[0]))
+			+ QStringLiteral(", (R%1,G%2,B%3)").arg(modeValue(nibble(modes, 1), com.parameters[1]), modeValue(nibble(modes, 2), com.parameters[2]),
+				modeValue(nibble(modes, 3), com.parameters[3]))
+			+ ", " + Stringizer::tr("Strength") + " " + modeValue(nibble(modes, 4), com.parameters[4])
 			+ ", " + tenthSeconds(com.parameters[5]);
 		if (com.parameters.size() > 6 && com.parameters[6] > 0) {
 			result += " " + Stringizer::tr("(Wait)");
@@ -372,7 +372,7 @@ namespace StringizerParts
 		if (moves.size() > 4)
 			movements.append("...");
 		// Maniac Patch: the event in a variable or a pointer (nibble 2 of p2)
-		const int mode = modeOf(parameter(com, 2), 2);
+		const int mode = nibble(param(com, 2), 2);
 		return Stringizer::tr("Move Event") + ": "
 			+ (mode ? Stringizer::tr("Event") + " " + modeValue(mode, move.target) : characterName(move.target)) + movements;
 	}
@@ -380,11 +380,11 @@ namespace StringizerParts
 	QString stringizeWait(const lcf::rpg::EventCommand& com)
 	{
 		// p1: 1 until a key is pressed; Maniac Patch: 256 frames, the time's mode in p2
-		const int kind = parameter(com, 1);
+		const int kind = param(com, 1);
 		if (kind == 1) {
 			return Stringizer::tr("Wait") + ": " + Stringizer::tr("Until Key Pressed");
 		}
-		const int mode = parameter(com, 2);
+		const int mode = param(com, 2);
 		if (kind == 256) {
 			return Stringizer::tr("Wait") + ": " + (mode ? modeValue(mode, com.parameters[0]) + " " + Stringizer::tr("frames")
 				: Stringizer::tr("%1 frames").arg(com.parameters[0]));
@@ -395,8 +395,8 @@ namespace StringizerParts
 	QString stringizePlayBGM(const lcf::rpg::EventCommand& com)
 	{
 		// Maniac Patch: modes in p4, the file's string in p5
-		const int modes = parameter(com, 4);
-		return Stringizer::tr("Play BGM") + ": " + textOr(modeOf(modes, 0), parameter(com, 5), ToQString(com.string))
+		const int modes = param(com, 4);
+		return Stringizer::tr("Play BGM") + ": " + textOr(nibble(modes, 0), param(com, 5), fileName(com.string))
 			+ audioSettings(com, modes, {{0, QT_TRANSLATE_NOOP("Stringizer", "Fade-in")}, {1, QT_TRANSLATE_NOOP("Stringizer", "Volume")},
 				{2, QT_TRANSLATE_NOOP("Stringizer", "Tempo")}, {3, QT_TRANSLATE_NOOP("Stringizer", "Balance")}});
 	}
@@ -405,21 +405,21 @@ namespace StringizerParts
 	{
 		// Maniac Patch: the time in a variable (its mode in p1)
 		return Stringizer::tr("Fade Out BGM") + ": "
-			+ valueOr(parameter(com, 1), com.parameters[0], QString::number(com.parameters[0] / 1000) + "s");
+			+ valueOr(param(com, 1), com.parameters[0], QString::number(com.parameters[0] / 1000) + "s");
 	}
 
 	QString stringizePlaySound(const lcf::rpg::EventCommand& com)
 	{
 		// Maniac Patch: modes in p3, the file's string in p4
-		const int modes = parameter(com, 3);
-		return Stringizer::tr("Play Sound") + ": " + textOr(modeOf(modes, 0), parameter(com, 4), ToQString(com.string))
+		const int modes = param(com, 3);
+		return Stringizer::tr("Play Sound") + ": " + textOr(nibble(modes, 0), param(com, 4), fileName(com.string))
 			+ audioSettings(com, modes, {{0, QT_TRANSLATE_NOOP("Stringizer", "Volume")}, {1, QT_TRANSLATE_NOOP("Stringizer", "Tempo")},
 				{2, QT_TRANSLATE_NOOP("Stringizer", "Balance")}});
 	}
 
 	QString stringizePlayMovie(const lcf::rpg::EventCommand& com)
 	{
-		return Stringizer::tr("Play Movie") + ": " + ToQString(com.string);
+		return Stringizer::tr("Play Movie") + ": " + fileName(com.string);
 	}
 
 	QString stringizeKeyInputProc(const lcf::rpg::EventCommand& com)
@@ -463,7 +463,7 @@ namespace StringizerParts
 	QString stringizeChangeMapTileset(const lcf::rpg::EventCommand& com)
 	{
 		// a variable (also in other engines: bit 0), a pointer (Maniac Patch)
-		if (const int mode = modeOf(parameter(com, 1), 0)) {
+		if (const int mode = nibble(param(com, 1), 0)) {
 			return Stringizer::tr("Change Map Tileset") + ": " + modeValue(mode, com.parameters[0]);
 		}
 		const int id = com.parameters[0];
@@ -476,18 +476,18 @@ namespace StringizerParts
 	QString stringizeChangePBG(const lcf::rpg::EventCommand& com)
 	{
 		// Maniac Patch: the modes of the name (nibble 0, its string in p7) and of the speeds (nibbles 4 and 6) in p6
-		const int modes = parameter(com, 6);
-		QString result = Stringizer::tr("Change PBG") + ": " + textOr(modeOf(modes, 0), parameter(com, 7), ToQString(com.string));
+		const int modes = param(com, 6);
+		QString result = Stringizer::tr("Change PBG") + ": " + textOr(nibble(modes, 0), param(com, 7), fileName(com.string));
 		if (com.parameters[0]) {
 			result += ", " + Stringizer::tr("Horz Scroll");
 			if (com.parameters[2]) {
-				result += ", " + Stringizer::tr("Horizontal Autoscroll") + " " + modeValue(modeOf(modes, 4), com.parameters[3]);
+				result += ", " + Stringizer::tr("Horizontal Autoscroll") + " " + modeValue(nibble(modes, 4), com.parameters[3]);
 			}
 		}
 		if (com.parameters[1]) {
 			result += ", " + Stringizer::tr("Vert Scroll");
 			if (com.parameters[4]) {
-				result += ", " + Stringizer::tr("Vertical Autoscroll") + " " + modeValue(modeOf(modes, 6), com.parameters[5]);
+				result += ", " + Stringizer::tr("Vertical Autoscroll") + " " + modeValue(nibble(modes, 6), com.parameters[5]);
 			}
 		}
 		return result;
@@ -551,7 +551,7 @@ namespace StringizerParts
 				{5, QT_TRANSLATE_NOOP("Stringizer", "Debug Menu")}, {7, QT_TRANSLATE_NOOP("Stringizer", "Reset")}};
 			QStringList forbidden;
 			for (const auto& [bit, name] : functions) {
-				if (parameter(com, 1) & (1 << bit)) {
+				if (param(com, 1) & (1 << bit)) {
 					forbidden << Stringizer::tr(name);
 				}
 			}
@@ -609,12 +609,12 @@ namespace StringizerParts
 				+ QString::number(com.parameters[1]);
 			break;
 		case 4: // Item, its id from a variable with Maniac Patch (p3)
-			condition = (parameter(com, 3) ? Stringizer::tr("Item") + " " + modeValue(parameter(com, 3), com.parameters[1])
+			condition = (param(com, 3) ? Stringizer::tr("Item") + " " + modeValue(param(com, 3), com.parameters[1])
 					: Stringizer::itemName(com.parameters[1])) + " "
 				+ (com.parameters[2] ? Stringizer::tr("Not Possessed") : Stringizer::tr("Possessed"));
 			break;
 		case 5: // Hero, its id from a variable with Maniac Patch (p4)
-			condition = (parameter(com, 4) ? Stringizer::tr("Hero") + " " + modeValue(parameter(com, 4), com.parameters[1])
+			condition = (param(com, 4) ? Stringizer::tr("Hero") + " " + modeValue(param(com, 4), com.parameters[1])
 				: Stringizer::heroName(com.parameters[1])) + ", ";
 			switch (com.parameters[2])
 			{
@@ -644,9 +644,9 @@ namespace StringizerParts
 			}
 			break;
 		case 6: { // Orientation of char; Maniac Patch: id from a variable (p3), existence (p4)
-			const QString name = parameter(com, 3) ? Stringizer::tr("Event") + " " + modeValue(parameter(com, 3), com.parameters[1])
+			const QString name = param(com, 3) ? Stringizer::tr("Event") + " " + modeValue(param(com, 3), com.parameters[1])
 				: characterName(com.parameters[1]);
-			condition = parameter(com, 4) == 1 ? Stringizer::tr("%1 Exists").arg(name)
+			condition = param(com, 4) == 1 ? Stringizer::tr("%1 Exists").arg(name)
 				: name + " " + Stringizer::tr("Facing %1").arg(Stringizer::direction(com.parameters[2]));
 			break;
 		}
@@ -767,15 +767,15 @@ namespace StringizerParts
 			// Maniac Patch: a common event by its name: the string of the
 			// command, a string variable, or one from a variable
 			event = Stringizer::tr("Common Event") + " "
-				+ textOr(com.parameters[0] - 5, parameter(com, 1), "\"" + ToQString(com.string) + "\"");
+				+ textOr(com.parameters[0] - 5, param(com, 1), "\"" + ToQString(com.string) + "\"");
 			break;
 		default:
 			event = Stringizer::tr("Unknown");
 			break;
 		}
 		// Maniac Patch: an offset added to the ID, its mode in p3
-		const int offset = parameter(com, 4);
-		const int offsetMode = parameter(com, 3);
+		const int offset = param(com, 4);
+		const int offsetMode = param(com, 3);
 		if (offset != 0 || offsetMode != 0) {
 			const QString added = valueOr(offsetMode, offset, QString::number(offset));
 			event += (offsetMode == 0 && offset < 0 ? " - " + QString::number(-offset) : " + " + added);
@@ -788,12 +788,12 @@ namespace StringizerParts
 	// nibbles of p1, the comparison above them, the index in p4
 	QString stringizeLoop(const lcf::rpg::EventCommand& com)
 	{
-		const int modes = parameter(com, 1);
+		const int modes = param(com, 1);
 		// a number, V[x], V[V[x]], S[x] or S[V[x]] (a switch reads 1 when on)
-		const QString first = modeValue(modeOf(modes, 0), parameter(com, 2));
-		const QString second = modeValue(modeOf(modes, 1), parameter(com, 3));
+		const QString first = modeValue(nibble(modes, 0), param(com, 2));
+		const QString second = modeValue(nibble(modes, 1), param(com, 3));
 		QString loop;
-		switch (parameter(com, 0))
+		switch (param(com, 0))
 		{
 		case 0:
 			return Stringizer::tr("Loop");
@@ -807,27 +807,27 @@ namespace StringizerParts
 			loop = Stringizer::tr("Count Down") + " " + first + ".." + second;
 			break;
 		case 4:
-			loop = Stringizer::tr("While") + " " + first + " " + comparison(modeOf(modes, 2)) + " " + second;
+			loop = Stringizer::tr("While") + " " + first + " " + comparison(nibble(modes, 2)) + " " + second;
 			break;
 		case 5:
-			loop = Stringizer::tr("Do While") + " " + first + " " + comparison(modeOf(modes, 2)) + " " + second;
+			loop = Stringizer::tr("Do While") + " " + first + " " + comparison(nibble(modes, 2)) + " " + second;
 			break;
 		case 6: {
 			// the values from p5, their modes 4 by word in the words from p2
 			QStringList values;
-			const int count = parameter(com, 3);
+			const int count = param(com, 3);
 			int words = 0;
 			for (int i = 0; i < count && i < 64; ++i) {
 				if (i % 4 == 0) {
-					words = parameter(com, static_cast<size_t>(parameter(com, 2) + i));
+					words = param(com, static_cast<size_t>(param(com, 2) + i));
 				}
-				values << modeValue(modeOf(words, i % 4), parameter(com, static_cast<size_t>(5 + i)));
+				values << modeValue(nibble(words, i % 4), param(com, static_cast<size_t>(5 + i)));
 			}
 			loop = Stringizer::tr("For Each") + " [" + values.join(", ") + "]";
 			break;
 		}
 		case 7:
-			loop = Stringizer::tr("For Each") + " " + Stringizer::tr("%1 Variables from %2").arg(second, variable(parameter(com, 2)));
+			loop = Stringizer::tr("For Each") + " " + Stringizer::tr("%1 Variables from %2").arg(second, variable(param(com, 2)));
 			break;
 		case 8:
 			loop = Stringizer::tr("For Each") + " " + Stringizer::tr("Map Event");
@@ -836,8 +836,8 @@ namespace StringizerParts
 			loop = Stringizer::tr("Unknown");
 			break;
 		}
-		if (parameter(com, 4) > 0) {
-			loop += ", " + Stringizer::tr("Index in %1").arg(variable(parameter(com, 4)));
+		if (param(com, 4) > 0) {
+			loop += ", " + Stringizer::tr("Index in %1").arg(variable(param(com, 4)));
 		}
 		return Stringizer::tr("Loop") + ": " + loop;
 	}
@@ -845,9 +845,9 @@ namespace StringizerParts
 	// Maniac Patch: Continue, and the loops around it left (p1)
 	QString stringizeBreakLoop(const lcf::rpg::EventCommand& com)
 	{
-		QString text = parameter(com, 0) == 1 ? Stringizer::tr("Continue Loop") : Stringizer::tr("Break Loop");
-		if (parameter(com, 1) > 0) {
-			text += ": " + Stringizer::tr("Level %1").arg(parameter(com, 1) + 1);
+		QString text = param(com, 0) == 1 ? Stringizer::tr("Continue Loop") : Stringizer::tr("Break Loop");
+		if (param(com, 1) > 0) {
+			text += ": " + Stringizer::tr("Level %1").arg(param(com, 1) + 1);
 		}
 		return text;
 	}
@@ -855,7 +855,7 @@ namespace StringizerParts
 	// Maniac Patch: the self values of the event reset (bits of p0)
 	QString stringizeEndEventProcessing(const lcf::rpg::EventCommand& com)
 	{
-		const int reset = parameter(com, 0);
+		const int reset = param(com, 0);
 		QStringList values;
 		if (reset & 1) values << Stringizer::tr("Self Variables");
 		if (reset & 2) values << Stringizer::tr("Self Strings");
@@ -871,7 +871,7 @@ namespace StringizerParts
 		if (com.parameters.size() < 3) {
 			return Stringizer::tr("Erase Event");
 		}
-		const int mode = modeOf(com.parameters[0], 1);
+		const int mode = nibble(com.parameters[0], 1);
 		const int id = com.parameters[2];
 		const QString event = mode ? Stringizer::tr("Event") + " " + modeValue(mode, id)
 			: id == 0 ? Stringizer::tr("This Event") : characterName(id);
@@ -885,16 +885,16 @@ namespace StringizerParts
 			QT_TRANSLATE_NOOP("Stringizer", "Party Menu"), QT_TRANSLATE_NOOP("Stringizer", "Screen Mode"),
 			QT_TRANSLATE_NOOP("Stringizer", "Media Options"), QT_TRANSLATE_NOOP("Stringizer", "Debug Menu"),
 			QT_TRANSLATE_NOOP("Stringizer", "License"), QT_TRANSLATE_NOOP("Stringizer", "Reset")};
-		const int function = parameter(com, 0);
+		const int function = param(com, 0);
 		if (function <= 0) {
 			return Stringizer::tr("Open Save Menu");
 		}
 		QString result = Stringizer::tr("Call System Functions") + ": "
 			+ (function < 8 ? Stringizer::tr(functions[function]) : QString::number(function));
 		if (function == 3) {
-			const int mode = parameter(com, 1);
+			const int mode = param(com, 1);
 			result += ", " + (mode == 1 ? Stringizer::tr("Window") : mode == 2 ? Stringizer::tr("Full Screen") : Stringizer::tr("Toggle"));
-		} else if (function == 5 && parameter(com, 1)) {
+		} else if (function == 5 && param(com, 1)) {
 			result += ", " + Stringizer::tr("Paused");
 		}
 		return result;
@@ -913,7 +913,7 @@ namespace StringizerParts
 			case 1: target = Stringizer::tr("All Monsters"); break;
 			case 2: {
 				// Maniac Patch: the monster's mode in p3
-				const int mode = modeOf(parameter(com, 3), 0);
+				const int mode = nibble(param(com, 3), 0);
 				target = Stringizer::tr("Monster %1").arg(valueOr(mode, com.parameters[1], QString::number(com.parameters[1] + 1)));
 				break;
 			}
@@ -927,42 +927,42 @@ namespace StringizerParts
 	QString stringizeEnableCombo(const lcf::rpg::EventCommand& com)
 	{
 		// Maniac Patch: the modes of the hero, the command and the times in p3
-		const int modes = parameter(com, 3);
+		const int modes = param(com, 3);
 		return Stringizer::tr("Enable Combo") + ": "
-			+ valueOr(modeOf(modes, 0), com.parameters[0], Stringizer::heroName(com.parameters[0])) + ", "
-			+ valueOr(modeOf(modes, 2), com.parameters[2], QString::number(com.parameters[2])) + "x"
-			+ valueOr(modeOf(modes, 1), com.parameters[1], Stringizer::battleCommandName(com.parameters[1]));
+			+ valueOr(nibble(modes, 0), com.parameters[0], Stringizer::heroName(com.parameters[0])) + ", "
+			+ valueOr(nibble(modes, 2), com.parameters[2], QString::number(com.parameters[2])) + "x"
+			+ valueOr(nibble(modes, 1), com.parameters[1], Stringizer::battleCommandName(com.parameters[1]));
 	}
 
 	QString stringizeChangeMonsterHP(const lcf::rpg::EventCommand& com)
 	{
-		return Stringizer::tr("Change Monster HP") + ": " + monster(parameter(com, 5), com.parameters[0])
+		return Stringizer::tr("Change Monster HP") + ": " + monster(param(com, 5), com.parameters[0])
 			+ ", " + monsterAmount(com)
 			+ (com.parameters.size() > 4 && com.parameters[4] ? " " + Stringizer::tr("(Can Kill)") : QString());
 	}
 
 	QString stringizeChangeMonsterMP(const lcf::rpg::EventCommand& com)
 	{
-		return Stringizer::tr("Change Monster MP") + ": " + monster(parameter(com, 5), com.parameters[0])
+		return Stringizer::tr("Change Monster MP") + ": " + monster(param(com, 5), com.parameters[0])
 			+ ", " + monsterAmount(com);
 	}
 
 	QString stringizeChangeMonsterCondition(const lcf::rpg::EventCommand& com)
 	{
-		const int modes = parameter(com, 3);
-		return Stringizer::tr("Change Monster Condition") + ": " + monster(modeOf(modes, 0), com.parameters[0])
+		const int modes = param(com, 3);
+		return Stringizer::tr("Change Monster Condition") + ": " + monster(nibble(modes, 0), com.parameters[0])
 			+ ", " + (com.parameters[1] ? Stringizer::tr("Remove") : Stringizer::tr("Add")) + " "
-			+ valueOr(modeOf(modes, 1), com.parameters[2], Stringizer::stateName(com.parameters[2]));
+			+ valueOr(nibble(modes, 1), com.parameters[2], Stringizer::stateName(com.parameters[2]));
 	}
 
 	QString stringizeShowHiddenMonster(const lcf::rpg::EventCommand& com)
 	{
-		return Stringizer::tr("Show Hidden Monster") + ": " + monster(parameter(com, 1), com.parameters[0]);
+		return Stringizer::tr("Show Hidden Monster") + ": " + monster(param(com, 1), com.parameters[0]);
 	}
 
 	QString stringizeChangeBattleBG(const lcf::rpg::EventCommand& com)
 	{
-		return Stringizer::tr("Change Battle BG") + ": " + ToQString(com.string);
+		return Stringizer::tr("Change Battle BG") + ": " + fileName(com.string);
 	}
 
 	QString stringizeShowBattleAnimation_B(const lcf::rpg::EventCommand& com)
@@ -972,12 +972,12 @@ namespace StringizerParts
 		// Maniac Patch: the modes of the animation and the target in p5
 		const bool party = com.parameters.size() > 3 && com.parameters[3] != 0;
 		const int target = com.parameters[1];
-		const int modes = parameter(com, 5);
-		const QString name = modeOf(modes, 1) ? (party ? Stringizer::tr("Hero") : Stringizer::tr("Monster")) + " " + valueOr(modeOf(modes, 1), target, {})
+		const int modes = param(com, 5);
+		const QString name = nibble(modes, 1) ? (party ? Stringizer::tr("Hero") : Stringizer::tr("Monster")) + " " + valueOr(nibble(modes, 1), target, {})
 			: target < 0 ? (party ? Stringizer::tr("Entire Party") : Stringizer::tr("All Enemies"))
 			: party ? Stringizer::heroName(target) : Stringizer::tr("Monster %1").arg(target + 1);
 		return Stringizer::tr("Show Battle Animation") + ": "
-			+ valueOr(modeOf(modes, 0), com.parameters[0], Stringizer::animationName(com.parameters[0])) + ", " + name
+			+ valueOr(nibble(modes, 0), com.parameters[0], Stringizer::animationName(com.parameters[0])) + ", " + name
 			+ (com.parameters[2] ? " " + Stringizer::tr("(Wait)") : QString());
 	}
 

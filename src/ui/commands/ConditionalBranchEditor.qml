@@ -228,6 +228,7 @@ ColumnLayout {
                             fieldId: "operandNumber"
                             forType: 1
                             bound: root.type === 1 && root.revision >= 0 && root.session.read("operandType") === 0
+                            Layout.fillWidth: true
                         }
                         RowLayout {
                             spacing: Ez.Metrics.columnSpacing

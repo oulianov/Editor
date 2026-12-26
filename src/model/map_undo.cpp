@@ -17,15 +17,13 @@
 
 #include "map_undo.h"
 
-UndoDraw::UndoDraw(MapDocument::Layer layer, std::vector<short> before, MapDocument *document) :
-	m_layer(layer), m_data(std::move(before)), m_document(document)
+UndoDraw::UndoDraw(MapDocument::Layer layer, const QRect& cells, std::vector<short> before, MapDocument *document) :
+	m_layer(layer), m_cells(cells), m_data(std::move(before)), m_document(document)
 {}
 
 void UndoDraw::swap()
 {
-	std::vector<short> current = m_document->layerData(m_layer);
-	m_document->setLayerData(m_layer, m_data);
-	m_data = std::move(current);
+	m_document->swapTiles(m_layer, m_cells, m_data);
 }
 
 UndoMap::UndoMap(const lcf::rpg::Map &before, const lcf::rpg::MapInfo &info_before, MapDocument *document) :

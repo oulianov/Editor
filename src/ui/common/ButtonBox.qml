@@ -56,6 +56,33 @@ Controls.DialogButtonBox {
     }
 
     /**
+     * The order of the roles from left to right, by buttonLayout (the lists
+     * of QDialogButtonBox's layouts). The box sorts its buttons by role only
+     * some time after they are added: their places do not wait for it, or
+     * they would change places while the window is open
+     */
+    readonly property var roleOrder: {
+        const box = Controls.DialogButtonBox
+        switch (buttonLayout) {
+        case box.MacLayout:
+            return [box.HelpRole, box.ResetRole, box.ApplyRole, box.ActionRole,
+                    box.DestructiveRole, box.RejectRole, box.AcceptRole, box.NoRole, box.YesRole]
+        case box.KdeLayout:
+            return [box.HelpRole, box.ResetRole, box.YesRole, box.NoRole, box.ActionRole,
+                    box.AcceptRole, box.ApplyRole, box.DestructiveRole, box.RejectRole]
+        case box.GnomeLayout:
+            return [box.HelpRole, box.ResetRole, box.ActionRole, box.ApplyRole,
+                    box.DestructiveRole, box.RejectRole, box.AcceptRole, box.NoRole, box.YesRole]
+        case box.AndroidLayout:
+            return [box.HelpRole, box.ResetRole, box.ActionRole, box.ApplyRole,
+                    box.RejectRole, box.NoRole, box.DestructiveRole, box.AcceptRole, box.YesRole]
+        default:
+            return [box.ResetRole, box.YesRole, box.AcceptRole, box.DestructiveRole, box.NoRole,
+                    box.ActionRole, box.RejectRole, box.ApplyRole, box.HelpRole]
+        }
+    }
+
+    /**
      * Return or Enter that the control in focus left (a field once it took
      * its text, a spin box once it took its number, a check box): OK is
      * pressed, as the default button of a desktop dialog. A button shown in
@@ -130,7 +157,7 @@ Controls.DialogButtonBox {
                     continue
                 }
                 const role = button.Controls.DialogButtonBox.buttonRole
-                const entry = { button: button, size: root.buttonSize(button) }
+                const entry = { button: button, rank: root.roleOrder.indexOf(role), size: root.buttonSize(button) }
                 height = Math.max(height, entry.size.height)
                 if (root.leftRoles.includes(role)) {
                     left.push(entry)
@@ -155,7 +182,7 @@ Controls.DialogButtonBox {
         implicitWidth: buttons.width
         implicitHeight: buttons.height
 
-        // in the box's order (the platform's), the left group from the left
+        // in the order of the platform (roleOrder), the left group from the left
         // edge, the right one to the right edge; narrower than they need (a
         // message over a small window): all narrowed alike
         function place() {
@@ -163,7 +190,7 @@ Controls.DialogButtonBox {
             const order = Array.from(root.contentChildren)
             const placeGroup = (group, start) => {
                 let x = start
-                for (const entry of group.slice().sort((a, b) => order.indexOf(a.button) - order.indexOf(b.button))) {
+                for (const entry of group.slice().sort((a, b) => a.rank - b.rank || order.indexOf(a.button) - order.indexOf(b.button))) {
                     const button = entry.button
                     button.width = Math.floor(entry.size.width * scale)
                     button.height = entry.size.height

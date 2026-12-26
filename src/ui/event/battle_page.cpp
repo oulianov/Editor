@@ -17,11 +17,11 @@
 
 #include "battle_page.h"
 #include "command_editing.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "model/project_data.h"
 #include "qmlbinding/database_session.h"
 #include "qmlbinding/project_data_gadget.h"
-#include "ui/picker/pickers.h"
+#include "qmlbinding/pickers.h"
 #include <QQuickItem>
 #include <lcf/rpg/troop.h>
 

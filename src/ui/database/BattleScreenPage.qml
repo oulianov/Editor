@@ -105,6 +105,7 @@ DatabaseEntryPage {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
+            Layout.fillHeight: true
 
             Ez.Section {
                 objectName: "groupCharacter"
@@ -282,6 +283,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupPlacement"
                 title: qsTr("Character Placement")
+                Layout.fillHeight: true
 
                 Ez.RadioGroup {
                     id: placement
@@ -404,6 +406,7 @@ DatabaseEntryPage {
                         jsonData: root.database
                         key: parent.prefix + "type"
                         enabled: parent.valid
+                        Layout.fillWidth: true
                         model: [
                             { text: qsTr("Attack"), value: 0 },
                             { text: qsTr("Skill"), value: 1 },
@@ -422,6 +425,7 @@ DatabaseEntryPage {
         ColumnLayout {
             spacing: Ez.Metrics.sectionSpacing
             Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
 
             Ez.Section {
                 objectName: "groupDeathHandler"
@@ -488,6 +492,7 @@ DatabaseEntryPage {
                             from: 0
                             to: 9999
                             enabled: deathTeleport.checked
+                            Layout.fillWidth: true
                         }
                         Ez.FormLabel {
                             objectName: "labelDeathY"
@@ -501,6 +506,7 @@ DatabaseEntryPage {
                             from: 0
                             to: 9999
                             enabled: deathTeleport.checked
+                            Layout.fillWidth: true
                         }
                         Ez.FormLabel {
                             objectName: "labelDeathFacing"
@@ -512,6 +518,7 @@ DatabaseEntryPage {
                             jsonData: root.database
                             key: root.battle + "death_teleport_face"
                             enabled: deathTeleport.checked
+                            Layout.fillWidth: true
                             model: [
                                 { text: qsTr("Retain Facing"), value: 0 },
                                 { text: qsTr("Up"), value: 1 },
@@ -531,6 +538,7 @@ DatabaseEntryPage {
                 title: qsTr("EasyRPG Player")
                 origin: "player"
                 enabled: !root.battle2k
+                Layout.fillHeight: true
 
                 Ez.Form {
                     // the pictures turn toward the other side as they move and

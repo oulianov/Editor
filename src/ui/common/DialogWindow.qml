@@ -107,11 +107,17 @@ Controls.ApplicationWindow {
     // height (the event window's saved size) replaces them
     property int neededWidth: 0
     property int neededHeight: 0
-    // once laid out: a text that wraps passes through a much larger height
-    // before it has its width
+    property size lastMinimum
+    // once laid out, the same for two frames: a text that wraps passes
+    // through a larger height before it has its width
     onAfterAnimating: {
-        neededWidth = Math.max(neededWidth, minimumWidth)
-        neededHeight = Math.max(neededHeight, minimumHeight)
+        if (lastMinimum.width === minimumWidth && lastMinimum.height === minimumHeight) {
+            neededWidth = Math.max(neededWidth, minimumWidth)
+            neededHeight = Math.max(neededHeight, minimumHeight)
+        } else {
+            lastMinimum = Qt.size(minimumWidth, minimumHeight)
+            update()
+        }
     }
     width: Math.max(minimumWidth, preferredWidth, neededWidth)
     height: Math.max(minimumHeight, preferredHeight, neededHeight)

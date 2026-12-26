@@ -469,6 +469,7 @@ DatabaseEntryPage {
                         /** What is shown more than the data (patterns are numbered from 1) */
                         property int offset: 0
                         enabled: canvas.cellEditable
+                        Layout.fillWidth: true
                         Binding on value {
                             value: canvas.revision >= 0 ? canvas.cellValue(celField.field) + celField.offset : 0
                             restoreMode: Binding.RestoreNone
@@ -502,6 +503,7 @@ DatabaseEntryPage {
                             objectName: "pushDeleteCel"
                             text: qsTr("Delete")
                             enabled: canvas.cellEditable
+                            Layout.fillWidth: true
                             onClicked: canvas.deleteCell()
                         }
                         Ez.FormLabel { text: qsTr("Pattern") }

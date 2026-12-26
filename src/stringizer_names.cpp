@@ -17,6 +17,7 @@
 
 #include "stringizer_p.h"
 #include "common/dbstring.h"
+#include "common/filefinder.h"
 #include "core.h"
 #include "model/game_setup.h"
 #include "model/maniac_expression.h"
@@ -120,6 +121,11 @@ namespace StringizerParts
 		default:
 			return "?";
 		}
+	}
+
+	QString fileName(const lcf::DBString& name)
+	{
+		return FileFinder::ShownName(ToQString(name));
 	}
 
 	QString maniacString(int mode, int value, const QString& text)
@@ -437,9 +443,9 @@ QString Stringizer::moveCommand(const lcf::rpg::MoveCommand& move)
 		case Code::switch_off:
 			return text + QString(": [%1: %2]").arg(Stringizer::idNumber(move.parameter_a)).arg(switchName(move.parameter_a));
 		case Code::change_graphic:
-			return text + QString(": %1, %2").arg(ToQString(move.parameter_string)).arg(move.parameter_a + 1);
+			return text + QString(": %1, %2").arg(StringizerParts::fileName(move.parameter_string)).arg(move.parameter_a + 1);
 		case Code::play_sound_effect:
-			return text + ": " + ToQString(move.parameter_string);
+			return text + ": " + StringizerParts::fileName(move.parameter_string);
 		default:
 			return text;
 	}

@@ -82,6 +82,11 @@ namespace QmlHost {
 	/** The windows it opened that are shown, the last opened last */
 	QList<QQuickWindow*> windows();
 
+	/** Deletes every window it opened that is still there, the last opened
+	 *  first: before the QML engine goes (the Editor quits), whose
+	 *  singletons the windows still read */
+	void deleteAll();
+
 	/**
 	 * The window of the QML interface the user works in, nullptr when it
 	 * is not one: the modal window, else the active one (with keyboard

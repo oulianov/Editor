@@ -55,6 +55,7 @@ Ez.Section {
 
     GridLayout {
         columns: root.columns
+        uniformCellWidths: true
         rowSpacing: Ez.Metrics.rowSpacing
         columnSpacing: Ez.Metrics.columnSpacing
         Layout.fillWidth: true

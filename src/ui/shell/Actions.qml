@@ -26,9 +26,6 @@ Item {
     readonly property Ez.ActionCatalog catalog: shell ? shell.actions : null
     /** The Editor's icons (resources/icons) for the colors shown, light or dark */
     property string iconFolder: "qrc:/bright/"
-    /** Changes with the states and the language of the catalog: the
-     *  bindings that read it follow */
-    property int revision: 0
     /** The hint of the action hovered, for the status bar */
     property string hint
 
@@ -43,32 +40,50 @@ Item {
     visible: false
     Component.onCompleted: {
         const actions = {}
-        for (const child of data) {
-            if (child instanceof Controls.Action) {
-                actions[child.objectName] = child
-            }
+        for (let i = 0; i < made.count; i++) {
+            const action = made.objectAt(i)
+            actions[action.name] = action
+            // what changed while they were made
+            action.revision++
         }
         byName = actions
     }
 
     Connections {
         target: root.catalog
-        function onStateChanged() {
-            root.revision++
+        function onStateChanged(name) {
+            const action = root.byName[name]
+            if (action) {
+                action.revision++
+            }
         }
         function onRetranslated() {
-            root.revision++
+            for (const action of Object.values(root.byName)) {
+                action.revision++
+            }
         }
+    }
+
+    // One per action of the catalog, in its order (the order of the menus)
+    Instantiator {
+        id: made
+
+        model: root.catalog ? root.catalog.names() : []
+        delegate: CatalogAction {}
     }
 
     /** An action of the catalog, by its name */
     component CatalogAction: Controls.Action {
         id: action
 
-        required property string name
+        required property string modelData
+        readonly property string name: action.modelData
+        /** Changes with its state and the language of the catalog: the
+         *  bindings that read it follow */
+        property int revision: 0
         // revision >= 0: read again when the catalog changes
-        readonly property string toolTip: root.revision >= 0 ? root.catalog.toolTip(action.name) : ""
-        readonly property string statusTip: root.revision >= 0 ? root.catalog.statusTip(action.name) : ""
+        readonly property string toolTip: action.revision >= 0 ? root.catalog.toolTip(action.name) : ""
+        readonly property string statusTip: action.revision >= 0 ? root.catalog.statusTip(action.name) : ""
         readonly property bool shown: root.catalog.isVisible(action.name)
         readonly property var keys: root.catalog.shortcutTexts(action.name)
         /** Its keys work in the whole window, not only in the map tree */
@@ -78,17 +93,17 @@ Item {
         readonly property string iconName: root.catalog.iconName(action.name)
 
         objectName: action.name
-        text: root.revision >= 0 ? root.catalog.text(action.name) : ""
+        text: action.revision >= 0 ? root.catalog.text(action.name) : ""
         icon.source: action.iconName === "" ? "" : root.iconFolder + action.iconName
         checkable: root.catalog.isCheckable(action.name)
-        checked: root.revision >= 0 && root.catalog.isChecked(action.name)
-        enabled: root.revision >= 0 && root.catalog.isEnabled(action.name)
+        checked: action.revision >= 0 && root.catalog.isChecked(action.name)
+        enabled: action.revision >= 0 && root.catalog.isEnabled(action.name)
         // only while the window has the keyboard (not under a window of its own)
         shortcut: action.windowKeys && action.keys.length > 0 && root.shell.windowFocused ? action.keys[0] : ""
         onTriggered: {
             root.shell.trigger(action.name, action.checked)
             // the catalog's state again (a click on the layer checked unchecked it)
-            root.revision++
+            action.revision++
         }
     }
 
@@ -112,65 +127,4 @@ Item {
             onActivated: modelData.action.trigger()
         }
     }
-
-    // In the order of the catalog (the order of the menus)
-    CatalogAction { name: "actionProjectOpen" }
-    CatalogAction { name: "actionProjectNew" }
-    CatalogAction { name: "actionProjectClose" }
-    CatalogAction { name: "actionGameDiskCreate" }
-    CatalogAction { name: "actionQuit" }
-    CatalogAction { name: "actionMapSave" }
-    CatalogAction { name: "actionMapRevert" }
-    CatalogAction { name: "actionLayerLower" }
-    CatalogAction { name: "actionLayerUpper" }
-    CatalogAction { name: "actionLayerEvents" }
-    CatalogAction { name: "actionZoom100" }
-    CatalogAction { name: "actionZoomIn" }
-    CatalogAction { name: "actionZoomOut" }
-    CatalogAction { name: "actionDatabase" }
-    CatalogAction { name: "actionResourceManager" }
-    CatalogAction { name: "actionJukebox" }
-    CatalogAction { name: "actionSearch" }
-    CatalogAction { name: "actionPlayTest" }
-    CatalogAction { name: "actionFullScreenToggle" }
-    CatalogAction { name: "actionTitleBackgroundToggle" }
-    CatalogAction { name: "actionContents" }
-    CatalogAction { name: "actionAbout" }
-    CatalogAction { name: "actionCheckUpdates" }
-    CatalogAction { name: "actionScriptEditor" }
-    CatalogAction { name: "actionPaletteToggle" }
-    CatalogAction { name: "actionMapTreeToggle" }
-    CatalogAction { name: "actionUndo" }
-    CatalogAction { name: "actionRedo" }
-    CatalogAction { name: "actionMapSaveAll" }
-    CatalogAction { name: "actionProjectSettings" }
-    CatalogAction { name: "actionProjectOpenFolder" }
-    CatalogAction { name: "actionProjectConvert2003" }
-    CatalogAction { name: "actionProjectManiacCheck" }
-    CatalogAction { name: "actionSettings" }
-    CatalogAction { name: "actionDrawSelect" }
-    CatalogAction { name: "actionZoom" }
-    CatalogAction { name: "actionDrawPen" }
-    CatalogAction { name: "actionDrawRectangle" }
-    CatalogAction { name: "actionDrawCircle" }
-    CatalogAction { name: "actionDrawFill" }
-    CatalogAction { name: "actionProjectImport" }
-    CatalogAction { name: "actionMapProperties" }
-    CatalogAction { name: "actionMapNew" }
-    CatalogAction { name: "actionMapCopy" }
-    CatalogAction { name: "actionMapPaste" }
-    CatalogAction { name: "actionMapDelete" }
-    CatalogAction { name: "actionAreaNew" }
-    CatalogAction { name: "actionAreaProperties" }
-    CatalogAction { name: "actionAreaDelete" }
-    CatalogAction { name: "actionMapGenerateDungeon" }
-    CatalogAction { name: "actionMapShift" }
-    CatalogAction { name: "actionMapOpenStart" }
-    CatalogAction { name: "actionMapGoTo" }
-    CatalogAction { name: "actionPlayTestOptions" }
-    CatalogAction { name: "actionZoom1_1" }
-    CatalogAction { name: "actionZoom3_4" }
-    CatalogAction { name: "actionZoom1_2" }
-    CatalogAction { name: "actionZoom1_4" }
-    CatalogAction { name: "actionZoom1_8" }
 }

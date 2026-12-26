@@ -57,15 +57,15 @@ namespace StringizerParts
 		QString area(int modes, int first, const lcf::rpg::EventCommand& com, int index)
 		{
 			const Parameters p{com};
-			return "(" + modeValue(modeOf(modes, first), p(index)) + "," + modeValue(modeOf(modes, first + 1), p(index + 1))
-				+ ") " + modeValue(modeOf(modes, first + 2), p(index + 2)) + "x" + modeValue(modeOf(modes, first + 3), p(index + 3));
+			return "(" + modeValue(nibble(modes, first), p(index)) + "," + modeValue(nibble(modes, first + 1), p(index + 1))
+				+ ") " + modeValue(nibble(modes, first + 2), p(index + 2)) + "x" + modeValue(nibble(modes, first + 3), p(index + 3));
 		}
 
 		/** Script: the targets of the values returned (parameter 4: their count, then a kind and a number each) */
 		QString scriptTargets(const lcf::rpg::EventCommand& com)
 		{
 			const int size = static_cast<int>(com.parameters.size());
-			const int count = parameter(com, 4);
+			const int count = param(com, 4);
 			QStringList targets;
 			for (int i = 0; i < count && 6 + 2 * i < size; ++i) {
 				const int id = com.parameters[6 + 2 * i];
@@ -91,7 +91,7 @@ namespace StringizerParts
 		switch (static_cast<C>(com.code))
 		{
 		case C::Maniac_GetSaveInfo: {
-			QString result = Stringizer::tr("Get Save Info") + ": " + Stringizer::tr("Slot") + " " + modeValue(modeOf(p(0), 0), p(1)) + ", "
+			QString result = Stringizer::tr("Get Save Info") + ": " + Stringizer::tr("Slot") + " " + modeValue(nibble(p(0), 0), p(1)) + ", "
 				+ Stringizer::tr("Date") + " " + variable(p(2)) + ", " + Stringizer::tr("Time") + " " + variable(p(3)) + ", "
 				+ Stringizer::tr("Level") + " " + variable(p(4)) + ", " + Stringizer::tr("HP") + " " + variable(p(5));
 			if (p(0) & 16) {
@@ -120,22 +120,22 @@ namespace StringizerParts
 			return Stringizer::tr("Get Mouse Position") + ": " + variable(p(0)) + ", " + variable(p(1))
 				+ (p(3) ? ", " + Stringizer::tr("Ignoring the window ratio") : QString());
 		case C::Maniac_SetMousePosition:
-			return Stringizer::tr("Set Mouse Position") + ": (" + modeValue(modeOf(p(0), 0), p(1)) + ","
-				+ modeValue(modeOf(p(0), 0), p(2)) + ")" + (p(3) ? ", " + Stringizer::tr("Ignoring the window ratio") : QString());
+			return Stringizer::tr("Set Mouse Position") + ": (" + modeValue(nibble(p(0), 0), p(1)) + ","
+				+ modeValue(nibble(p(0), 0), p(2)) + ")" + (p(3) ? ", " + Stringizer::tr("Ignoring the window ratio") : QString());
 		case C::Maniac_ShowStringPicture: {
 			// "\x01text\x01system\x01font": the separators are the modes of the parts plus one
 			const int mode = text.isEmpty() ? 0 : text[0].unicode() - 1;
 			const QString shown = mode == 0 ? text.mid(1).section(QChar(1), 0, 0).section(QChar(2), 0, 0).section(QChar(3), 0, 0) : QString();
-			return Stringizer::tr("Show String Picture") + ": " + modeValue(modeOf(p(0), 0), p(1)) + ", "
-				+ maniacString(mode, p(22), shown) + ", (" + modeValue(modeOf(p(0), 1), p(2)) + ","
-				+ modeValue(modeOf(p(0), 1), p(3)) + ")";
+			return Stringizer::tr("Show String Picture") + ": " + modeValue(nibble(p(0), 0), p(1)) + ", "
+				+ maniacString(mode, p(22), shown) + ", (" + modeValue(nibble(p(0), 1), p(2)) + ","
+				+ modeValue(nibble(p(0), 1), p(3)) + ")";
 		}
 		case C::Maniac_GetPictureInfo: {
 			const QStringList infos = {Stringizer::tr("Position and original size"), Stringizer::tr("Current position and size"),
 				Stringizer::tr("Target position and size"), Stringizer::tr("Pixels")};
-			QString result = Stringizer::tr("Get Picture Info") + ": " + modeValue(modeOf(p(0), 0), p(3)) + ", " + choiceName(infos, p(1));
+			QString result = Stringizer::tr("Get Picture Info") + ": " + modeValue(nibble(p(0), 0), p(3)) + ", " + choiceName(infos, p(1));
 			if (p(1) == 3) {
-				return result + ", " + area(p(0), 1, com, 4) + ", " + maniacVariable(modeOf(p(0), 5), p(8));
+				return result + ", " + area(p(0), 1, com, 4) + ", " + maniacVariable(nibble(p(0), 5), p(8));
 			}
 			return result + ", " + variable(p(4)) + ", " + variable(p(5)) + ", " + variable(p(6)) + ", " + variable(p(7));
 		}
@@ -174,16 +174,16 @@ namespace StringizerParts
 				Stringizer::tr("Dereference"), Stringizer::tr("Sort ascending"), Stringizer::tr("Sort descending"), Stringizer::tr("Shuffle"),
 				Stringizer::tr("Fill"), Stringizer::tr("Reverse"), Stringizer::tr("Copy from")};
 			QString result = Stringizer::tr("Control Variable Array") + ": " + choiceName(operations, p(0)) + ", "
-				+ maniacVariable(modeOf(p(1), 0), p(2)) + " x" + modeValue(modeOf(p(1), 1), p(3));
+				+ maniacVariable(nibble(p(1), 0), p(2)) + " x" + modeValue(nibble(p(1), 1), p(3));
 			if (p(0) == 5) {
-				result += ", " + Stringizer::tr("from") + " " + modeValue(modeOf(p(1), 2), p(4));
+				result += ", " + Stringizer::tr("from") + " " + modeValue(nibble(p(1), 2), p(4));
 			} else if (p(0) == 20) {
-				result += ", " + modeValue(modeOf(p(1), 2), p(4));
+				result += ", " + modeValue(nibble(p(1), 2), p(4));
 			} else if (p(0) >= 17 && p(0) <= 19) {
 				// B in step with A
-				result += ", " + Stringizer::tr("with") + " " + maniacVariable(modeOf(p(1), 2), p(4));
+				result += ", " + Stringizer::tr("with") + " " + maniacVariable(nibble(p(1), 2), p(4));
 			} else if (p(0) < 2 || (p(0) > 5 && p(0) != 21)) {
-				result += ", " + maniacVariable(modeOf(p(1), 2), p(4));
+				result += ", " + maniacVariable(nibble(p(1), 2), p(4));
 			}
 			return result;
 		}
@@ -199,8 +199,8 @@ namespace StringizerParts
 		}
 		case C::Maniac_RewriteMap:
 			return Stringizer::tr("Rewrite Map") + ": " + (p(2) ? Stringizer::tr("Upper layer") : Stringizer::tr("Lower layer")) + ", "
-				+ (p(1) ? Stringizer::tr("Tiles from") + " " + maniacVariable(modeOf(p(0), 0), p(3))
-					: Stringizer::tr("Tile") + " " + modeValue(modeOf(p(0), 0), p(3)))
+				+ (p(1) ? Stringizer::tr("Tiles from") + " " + maniacVariable(nibble(p(0), 0), p(3))
+					: Stringizer::tr("Tile") + " " + modeValue(nibble(p(0), 0), p(3)))
 				+ ", " + area(p(0), 1, com, 4) + (p(8) ? ", " + Stringizer::tr("No autotile update") : QString());
 		case C::Maniac_ControlGlobalSave: {
 			const QStringList operations = {Stringizer::tr("Open"), Stringizer::tr("Close"), Stringizer::tr("Save"), Stringizer::tr("Save and close"),
@@ -208,14 +208,14 @@ namespace StringizerParts
 			const QStringList types = {Stringizer::tr("Switches"), Stringizer::tr("Variables"), Stringizer::tr("Strings")};
 			QString result = Stringizer::tr("Control Global Save") + ": " + choiceName(operations, p(0));
 			if (p(0) == 4 || p(0) == 5) {
-				result += ", " + choiceName(types, p(2)) + " " + modeValue(modeOf(p(1), 0), p(3))
-					+ ", " + Stringizer::tr("Global") + " " + modeValue(modeOf(p(1), 1), p(4)) + ", x" + modeValue(modeOf(p(1), 2), p(5));
+				result += ", " + choiceName(types, p(2)) + " " + modeValue(nibble(p(1), 0), p(3))
+					+ ", " + Stringizer::tr("Global") + " " + modeValue(nibble(p(1), 1), p(4)) + ", x" + modeValue(nibble(p(1), 2), p(5));
 			}
 			return result;
 		}
 		case C::Maniac_ChangePictureId: {
-			const QString pictures = modeValue(modeOf(p(1), 0), p(2)) + " x" + modeValue(modeOf(p(1), 1), p(3));
-			const QString target = modeValue(modeOf(p(1), 2), p(4));
+			const QString pictures = modeValue(nibble(p(1), 0), p(2)) + " x" + modeValue(nibble(p(1), 1), p(3));
+			const QString target = modeValue(nibble(p(1), 2), p(4));
 			QString result = Stringizer::tr("Change Picture ID") + ": ";
 			switch (p(0))
 			{
@@ -235,7 +235,7 @@ namespace StringizerParts
 			case 0:
 				return result + (p(0) ? modeValue(p(0), p(2)) : p(2) ? Stringizer::tr("Keep running") : Stringizer::tr("Pause"));
 			case 1: {
-				result += modeValue(modeOf(p(0), 0), p(2)) + " " + Stringizer::tr("FPS");
+				result += modeValue(nibble(p(0), 0), p(2)) + " " + Stringizer::tr("FPS");
 				if ((p(3) & 3) == 1) {
 					result += ", " + Stringizer::tr("Test play off");
 				} else if ((p(3) & 3) == 2) {
@@ -255,26 +255,26 @@ namespace StringizerParts
 				return result + choiceName(origins, p(2));
 			}
 			case 7:
-				return result + modeValue(modeOf(p(0), 0), p(2)) + "x" + modeValue(modeOf(p(0), 1), p(3));
+				return result + modeValue(nibble(p(0), 0), p(2)) + "x" + modeValue(nibble(p(0), 1), p(3));
 			default:
-				return result + modeValue(modeOf(p(0), 0), p(2));
+				return result + modeValue(nibble(p(0), 0), p(2));
 			}
 		}
 		case C::Maniac_CallCommand: {
 			// a constant: the command it calls by its name
 			QString result = Stringizer::tr("Call Command") + ": "
-				+ (modeOf(p(0), 0) == 0 ? CallCommand::codeText(p(1)) : modeValue(modeOf(p(0), 0), p(1)))
-				+ (modeOf(p(0), 3) != 0 || !text.isEmpty() ? ", " + maniacString(modeOf(p(0), 3), p(4), text) : QString());
-			switch (modeOf(p(0), 1))
+				+ (nibble(p(0), 0) == 0 ? CallCommand::codeText(p(1)) : modeValue(nibble(p(0), 0), p(1)))
+				+ (nibble(p(0), 3) != 0 || !text.isEmpty() ? ", " + maniacString(nibble(p(0), 3), p(4), text) : QString());
+			switch (nibble(p(0), 1))
 			{
 			case 0:
 			case 1:
-				return result + ", " + maniacVariable(modeOf(p(0), 1), p(2)) + " x" + modeValue(modeOf(p(0), 2), p(3));
+				return result + ", " + maniacVariable(nibble(p(0), 1), p(2)) + " x" + modeValue(nibble(p(0), 2), p(3));
 			case 3: {
 				// the values from parameter 5, the modes of four of them in each parameter from the one in parameter 2
 				QStringList values;
 				for (int i = 0; i < p(3) && 5 + i < static_cast<int>(com.parameters.size()); ++i) {
-					values << modeValue(modeOf(p(p(2) + i / 4), i % 4), p(5 + i));
+					values << modeValue(nibble(p(p(2) + i / 4), i % 4), p(5 + i));
 				}
 				return result + ", [" + values.join(", ") + "]";
 			}
@@ -319,9 +319,9 @@ namespace StringizerParts
 					Stringizer::tr("Replacement (regular expression)")};
 				result += ", " + choiceName(functions, function);
 				if (function == 0) {
-					result += " " + maniacString(modeOf(p(0), 1), p(4), text);
+					result += " " + maniacString(nibble(p(0), 1), p(4), text);
 				} else if (function == 1) {
-					result += " " + modeValue(modeOf(p(0), 1), p(4));
+					result += " " + modeValue(nibble(p(0), 1), p(4));
 				}
 			} else if (operation == 2 || operation == 3) {
 				result += ", " + variable(p(4));
@@ -339,33 +339,33 @@ namespace StringizerParts
 				+ area(p(0), 0, com, 3) + ", " + variable(p(7));
 			case 3: return result + ", " + area(p(0), 0, com, 3) + ", " + variable(p(7))
 				+ (p(2) & 1 ? ", " + Stringizer::tr("Ignore alpha") : QString());
-			case 4: return result + ", " + Stringizer::tr("Levels up") + " " + modeValue(modeOf(p(0), 2), p(4)) + ", " + variable(p(2));
+			case 4: return result + ", " + Stringizer::tr("Levels up") + " " + modeValue(nibble(p(0), 2), p(4)) + ", " + variable(p(2));
 			case 6:
 				if (p(4) == 1) {
 					return result + " " + Stringizer::tr("Message") + ", " + stringVariable(p(2)) + ", " + variable(p(3));
 				}
 				[[fallthrough]];
-			case 7: return result + " " + (p(4) == 1 ? Stringizer::tr("Event") : Stringizer::tr("Hero")) + " " + modeValue(modeOf(p(0), 0), p(5))
+			case 7: return result + " " + (p(4) == 1 ? Stringizer::tr("Event") : Stringizer::tr("Hero")) + " " + modeValue(nibble(p(0), 0), p(5))
 				+ (p(6) ? " " + Stringizer::tr("(Current)") : QString()) + ", " + stringVariable(p(2)) + ", " + variable(p(3));
 			case 10: return result + ", " + stringVariable(p(2)) + ", " + variable(p(3));
 			default: return result + ", " + variable(p(2));
 			}
 		}
 		case C::Maniac_EditPicture:
-			return Stringizer::tr("Edit Picture") + ": " + modeValue(modeOf(p(0), 0), p(1)) + ", " + area(p(0), 1, com, 2)
-				+ ", " + maniacVariable(modeOf(p(0), 5), p(6)) + (p(7) & 1 ? ", " + Stringizer::tr("Opaque") : QString())
+			return Stringizer::tr("Edit Picture") + ": " + modeValue(nibble(p(0), 0), p(1)) + ", " + area(p(0), 1, com, 2)
+				+ ", " + maniacVariable(nibble(p(0), 5), p(6)) + (p(7) & 1 ? ", " + Stringizer::tr("Opaque") : QString())
 				+ (p(7) & 2 ? ", " + Stringizer::tr("Skip transparent pixels") : QString());
 		case C::Maniac_WritePicture:
-			return Stringizer::tr("Write Picture") + ": " + (p(1) == 1 ? Stringizer::tr("Picture") + " " + modeValue(modeOf(p(0), 0), p(2)) : Stringizer::tr("Screen"))
-				+ ", " + maniacString(modeOf(p(0), 1), p(3), text)
+			return Stringizer::tr("Write Picture") + ": " + (p(1) == 1 ? Stringizer::tr("Picture") + " " + modeValue(nibble(p(0), 0), p(2)) : Stringizer::tr("Screen"))
+				+ ", " + maniacString(nibble(p(0), 1), p(3), fileName(com.string))
 				+ (p(1) == 1 && (p(4) & 1) ? ", " + Stringizer::tr("With the effects") : QString())
 				+ (p(1) == 1 && (p(4) & 2) ? ", " + Stringizer::tr("Opaque") : QString());
 		case C::Maniac_AddMoveRoute: {
 			const int modes = p(0);
-			auto value = [&](int slot, int index) { return modeValue(modeOf(modes, slot), p(index)); };
-			const QString file = maniacString(modeOf(modes, 4), p(5), text);
+			auto value = [&](int slot, int index) { return modeValue(nibble(modes, slot), p(index)); };
+			const QString file = maniacString(nibble(modes, 4), p(5), fileName(com.string));
 			QString result = Stringizer::tr("Add Move Route") + ": ";
-			if (modeOf(modes, 0) != 0) {
+			if (nibble(modes, 0) != 0) {
 				// the action in a variable, its values as they are
 				return result + Stringizer::tr("Action") + " " + value(0, 1) + ", " + value(1, 2) + ", " + value(2, 3) + ", " + value(3, 4)
 					+ ", " + file;
@@ -373,11 +373,11 @@ namespace StringizerParts
 			switch (p(1))
 			{
 			case 0:
-				result += modeOf(modes, 1) != 0 ? Stringizer::tr("Move") + " " + value(1, 2)
+				result += nibble(modes, 1) != 0 ? Stringizer::tr("Move") + " " + value(1, 2)
 					: p(2) >= 0 && p(2) <= 11 ? Stringizer::moveCommand(p(2)) : Stringizer::tr("Unknown");
 				return result + " x" + value(2, 3);
 			case 1:
-				return result + (modeOf(modes, 1) != 0 ? Stringizer::tr("Face") + " " + value(1, 2)
+				return result + (nibble(modes, 1) != 0 ? Stringizer::tr("Face") + " " + value(1, 2)
 					: p(2) >= 0 && p(2) <= 10 ? Stringizer::moveCommand(12 + p(2)) : Stringizer::tr("Unknown"));
 			case 2:
 				return result + Stringizer::tr("Wait");
@@ -394,7 +394,7 @@ namespace StringizerParts
 			}
 			case 6:
 				// S[x] or S[V[x]]
-				return result + Stringizer::tr("Switch") + " " + modeValue(modeOf(modes, 1) + 3, p(2)) + " = " + value(2, 3);
+				return result + Stringizer::tr("Switch") + " " + modeValue(nibble(modes, 1) + 3, p(2)) + " = " + value(2, 3);
 			case 7:
 				return result + Stringizer::tr("Change Graphic") + " " + file + ", " + value(1, 2);
 			case 8:
@@ -404,15 +404,15 @@ namespace StringizerParts
 			}
 		}
 		case C::Maniac_EditTile: {
-			QString result = Stringizer::tr("Edit Tile") + ": " + modeValue(modeOf(p(0), 0), p(1)) + ", " + area(p(0), 1, com, 2) + ", "
-				+ (p(8) ? Stringizer::tr("Tiles from") + " " + maniacVariable(modeOf(p(0), 5), p(6))
-					: Stringizer::tr("Tile") + " " + modeValue(modeOf(p(0), 5), p(6)))
+			QString result = Stringizer::tr("Edit Tile") + ": " + modeValue(nibble(p(0), 0), p(1)) + ", " + area(p(0), 1, com, 2) + ", "
+				+ (p(8) ? Stringizer::tr("Tiles from") + " " + maniacVariable(nibble(p(0), 5), p(6))
+					: Stringizer::tr("Tile") + " " + modeValue(nibble(p(0), 5), p(6)))
 				+ ", " + (p(9) ? Stringizer::tr("Upper layer") : Stringizer::tr("Lower layer"));
-			if (modeOf(p(0), 6) != 0 || p(10) != 0) {
-				result += ", " + Stringizer::tr("Chipset") + " " + modeValue(modeOf(p(0), 6), p(10));
+			if (nibble(p(0), 6) != 0 || p(10) != 0) {
+				result += ", " + Stringizer::tr("Chipset") + " " + modeValue(nibble(p(0), 6), p(10));
 			}
-			if (modeOf(p(0), 7) != 0 || p(11) != -1) {
-				result += ", " + Stringizer::tr("Frame") + " " + modeValue(modeOf(p(0), 7), p(11));
+			if (nibble(p(0), 7) != 0 || p(11) != -1) {
+				result += ", " + Stringizer::tr("Frame") + " " + modeValue(nibble(p(0), 7), p(11));
 			}
 			return result + (p(7) & 1 ? ", " + Stringizer::tr("No autotile") : QString())
 				+ (p(7) & 2 ? ", " + Stringizer::tr("Clear") : QString());
@@ -457,9 +457,9 @@ namespace StringizerParts
 		case C::Maniac_Script_2:
 			return "	" + text;
 		case C::Maniac_Zoom:
-			return Stringizer::tr("Zoom") + ": (" + modeValue(modeOf(p(0), 0), p(1)) + "," + modeValue(modeOf(p(0), 1), p(2)) + "), "
-				+ modeValue(modeOf(p(0), 2), p(3)) + "%, " + modeValue(modeOf(p(0), 3), p(4)) + " " + Stringizer::tr("frames") + ", "
-				+ Stringizer::tr("Layer") + " " + modeValue(modeOf(p(0), 4), p(5)) + (p(6) ? " " + Stringizer::tr("(Wait)") : QString());
+			return Stringizer::tr("Zoom") + ": (" + modeValue(nibble(p(0), 0), p(1)) + "," + modeValue(nibble(p(0), 1), p(2)) + "), "
+				+ modeValue(nibble(p(0), 2), p(3)) + "%, " + modeValue(nibble(p(0), 3), p(4)) + " " + Stringizer::tr("frames") + ", "
+				+ Stringizer::tr("Layer") + " " + modeValue(nibble(p(0), 4), p(5)) + (p(6) ? " " + Stringizer::tr("(Wait)") : QString());
 		case C::Maniac_Console: {
 			QString result = Stringizer::tr("Console") + ": ";
 			QStringList options;
@@ -473,17 +473,17 @@ namespace StringizerParts
 			case 1: return result + Stringizer::tr("Close");
 			case 2:
 				if (p(2) & 4) options << Stringizer::tr("No line break");
-				result += Stringizer::tr("Write") + " " + maniacString(modeOf(p(0), 2), p(3), text);
+				result += Stringizer::tr("Write") + " " + maniacString(nibble(p(0), 2), p(3), text);
 				break;
 			case 3:
-				result += Stringizer::tr("Read") + " " + maniacStringVariable(modeOf(p(0), 2), p(3)) + ", " + Stringizer::tr("Maximum length")
-					+ " " + modeValue(modeOf(p(0), 3), p(4));
+				result += Stringizer::tr("Read") + " " + maniacStringVariable(nibble(p(0), 2), p(3)) + ", " + Stringizer::tr("Maximum length")
+					+ " " + modeValue(nibble(p(0), 3), p(4));
 				break;
 			case 4:
 				result += Stringizer::tr("Text color") + " ";
-				result += p(2) & 8 ? modeValue(modeOf(p(0), 2), p(3)) : Stringizer::tr("Kept");
+				result += p(2) & 8 ? modeValue(nibble(p(0), 2), p(3)) : Stringizer::tr("Kept");
 				result += ", " + Stringizer::tr("Background color") + " ";
-				result += p(2) & 16 ? modeValue(modeOf(p(0), 3), p(4)) : Stringizer::tr("Kept");
+				result += p(2) & 16 ? modeValue(nibble(p(0), 3), p(4)) : Stringizer::tr("Kept");
 				break;
 			default: return result + Stringizer::tr("Unknown");
 			}
@@ -493,16 +493,16 @@ namespace StringizerParts
 			const int modes = p(0);
 			// the owner in the nibble slot, its event and map in the parameters event, event + 1
 			auto owner = [&](int slot, int event) -> QString {
-				switch (modeOf(modes, slot))
+				switch (nibble(modes, slot))
 				{
 				case 0: return Stringizer::tr("Game");
 				case 1:
-					return Stringizer::tr("Common event") + " " + (modeOf(modes, slot + 1) == 0
+					return Stringizer::tr("Common event") + " " + (nibble(modes, slot + 1) == 0
 						? QString("%1:%2").arg(Stringizer::idNumber(p(event))).arg(Stringizer::commonEventName(p(event)))
-						: modeValue(modeOf(modes, slot + 1), p(event)));
+						: modeValue(nibble(modes, slot + 1), p(event)));
 				case 2:
-					return Stringizer::tr("Map event") + " " + modeValue(modeOf(modes, slot + 1), p(event)) + " ("
-						+ Stringizer::tr("Map") + " " + modeValue(modeOf(modes, slot + 2), p(event + 1)) + ")";
+					return Stringizer::tr("Map event") + " " + modeValue(nibble(modes, slot + 1), p(event)) + " ("
+						+ Stringizer::tr("Map") + " " + modeValue(nibble(modes, slot + 2), p(event + 1)) + ")";
 				case 3: return Stringizer::tr("Current event");
 				case 4: return Stringizer::tr("Calling event");
 				default: return Stringizer::tr("Unknown");
@@ -517,7 +517,7 @@ namespace StringizerParts
 				return result + Stringizer::tr("Reset all") + " " + choiceName(datas, data) + ", " + Stringizer::tr("Events") + " " + count;
 			}
 			// the first one: 1 a number, 2 in a variable
-			const QString first = modeOf(modes, 3) == 2 ? variable(p(3)) : QString::number(p(3));
+			const QString first = nibble(modes, 3) == 2 ? variable(p(3)) : QString::number(p(3));
 			result += letter + "[" + first + "] x" + count;
 			if (p(9) == 1) {
 				return result + ", " + Stringizer::tr("Reset");
@@ -525,14 +525,14 @@ namespace StringizerParts
 			if (p(9) != 0) {
 				return result + ", " + Stringizer::tr("Unknown");
 			}
-			switch (modeOf(modes, 7))
+			switch (nibble(modes, 7))
 			{
 			case 0:
 				return result + " = " + (data == 1 ? "\"" + text.section('\n', 0, 0) + "\"" : QString::number(p(6)));
 			case 1:
 			case 2: {
-				const QString from = modeOf(modes, 7) == 1 ? QString::number(p(6)) : variable(p(6));
-				return result + " = " + (modeOf(modes, 4) == 0 ? QString() : owner(4, 4) + " ") + letter + "[" + from + "]"
+				const QString from = nibble(modes, 7) == 1 ? QString::number(p(6)) : variable(p(6));
+				return result + " = " + (nibble(modes, 4) == 0 ? QString() : owner(4, 4) + " ") + letter + "[" + from + "]"
 					+ (p(7) & 0x100 ? " " + Stringizer::tr("(array)") : QString());
 			}
 			default:
@@ -546,8 +546,8 @@ namespace StringizerParts
 				Stringizer::tr("Audio volume")};
 			const QString setting = choiceName(settings, p(2));
 			return Stringizer::tr("Control Media Option") + ": " + (p(1) == 1
-				? Stringizer::tr("Set") + " " + setting + " = " + modeValue(modeOf(p(0), 2), p(3))
-				: Stringizer::tr("Get") + " " + setting + ", " + maniacVariable(modeOf(p(0), 2), p(3)));
+				? Stringizer::tr("Set") + " " + setting + " = " + modeValue(nibble(p(0), 2), p(3))
+				: Stringizer::tr("Get") + " " + setting + ", " + maniacVariable(nibble(p(0), 2), p(3)));
 		}
 		default:
 			return Stringizer::tr("Unknown");

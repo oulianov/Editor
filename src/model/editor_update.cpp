@@ -18,7 +18,7 @@
 #include "editor_update.h"
 #include "common/editor_settings.h"
 #include "common/logging.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>

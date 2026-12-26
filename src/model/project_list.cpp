@@ -17,7 +17,7 @@
 
 #include "project_list.h"
 #include "common/filefinder.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "model/game_profile.h"
 
 #include <QCoreApplication>

@@ -191,7 +191,7 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>Unnarmed animation</source>
+        <source>Unarmed animation</source>
         <translation>素手の戦闘アニメ</translation>
     </message>
     <message>

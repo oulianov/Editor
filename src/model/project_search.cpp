@@ -309,6 +309,8 @@ int ProjectSearch::search()
 			return (code == Move::switch_on || code == Move::switch_off) && switches.contains(move.parameter_a);
 		});
 	};
+	// a file is found by its name as it is shown, or with either separator
+	const QString file_text = FileFinder::ResourceKey(text);
 	Kinds matched;
 	auto matchesCommand = [&](const lcf::rpg::EventCommand& command) {
 		matched.clear();
@@ -319,6 +321,7 @@ int ProjectSearch::search()
 				matched.append(kind);
 			}
 		};
+		bool names_file = false;
 		CommandReferences::forEach(command, maniac, [&](const CommandReferences::Reference& found) {
 			if (found.viaVariable) {
 				// its variable is a reference of its own
@@ -329,6 +332,7 @@ int ProjectSearch::search()
 			case CommandSchema::Kind::Switch: reference(switches, found.value, found.last, Kind::Switch); break;
 			case CommandSchema::Kind::StringId: reference(strings, found.value, found.last, Kind::String); break;
 			case CommandSchema::Kind::Item: reference(items, found.value, found.last, Kind::Item); break;
+			case CommandSchema::Kind::File: names_file = true; break;
 			default: break;
 			}
 		});
@@ -359,8 +363,11 @@ int ProjectSearch::search()
 			break;
 		default: break;
 		}
-		if ((type == AllTypes || type == EventText) && !command.string.empty() && ToQString(command.string).contains(text, Qt::CaseInsensitive)) {
-			matched.append(Kind::Text);
+		if ((type == AllTypes || type == EventText) && !command.string.empty()) {
+			const QString string = ToQString(command.string);
+			if (string.contains(text, Qt::CaseInsensitive) || (names_file && FileFinder::ResourceKey(string).contains(file_text))) {
+				matched.append(Kind::Text);
+			}
 		}
 		return !matched.isEmpty();
 	};

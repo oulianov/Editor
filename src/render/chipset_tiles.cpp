@@ -17,7 +17,9 @@
 
 #include "chipset_tiles.h"
 #include <QBitmap>
+#include <QDateTime>
 #include <QDebug>
+#include <QFileInfo>
 #include <QImage>
 #include <QPainter>
 #include <vector>
@@ -27,6 +29,25 @@
 #include "model/autotile.h"
 #include "model/project.h"
 #include "render/tile_painter.h"
+
+namespace {
+
+// The image tiles are cut from: another date or size, it changed
+struct Source
+{
+	QString path;
+	QDateTime modified;
+	qint64 size = 0;
+	bool operator==(const Source&) const = default;
+};
+
+struct Loaded
+{
+	Source source;
+	std::weak_ptr<const ChipsetTiles> tiles;
+};
+
+}
 
 ChipsetTiles::ChipsetTiles(const lcf::rpg::Chipset& chipset) :
 	m_chipset(chipset)
@@ -490,10 +511,28 @@ std::shared_ptr<const ChipsetTiles> ChipsetTiles::load(const Project& project, c
 	if (chipset.ID == 0)
 		return std::make_shared<const ChipsetTiles>(chipset);
 	const QString chipset_name = ToQString(chipset.chipset_name);
-	const QPixmap image = ImageLoader::Load(project.findFile(CHIPSET, chipset_name, FileFinder::FileType::Image));
+	const QString path = project.findFile(CHIPSET, chipset_name, FileFinder::FileType::Image);
+	const QFileInfo file(path);
+	const Source source{path, path.isEmpty() ? QDateTime() : file.lastModified(), path.isEmpty() ? 0 : file.size()};
+	// on the GUI thread, as the pixmaps of the tiles
+	static std::vector<Loaded> loaded;
+	std::shared_ptr<const ChipsetTiles> found;
+	std::erase_if(loaded, [&](const Loaded& entry) {
+		const auto tiles = entry.tiles.lock();
+		if (!tiles)
+			return true;
+		if (entry.source == source && tiles->tileSize() == tile_size && tiles->chipset() == chipset)
+			found = tiles;
+		return false;
+	});
+	if (found)
+		return found;
+	const QPixmap image = ImageLoader::Load(path);
 	if (!image)
 		qWarning()<<"Chipset"<<chipset_name<<"not found.";
-	return std::make_shared<const ChipsetTiles>(chipset, image, tile_size);
+	found = std::make_shared<const ChipsetTiles>(chipset, image, tile_size);
+	loaded.push_back({source, found});
+	return found;
 }
 
 QPixmap ChipsetTiles::tile(short tile_id, int frame) const

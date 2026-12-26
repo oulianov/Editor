@@ -228,61 +228,36 @@ DatabaseEntryPage {
                     columns: 2
                     rowSpacing: 2
                     columnSpacing: Ez.Metrics.columnSpacing
+                    uniformCellWidths: true
                     Layout.fillWidth: true
 
-                    Ez.Label { objectName: "labelMaxHp"; text: qsTr("Max HP"); font: Ez.Metrics.font }
-                    Ez.Label { objectName: "labelMaxSp"; text: qsTr("Max MP"); font: Ez.Metrics.font }
-                    Ez.SpinBox {
-                        objectName: "spinMaxHp"
-                        jsonData: root.entry
-                        key: "max_hp"
-                        from: 1
-                        to: root.rpg2k3 ? 99999 : 9999
-                        Layout.fillWidth: true
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinMaxSp"
-                        jsonData: root.entry
-                        key: "max_sp"
-                        from: 0
-                        to: root.rpg2k3 ? 9999 : 999
-                        Layout.fillWidth: true
-                    }
-                    Ez.Label { objectName: "labelAttack"; text: qsTr("Attack"); font: Ez.Metrics.font }
-                    Ez.Label { objectName: "labelDefense"; text: qsTr("Defense"); font: Ez.Metrics.font }
-                    Ez.SpinBox {
-                        objectName: "spinAttack"
-                        jsonData: root.entry
-                        key: "attack"
-                        from: 1
-                        to: 999
-                        Layout.fillWidth: true
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinDefense"
-                        jsonData: root.entry
-                        key: "defense"
-                        from: 1
-                        to: 999
-                        Layout.fillWidth: true
-                    }
-                    Ez.Label { objectName: "labelSpirit"; text: qsTr("Intellect"); font: Ez.Metrics.font }
-                    Ez.Label { objectName: "labelAgility"; text: qsTr("Agility"); font: Ez.Metrics.font }
-                    Ez.SpinBox {
-                        objectName: "spinSpirit"
-                        jsonData: root.entry
-                        key: "spirit"
-                        from: 1
-                        to: 999
-                        Layout.fillWidth: true
-                    }
-                    Ez.SpinBox {
-                        objectName: "spinAgility"
-                        jsonData: root.entry
-                        key: "agility"
-                        from: 1
-                        to: 999
-                        Layout.fillWidth: true
+                    Repeater {
+                        model: [
+                            { name: "MaxHp", text: qsTr("Max HP"), key: "max_hp", from: 1, to: 9999, to2k3: 99999 },
+                            { name: "MaxSp", text: qsTr("Max MP"), key: "max_sp", from: 0, to: 999, to2k3: 9999 },
+                            { name: "Attack", text: qsTr("Attack"), key: "attack", from: 1, to: 999 },
+                            { name: "Defense", text: qsTr("Defense"), key: "defense", from: 1, to: 999 },
+                            { name: "Spirit", text: qsTr("Intellect"), key: "spirit", from: 1, to: 999 },
+                            { name: "Agility", text: qsTr("Agility"), key: "agility", from: 1, to: 999 },
+                        ]
+                        ColumnLayout {
+                            id: stat
+                            required property var modelData
+                            spacing: 2
+                            Layout.fillWidth: true
+                            Ez.Label {
+                                objectName: "label" + stat.modelData.name
+                                text: stat.modelData.text
+                            }
+                            Ez.SpinBox {
+                                objectName: "spin" + stat.modelData.name
+                                jsonData: root.entry
+                                key: stat.modelData.key
+                                from: stat.modelData.from
+                                to: root.rpg2k3 && stat.modelData.to2k3 ? stat.modelData.to2k3 : stat.modelData.to
+                                Layout.fillWidth: true
+                            }
+                        }
                     }
                 }
             }
@@ -306,6 +281,7 @@ DatabaseEntryPage {
                         key: "exp"
                         from: 0
                         to: 999999
+                        Layout.fillWidth: true
                     }
                     Ez.FormLabel { objectName: "labelGold"; text: qsTr("Money") }
                     Ez.SpinBox {
@@ -314,6 +290,7 @@ DatabaseEntryPage {
                         key: "gold"
                         from: 0
                         to: 999999
+                        Layout.fillWidth: true
                     }
                     Ez.FormLabel { objectName: "labelDropItem"; text: qsTr("Item") }
                     Ez.RefComboBox {
@@ -333,6 +310,7 @@ DatabaseEntryPage {
                         from: 0
                         to: 100
                         suffix: qsTr("%")
+                        Layout.fillWidth: true
                     }
                 }
             }
@@ -361,6 +339,7 @@ DatabaseEntryPage {
                             from: 1
                             to: 100
                             enabled: critical.checked
+                            Layout.fillWidth: true
                         }
                     }
                 }
@@ -405,6 +384,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupActions"
                 title: qsTr("Behavior")
+                framed: false
                 Layout.fillHeight: true
 
                 Ez.ArrayTable {
@@ -495,6 +475,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupAttributeRanks"
                 title: qsTr("Attribute Resist")
+                framed: false
                 Layout.fillHeight: true
                 RankTable {
                     objectName: "listAttributeRanks"
@@ -510,6 +491,7 @@ DatabaseEntryPage {
             Ez.Section {
                 objectName: "groupStateRanks"
                 title: qsTr("Condition Resist")
+                framed: false
                 Layout.fillHeight: true
                 RankTable {
                     objectName: "listStateRanks"

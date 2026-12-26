@@ -20,7 +20,7 @@
 #include <QObject>
 #include <QtQmlIntegration>
 
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 class QQuickItem;
 
 /**

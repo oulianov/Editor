@@ -249,12 +249,11 @@ constexpr int menu_bar_count = 6;
 
 struct ToolBarInfo {
 	const char* name;
-	const char* title;
 	std::initializer_list<const char*> items;
 };
 
 const ToolBarInfo toolbar_infos[] = {
-	{"mainToolBar", nullptr, {"actionProjectNew", "actionProjectOpen", "actionProjectClose", "",
+	{"mainToolBar", {"actionProjectNew", "actionProjectOpen", "actionProjectClose", "",
 		"actionGameDiskCreate", "", "actionMapSave", "actionMapRevert", "actionMapProperties", "",
 		"actionLayerLower", "actionLayerUpper", "actionLayerEvents", "", "actionZoomIn", "actionZoomOut",
 		"actionZoom100", "actionZoom1_1", "actionZoom3_4", "actionZoom1_2", "actionZoom1_4", "actionZoom1_8", "",
@@ -262,7 +261,7 @@ const ToolBarInfo toolbar_infos[] = {
 		"actionResourceManager", "actionSearch", "", "actionPlayTest", "actionFullScreenToggle",
 		"actionTitleBackgroundToggle", "", "actionContents", ""}},
 	// the palette's
-	{"toolBar", QT_TRANSLATE_NOOP("MainWindow", "Toolbar"), {"actionUndo", "actionRedo", "", "actionDrawSelect",
+	{"toolBar", {"actionUndo", "actionRedo", "", "actionDrawSelect",
 		"actionDrawPen", "actionDrawRectangle", "actionDrawCircle", "actionDrawFill", "", "actionZoom"}},
 };
 

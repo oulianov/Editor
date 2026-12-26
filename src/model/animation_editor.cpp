@@ -17,6 +17,7 @@
 
 #include "animation_editor.h"
 #include "animation_tools.h"
+#include "common/filefinder.h"
 #include <QCoreApplication>
 #include <QTimer>
 #include <algorithm>
@@ -544,7 +545,7 @@ QStringList AnimationEditor::timingTexts(const lcf::rpg::AnimationTiming& timing
 	auto scope = [&](int value) {
 		return value >= 0 && value < 3 ? scopes[value] : QString::number(value);
 	};
-	QString sound = QString::fromStdString(timing.se.name);
+	QString sound = FileFinder::ShownName(QString::fromStdString(timing.se.name));
 	if (sound.isEmpty()) {
 		sound = QStringLiteral("(OFF)");
 	}

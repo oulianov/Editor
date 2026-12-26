@@ -18,11 +18,11 @@
 #include "event_tools.h"
 #include "command_editing.h"
 #include "core.h"
-#include "model/event_editor_controller.h"
+#include "controller/event_editor_controller.h"
 #include "model/project.h"
 #include "qmlbinding/qml_host.h"
 #include "ui/map/map_layer_item.h"
-#include "ui/picker/pickers.h"
+#include "qmlbinding/pickers.h"
 #include <QQuickItem>
 #include <QQuickWindow>
 

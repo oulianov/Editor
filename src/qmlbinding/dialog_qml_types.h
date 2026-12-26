@@ -24,7 +24,7 @@
 #include <QObject>
 #include <QtQmlIntegration>
 #include "common/soundfont.h"
-#include "model/export_controller.h"
+#include "controller/export_controller.h"
 #include "model/project_search.h"
 #include "model/project_settings.h"
 #include "model/project_soundfont.h"

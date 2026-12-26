@@ -17,14 +17,12 @@
 
 #pragma once
 
-#include <QImage>
 #include <QList>
 #include <QMetaObject>
 #include <QPoint>
 #include <QPointer>
 #include <QQuickItem>
 #include <QSet>
-#include <array>
 #include <memory>
 #include <vector>
 #include "model/map_document.h"
@@ -99,14 +97,10 @@ public:
 	bool dimmed() const;
 	void setDimmed(bool dimmed);
 
-	/** The tiles drawn at half their brightness (darken), as RPG Maker
+	/** The tiles drawn at half their brightness (TileAtlas::darken), as RPG Maker
 	 *  shows the lower layer while the upper one is edited */
 	bool darkened() const;
 	void setDarkened(bool darkened);
-	/** An image at half its brightness: each colour channel halved, the
-	 *  alpha kept (ARGB32_Premultiplied). Darkened textures draw a layer
-	 *  darkened exactly, in the software scene graph too (no shader). */
-	static QImage darken(const QImage& image);
 
 	/** The chipset whose tiles are drawn, loaded by Core; -1 (the default):
 	 *  the chipset of the document's map */
@@ -173,6 +167,8 @@ private:
 	bool gridMode() const;
 	/** The tile of a cell of a layer (0 lower, 1 upper; the grid is 0), -1 for none */
 	short tileAt(int layer, int x, int y) const;
+	/** The tiles of the cells of a chunk (tileAt), row by row */
+	std::vector<short> chunkTiles(int layer, int cx, int cy) const;
 	/** The chunks over cells of a layer may have changed */
 	void markChanged(const QRect& cells, int layer);
 	/** Every chunk is compared again; reset: dropped and made again */
@@ -181,8 +177,6 @@ private:
 	void updateSize();
 	void connectClock();
 	void onTick();
-	/** The image of a sheet of the atlas in a frame, darkened or not */
-	const QImage& sheetImage(TileAtlas::Sheet sheet, int frame);
 	/** Draw again when the item moves in its viewport (a Flickable scrolled) */
 	void watchViewport();
 
@@ -198,10 +192,6 @@ private:
 	std::shared_ptr<const ChipsetTiles> m_tiles;
 	bool m_explicitTiles = false;
 	std::shared_ptr<const TileAtlas> m_atlas;
-	// the images of m_darkAtlas darkened, by sheet and frame, made once
-	// darkened
-	std::weak_ptr<const TileAtlas> m_darkAtlas;
-	std::array<std::vector<QImage>, TileAtlas::SheetCount> m_darkImages;
 	QSize m_cells;
 
 	QPointer<AnimationClock> m_clock;

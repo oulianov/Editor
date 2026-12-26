@@ -147,12 +147,15 @@ Controls.SplitView {
         focus: true
         Controls.SplitView.preferredWidth: implicitWidth
         Controls.SplitView.minimumWidth: implicitWidth * 2 / 3
+        /** The height of a line of the list */
+        readonly property int lineHeight: Math.ceil(listMetrics.height) + 2 * Ez.Metrics.listRowPadding
 
         // wide enough for the number and a name of RPG Maker's length ("0002:
         // High Potion", Ez.Metrics.entryListText)
         implicitWidth: Math.ceil(Math.max(arraySize.implicitWidth, listMetrics.advanceWidth(Ez.Metrics.entryListText)
                                           + scrollBar.width + 2 * frame.border.width + 2 * Ez.Metrics.listTextPadding + 4))
-        implicitHeight: layout.implicitHeight
+                       + layout.anchors.rightMargin
+        implicitHeight: layout.implicitHeight + layout.anchors.topMargin + layout.anchors.bottomMargin
 
         Connections {
             target: root.jsonData
@@ -185,6 +188,10 @@ Controls.SplitView {
         ColumnLayout {
             id: layout
             anchors.fill: parent
+            // level with the page beside it
+            anchors.topMargin: Ez.Metrics.pagePadding
+            anchors.bottomMargin: Ez.Metrics.pagePadding
+            anchors.rightMargin: Ez.Metrics.pagePadding
             spacing: Ez.Metrics.rowSpacing
 
             Ez.TextField {
@@ -231,8 +238,11 @@ Controls.SplitView {
                 ListView {
                     id: view
                     objectName: "list"
-                    anchors.fill: parent
-                    anchors.margins: frame.border.width
+                    x: frame.border.width
+                    y: frame.border.width
+                    width: frame.width - 2 * frame.border.width
+                    // whole lines: the last one shown is not cut
+                    height: Math.max(1, Math.floor((frame.height - 2 * frame.border.width) / pane.lineHeight)) * pane.lineHeight
                     clip: true
                     focus: true
                     activeFocusOnTab: true
@@ -291,8 +301,7 @@ Controls.SplitView {
                         readonly property bool current: ListView.isCurrentItem
 
                         width: ListView.view.width
-                        implicitHeight: label.implicitHeight + 2 * Ez.Metrics.listRowPadding
-                        height: implicitHeight
+                        height: pane.lineHeight
 
                         Rectangle {
                             anchors.fill: parent

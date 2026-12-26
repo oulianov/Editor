@@ -59,7 +59,8 @@ Controls.ApplicationWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 0
+        anchors.margins: Ez.Metrics.dialogMargin
+        spacing: Ez.Metrics.sectionSpacing
 
         Controls.ScrollView {
             id: scroll
@@ -93,7 +94,6 @@ Controls.ApplicationWindow {
         }
         Ez.ButtonBox {
             Layout.fillWidth: true
-            Layout.margins: Ez.Metrics.dialogMargin
             standardButtons: Controls.DialogButtonBox.Close
             onRejected: root.close()
         }

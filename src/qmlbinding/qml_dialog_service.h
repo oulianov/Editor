@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 
 #include <QPointer>
 #include <QWindow>

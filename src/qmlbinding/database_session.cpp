@@ -17,7 +17,7 @@
 
 #include "database_session.h"
 #include "common/editor_settings.h"
-#include "controller/dialog_service.h"
+#include "common/dialog_service.h"
 #include "controller/project_controller.h"
 #include "json_view.h"
 #include "model/game_setup.h"

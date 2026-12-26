@@ -27,7 +27,7 @@
 #include <lcf/rpg/database.h>
 
 #include "controller/database_apply.h"
-#include "controller/edit_locks.h"
+#include "common/edit_locks.h"
 #include "json_t.h"
 #include "json_view.h"
 #include "model/project_data.h"

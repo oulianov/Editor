@@ -157,10 +157,10 @@ ColumnLayout {
         origin: root.session.schema.field(fieldId).origin ?? ""
         warning: !Ez.Origins.available(origin) && root.revision >= 0 && root.session.isSet(fieldId)
     }
-    /** A column of sections, from the top */
+    /** A column of sections; its last one ends level with the column beside */
     component PictureColumn: ColumnLayout {
         spacing: Ez.Metrics.sectionSpacing
-        Layout.alignment: Qt.AlignTop
+        Layout.fillHeight: true
     }
 
     RowLayout {
@@ -211,6 +211,7 @@ ColumnLayout {
             }
             Ez.Section {
                 title: tabs.visible ? "" : qsTr("Picture")
+                Layout.fillHeight: !root.move
                 StackLayout {
                     currentIndex: tabs.visible ? tabs.currentIndex : 0
                     Layout.fillWidth: true
@@ -248,6 +249,7 @@ ColumnLayout {
             Ez.Section {
                 title: qsTr("Option")
                 visible: root.move
+                Layout.fillHeight: true
                 Loader {
                     active: root.move
                     Layout.fillWidth: true
@@ -268,9 +270,6 @@ ColumnLayout {
                         }
                     }
                 }
-            }
-            Item {
-                Layout.fillHeight: true
             }
         }
 
@@ -470,6 +469,7 @@ ColumnLayout {
 
             Ez.Section {
                 title: qsTr("Appearance")
+                Layout.fillHeight: true
                 GridLayout {
                     columns: 2
                     rowSpacing: Ez.Metrics.rowSpacing
@@ -680,9 +680,6 @@ ColumnLayout {
                     }
                 }
             }
-            Item {
-                Layout.fillHeight: true
-            }
         }
     }
 
@@ -801,7 +798,7 @@ ColumnLayout {
                                      : "V[" + String(root.read("nameVariable")).padStart(4, "0") + "]"
                         return qsTr("Name from the string T[%1]").arg(string)
                     }
-                    const name = picture.fileName
+                    const name = Ez.Editor.shownName(picture.fileName)
                     if (name === "") {
                         return qsTr("No picture")
                     }

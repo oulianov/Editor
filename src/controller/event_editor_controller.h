@@ -28,7 +28,7 @@
 #include <lcf/rpg/event.h>
 #include <lcf/rpg/fwd.h>
 #include <lcf/rpg/trooppagecondition.h>
-#include "controller/edit_locks.h"
+#include "common/edit_locks.h"
 
 class MapDocument;
 

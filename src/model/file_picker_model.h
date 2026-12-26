@@ -268,7 +268,7 @@ private:
 		int folder = 0;
 	};
 
-	/** With its extension, from the folder shown */
+	/** With its extension, from the folder shown, as it is shown (FileFinder::ShownName) */
 	QString fileName(const Entry& entry) const;
 	/** The files of the folder shown: the same one selected, else the first */
 	void listFolder();

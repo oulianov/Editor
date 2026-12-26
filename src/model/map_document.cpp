@@ -21,6 +21,8 @@
 #include "map_document.h"
 #include <QUndoStack>
 #include <algorithm>
+#include <cstddef>
+#include <utility>
 #include <lcf/rpg/eventcommand.h>
 #include "autotile.h"
 #include "event_page_defaults.h"
@@ -237,24 +239,64 @@ void MapDocument::setScrollPosition(int x, int y)
 	m_info.scrollbar_y = y;
 }
 
-const std::vector<short>& MapDocument::layerData(Layer layer) const
+std::vector<short>& MapDocument::layerData(Layer layer)
 {
 	return layer == EditorState::LOWER ? m_map->lower_layer : m_map->upper_layer;
 }
 
-void MapDocument::setLayerData(Layer layer, std::vector<short> data)
+void MapDocument::swapTiles(Layer layer, const QRect& cells, std::vector<short>& tiles)
 {
-	if (layer == EditorState::LOWER)
-	{
-		m_lower = data;
-		m_map->lower_layer = std::move(data);
+	const QRect dropped = resetWorking(layer);
+	std::vector<short>& data = layerData(layer);
+	std::vector<short>& shown = working(layer);
+	auto tile = tiles.begin();
+	for (int y = cells.top(); y <= cells.bottom(); y++)
+		for (int x = cells.left(); x <= cells.right(); x++, ++tile) {
+			// a merge with the file can have made the map smaller
+			if (!bounds().contains(x, y))
+				continue;
+			const size_t i = static_cast<size_t>(index(x, y));
+			std::swap(data[i], *tile);
+			shown[i] = data[i];
+		}
+	emit cellsChanged(cells | dropped, layer);
+}
+
+QRect MapDocument::strokeCells(Layer layer) const
+{
+	const std::vector<short>& before = layer == EditorState::LOWER ? m_map->lower_layer : m_map->upper_layer;
+	const std::vector<short>& after = workingLayer(layer);
+	const auto width = static_cast<std::ptrdiff_t>(m_map->width);
+	// a damaged file can have fewer tiles than cells
+	const int rows = m_map->width > 0
+		? static_cast<int>(std::min<std::ptrdiff_t>(m_map->height, static_cast<std::ptrdiff_t>(std::min(before.size(), after.size())) / width)) : 0;
+	int left = m_map->width, right = -1, top = -1, bottom = -1;
+	for (int y = 0; y < rows; y++) {
+		const auto row = before.begin() + y * width;
+		const auto drawn = after.begin() + y * width;
+		if (std::equal(row, row + width, drawn))
+			continue;
+		if (top < 0)
+			top = y;
+		bottom = y;
+		int first = 0;
+		while (row[first] == drawn[first])
+			first++;
+		int last = m_map->width - 1;
+		while (row[last] == drawn[last])
+			last--;
+		left = std::min(left, first);
+		right = std::max(right, last);
 	}
-	else
-	{
-		m_upper = data;
-		m_map->upper_layer = std::move(data);
-	}
-	emit cellsChanged(bounds(), layer);
+	return top < 0 ? QRect() : QRect(QPoint(left, top), QPoint(right, bottom));
+}
+
+QRect MapDocument::resetWorking(Layer layer)
+{
+	const QRect cells = strokeCells(layer);
+	if (!cells.isEmpty())
+		working(layer) = layerData(layer);
+	return cells;
 }
 
 std::optional<lcf::rpg::Event> MapDocument::eventData(int id) const
@@ -375,8 +417,8 @@ void MapDocument::drawRect(Layer layer, const QPoint& origin, const QPoint& cell
 	if (layer == EditorState::EVENT)
 		return;
 	// in place of the rectangle drawn at the last cell
+	const QRect reset = resetWorking(layer);
 	std::vector<short>& tiles = working(layer);
-	tiles = layerData(layer);
 
 	const int x1 = std::min(origin.x(), cell.x());
 	const int x2 = std::max(origin.x(), cell.x());
@@ -385,15 +427,15 @@ void MapDocument::drawRect(Layer layer, const QPoint& origin, const QPoint& cell
 	for (int x = x1; x <= x2; x++)
 		for (int y = y1; y <= y2; y++)
 			tiles[static_cast<size_t>(index(x, y))] = brush.at(x - origin.x(), y - origin.y());
-	updateArea(layer, x1 - 2, y1 - 2, x2 + 2, y2 + 2, brush.bind);
+	updateArea(layer, x1 - 2, y1 - 2, x2 + 2, y2 + 2, brush.bind, reset);
 }
 
 void MapDocument::drawEllipse(Layer layer, const QPoint& origin, const QPoint& cell, const Brush& brush)
 {
 	if (layer == EditorState::EVENT)
 		return;
+	const QRect reset = resetWorking(layer);
 	std::vector<short>& tiles = working(layer);
-	tiles = layerData(layer);
 
 	const int x1 = std::min(origin.x(), cell.x());
 	const int x2 = std::max(origin.x(), cell.x());
@@ -413,7 +455,7 @@ void MapDocument::drawEllipse(Layer layer, const QPoint& origin, const QPoint& c
 				continue;
 			tiles[static_cast<size_t>(index(x, y))] = brush.at(x - origin.x(), y - origin.y());
 		}
-	updateArea(layer, x1 - 2, y1 - 2, x2 + 2, y2 + 2, brush.bind);
+	updateArea(layer, x1 - 2, y1 - 2, x2 + 2, y2 + 2, brush.bind, reset);
 }
 
 void MapDocument::drawFill(Layer layer, const QPoint& origin, const Brush& brush)
@@ -455,11 +497,11 @@ void MapDocument::drawFill(Layer layer, const QPoint& origin, const Brush& brush
 	updateArea(layer, 0, 0, m_map->width - 1, m_map->height - 1, brush.bind);
 }
 
-void MapDocument::updateArea(Layer layer, int x1, int y1, int x2, int y2, bool bind)
+void MapDocument::updateArea(Layer layer, int x1, int y1, int x2, int y2, bool bind, const QRect& reset)
 {
 	if (layer == EditorState::LOWER && bind)
 		bindArea(x1, y1, x2, y2);
-	emit cellsChanged(QRect(QPoint(x1, y1), QPoint(x2, y2)) & bounds(), layer);
+	emit cellsChanged((QRect(QPoint(x1, y1), QPoint(x2, y2)) & bounds()) | reset, layer);
 }
 
 void MapDocument::bindArea(int x1, int y1, int x2, int y2)
@@ -487,32 +529,40 @@ void MapDocument::bindArea(int x1, int y1, int x2, int y2)
 
 void MapDocument::commitStroke(const QString& text)
 {
-	const bool lower = m_lower != m_map->lower_layer;
-	const bool upper = m_upper != m_map->upper_layer;
-	if (!lower && !upper) {
+	const QRect lower = strokeCells(EditorState::LOWER);
+	const QRect upper = strokeCells(EditorState::UPPER);
+	if (lower.isEmpty() && upper.isEmpty()) {
 		return;
 	}
 	m_undoStack->beginMacro(text);
-	if (lower) {
-		std::vector<short> before = std::exchange(m_map->lower_layer, m_lower);
-		m_undoStack->push(new UndoDraw(EditorState::LOWER, std::move(before), this));
-	}
-	if (upper) {
-		std::vector<short> before = std::exchange(m_map->upper_layer, m_upper);
-		m_undoStack->push(new UndoDraw(EditorState::UPPER, std::move(before), this));
-	}
+	commitLayer(EditorState::LOWER, lower);
+	commitLayer(EditorState::UPPER, upper);
 	m_undoStack->endMacro();
-	emit cellsChanged(bounds(), EditorState::LOWER);
-	emit cellsChanged(bounds(), EditorState::UPPER);
+	emit cellsChanged(lower, EditorState::LOWER);
+	emit cellsChanged(upper, EditorState::UPPER);
 	emit edited();
+}
+
+void MapDocument::commitLayer(Layer layer, const QRect& cells)
+{
+	if (cells.isEmpty())
+		return;
+	std::vector<short>& data = layerData(layer);
+	const std::vector<short>& drawn = working(layer);
+	std::vector<short> before;
+	before.reserve(static_cast<size_t>(cells.width()) * static_cast<size_t>(cells.height()));
+	for (int y = cells.top(); y <= cells.bottom(); y++)
+		for (int x = cells.left(); x <= cells.right(); x++) {
+			const size_t i = static_cast<size_t>(index(x, y));
+			before.push_back(std::exchange(data[i], drawn[i]));
+		}
+	m_undoStack->push(new UndoDraw(layer, cells, std::move(before), this));
 }
 
 void MapDocument::cancelStroke()
 {
-	m_lower = m_map->lower_layer;
-	m_upper = m_map->upper_layer;
-	emit cellsChanged(bounds(), EditorState::LOWER);
-	emit cellsChanged(bounds(), EditorState::UPPER);
+	emit cellsChanged(resetWorking(EditorState::LOWER), EditorState::LOWER);
+	emit cellsChanged(resetWorking(EditorState::UPPER), EditorState::UPPER);
 }
 
 MapDocument::TileClipboard MapDocument::copyArea(const QRect& cells) const
