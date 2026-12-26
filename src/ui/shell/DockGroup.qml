@@ -15,5 +15,6 @@ import "qrc:/kddockwidgets/qtquick/views/qml/" as KDDW
  */
 // qmllint disable import unresolved-type
 KDDW.Group {
-    border.color: Ez.Metrics.sectionBorderColor
+    // the type of its border is not known either
+    border.color: Ez.Metrics.sectionBorderColor // qmllint disable unqualified
 }

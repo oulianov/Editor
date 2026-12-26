@@ -19,6 +19,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QtQmlIntegration>
 #include <functional>
 #include "model/maniac_compat.h"
 
@@ -50,6 +51,8 @@ namespace ManiacCheckWindow {
 class ManiacPlaceOpener : public QObject
 {
 	Q_OBJECT
+	QML_ELEMENT
+	QML_UNCREATABLE("Given to ManiacCheckWindow by its caller")
 public:
 	explicit ManiacPlaceOpener(ManiacCheckWindow::ShowPlace show, QObject* parent = nullptr);
 	/** over: the window of the list */

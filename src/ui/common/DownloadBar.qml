@@ -8,15 +8,14 @@ import QtQuick.Layouts
 import org.easyrpg.editor as Ez
 
 /**
- * A download running (Ez.PlayerDownload, Ez.RtpDownload: busy, fileName,
- * progress, progressMaximum, cancel()): what is downloaded, its progress,
+ * A download running (Ez.PlayerDownload, Ez.RtpDownload): what is downloaded, its progress,
  * and a button to stop it. Shown while it runs.
  */
 ColumnLayout {
     id: root
 
     /** The download shown */
-    property QtObject download: null
+    property Ez.Download download: null
     /** The Cancel button of the bar (a window whose Cancel stops it too: none) */
     property bool cancelButton: true
 

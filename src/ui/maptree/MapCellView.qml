@@ -5,7 +5,6 @@ pragma Translator: "MapPreview"
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.easyrpg.editor as Ez

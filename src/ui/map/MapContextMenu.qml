@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 pragma Translator: "MapScene"
+pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls as Controls
@@ -28,8 +29,10 @@ Item {
     /** The menus, made the first time they open (a map shown is rarely right-clicked) */
     property Ez.ContextMenu eventMenu: null
     property Ez.ContextMenu areaMenu: null
+    /** The submenu of the vehicles, in the event layer's */
+    property Controls.Menu vehicles: null
     readonly property bool opened: (eventMenu?.opened ?? false) || (areaMenu?.opened ?? false)
-                                   || (eventMenu?.vehicles.opened ?? false)
+                                   || (vehicles?.opened ?? false)
     /** The Editor's icons (resources/icons) for the colors shown, light or dark */
     readonly property string icons: colors.window.hslLightness >= 0.5 ? "qrc:/bright/" : "qrc:/dark/"
 
@@ -228,13 +231,11 @@ Item {
         id: eventMenuComponent
 
         Ez.ContextMenu {
-            id: eventMenu
             objectName: "eventMenu"
-
-            readonly property Controls.Menu vehicles: vehicleMenu
 
             // the item of the vehicles' submenu shows no icon of the submenu's own
             Component.onCompleted: {
+                root.vehicles = vehicleMenu
                 for (let i = 0; i < count; ++i) {
                     const item = itemAt(i) as Controls.MenuItem
                     if (item && item.subMenu === vehicleMenu) {

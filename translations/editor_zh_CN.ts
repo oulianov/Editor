@@ -20229,6 +20229,14 @@ Put it next to the Editor or in the PATH, or locate its program.</source>
         <source>RPG Maker 2003&apos;s order: Control Switches, Control Variables and Timer Operations are on the Messages &amp; Party tab, as in RPG Maker 2003. By topic: on the Flow &amp; System tab.</source>
         <translation>RPG Maker 2003 的顺序：开关操作、变量操作与计时器操作位于“消息与队伍”标签页，与 RPG Maker 2003 相同。按主题：位于“流程与系统”标签页。</translation>
     </message>
+    <message>
+        <source>Show the EasyRPG Player options in the Database</source>
+        <translation>在数据库中显示 EasyRPG Player 的选项</translation>
+    </message>
+    <message>
+        <source>The sections of what only EasyRPG Player reads, on the pages of the Database. Off: hidden; what the game has set is kept.</source>
+        <translation>数据库各页面中仅 EasyRPG Player 读取的选项分区。关闭：隐藏；游戏已设置的值会保留。</translation>
+    </message>
 </context>
 <context>
     <name>ShakeScreenWidget</name>

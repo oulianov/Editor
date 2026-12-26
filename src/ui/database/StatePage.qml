@@ -85,7 +85,7 @@ DatabaseEntryPage {
         id: message
         /** The objectName of the field */
         property string name
-        property string key
+        // key (the section's): the field
         /** Its text cannot be changed */
         property bool locked: false
         framed: false

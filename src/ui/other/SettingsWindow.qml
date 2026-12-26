@@ -155,6 +155,7 @@ Ez.DialogWindow {
         commandOrder.currentIndex = Math.max(0, commandOrder.indexOfValue(Ez.Editor.commandsByTopic))
         originBadges.checked = Ez.Editor.originBadges
         unavailableShown.checked = Ez.Editor.unavailableShown
+        databasePlayerOptions.checked = Ez.Editor.databasePlayerOptions
         checkUpdates.checked = Ez.Editor.checkForUpdates
     }
 
@@ -175,6 +176,7 @@ Ez.DialogWindow {
         const byTopic = commandOrder.currentValue
         const badges = originBadges.checked
         const unavailable = unavailableShown.checked
+        const playerOptions = databasePlayerOptions.checked
         const updates = checkUpdates.checked
         const scheme = colorScheme.currentValue
         const code = language.currentValue
@@ -195,6 +197,7 @@ Ez.DialogWindow {
         Ez.Editor.commandsByTopic = byTopic
         Ez.Editor.originBadges = badges
         Ez.Editor.unavailableShown = unavailable
+        Ez.Editor.databasePlayerOptions = playerOptions
         Ez.Editor.checkForUpdates = updates
         Ez.Editor.colorScheme = scheme
         Ez.Editor.language = code
@@ -325,6 +328,14 @@ Ez.DialogWindow {
                     Controls.ToolTip.visible: hovered
                     Controls.ToolTip.text: qsTr("Shown greyed, their tooltip saying what they need. Off: hidden, except those the game "
                                                 + "already has.")
+                }
+                Ez.CheckBox {
+                    id: databasePlayerOptions
+                    objectName: "checkDatabasePlayerOptions"
+                    text: qsTr("Show the EasyRPG Player options in the Database")
+                    Controls.ToolTip.visible: hovered
+                    Controls.ToolTip.text: qsTr("The sections of what only EasyRPG Player reads, on the pages of the Database. "
+                                                + "Off: hidden; what the game has set is kept.")
                 }
             }
 

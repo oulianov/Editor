@@ -38,6 +38,7 @@ namespace {
 	constexpr const char* COMMANDS_BY_TOPIC_KEY = "event_commands_by_topic";
 	constexpr const char* ORIGIN_BADGES_KEY = "origin_badges";
 	constexpr const char* UNAVAILABLE_SHOWN_KEY = "unavailable_add_ons_shown";
+	constexpr const char* DATABASE_PLAYER_OPTIONS_KEY = "database_player_options_shown";
 	constexpr const char* SEARCH_CACHE_KEY = "search_cache";
 	constexpr const char* CHECK_UPDATES_KEY = "check_for_updates";
 	// the Maniac mode of the Editors before: a game is a Maniac Patch game by its own patches
@@ -433,6 +434,9 @@ void EditorSettings::setOriginBadges(bool on) { setValue(ORIGIN_BADGES_KEY, on);
 
 bool EditorSettings::unavailableShown() const { return value(UNAVAILABLE_SHOWN_KEY, false).toBool(); }
 void EditorSettings::setUnavailableShown(bool on) { setValue(UNAVAILABLE_SHOWN_KEY, on); }
+
+bool EditorSettings::databasePlayerOptions() const { return value(DATABASE_PLAYER_OPTIONS_KEY, true).toBool(); }
+void EditorSettings::setDatabasePlayerOptions(bool on) { setValue(DATABASE_PLAYER_OPTIONS_KEY, on); }
 
 bool EditorSettings::searchCache() const { return value(SEARCH_CACHE_KEY, false).toBool(); }
 void EditorSettings::setSearchCache(bool on) { setValue(SEARCH_CACHE_KEY, on); }

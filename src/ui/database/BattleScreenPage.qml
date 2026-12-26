@@ -537,6 +537,7 @@ DatabaseEntryPage {
                 objectName: "groupEasyRpgBattle"
                 title: qsTr("EasyRPG Player")
                 origin: "player"
+                visible: Ez.Origins.databasePlayerOptions
                 enabled: !root.battle2k
                 Layout.fillHeight: true
 

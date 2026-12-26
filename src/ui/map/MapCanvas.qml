@@ -507,7 +507,7 @@ FocusScope {
                     // platform's drag distance: then what it grabbed moves
                     if (pressed && (mouse.buttons & Qt.LeftButton) && !d.dragStarted
                             && Math.abs(d.pointer.x - d.pressAt.x) + Math.abs(d.pointer.y - d.pressAt.y)
-                               >= Qt.styleHints.startDragDistance) {
+                               >= Application.styleHints.startDragDistance) {
                         d.dragStarted = true
                         root.editor.startDrag()
                     }

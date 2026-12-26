@@ -112,7 +112,7 @@ Ez.PlatformMenuBar {
         Ez.PlatformMenu {
             required property string name
             objectName: name
-            title: root.actions.revision >= 0 ? root.catalog.menuTitle(name) : ""
+            title: root.actions.language >= 0 ? root.catalog.menuTitle(name) : ""
         }
     }
     Component {

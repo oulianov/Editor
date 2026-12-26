@@ -57,6 +57,9 @@ QtObject {
     /** What the game does not run is shown greyed (Editor Settings): else
      *  hidden (shown()), but what the game already has */
     readonly property bool unavailableShown: Ez.Editor.unavailableShown
+    /** The sections of what only EasyRPG Player reads are shown on the pages
+     *  of the Database (Editor Settings) */
+    readonly property bool databasePlayerOptions: Ez.Editor.databasePlayerOptions
 
     /** The game open runs what comes from origin ("" or an unknown origin: yes) */
     function available(origin) {

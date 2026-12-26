@@ -136,6 +136,11 @@ public:
 	bool unavailableShown() const;
 	void setUnavailableShown(bool on);
 
+	/** The sections of what only EasyRPG Player reads, on the pages of the
+	 *  Database: shown (the default) or hidden */
+	bool databasePlayerOptions() const;
+	void setDatabasePlayerOptions(bool on);
+
 	/** Search results kept between searches */
 	bool searchCache() const;
 	void setSearchCache(bool on);

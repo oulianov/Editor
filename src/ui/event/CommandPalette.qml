@@ -141,7 +141,7 @@ Ez.DialogWindow {
      *  next one that can (step 1) or the one before (-1); false: none */
     function focusResult(index: int, step: int): bool {
         for (let at = index; at >= 0 && at < resultRepeater.count; at += step) {
-            const result = resultRepeater.itemAt(at)
+            const result = resultRepeater.itemAt(at) as SearchResult
             if (result && result.button.enabled) {
                 result.button.forceActiveFocus(Qt.TabFocusReason)
                 return true
@@ -404,58 +404,58 @@ Ez.DialogWindow {
                 width: parent.width
                 spacing: 2
 
+                // a command found: the button in an item, it has its parent as soon
+                // as it is made (Breeze reads it), which a Repeater's own items do
+                // not, made again at each letter typed
+                component SearchResult: Item {
+                    id: result
+
+                    required property var modelData
+                    required property int index
+                    readonly property string why: root.whyNot(modelData.entry)
+                    readonly property alias button: resultButton
+
+                    implicitWidth: resultButton.implicitWidth
+                    implicitHeight: resultButton.implicitHeight
+                    Layout.fillWidth: true
+
+                    Ez.Button {
+                        id: resultButton
+                        objectName: "result" + result.modelData.entry.code
+                        anchors.fill: parent
+                        text: result.modelData.entry.name + "..."
+                        enabled: result.why === ""
+                        origin: result.modelData.entry.origin ?? ""
+                        // the page of the command, as its tooltip (the battle event commands found
+                        // there), and what runs it when it has a tag
+                        Controls.ToolTip.visible: resultHover.hovered
+                        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        Controls.ToolTip.text: {
+                            const where = result.modelData.battle.length > 0 ? result.modelData.battle.join(", ") : result.modelData.page
+                            const tip = root.tipOf(result.modelData.entry)
+                            return tip !== "" ? where + "\n" + tip : where
+                        }
+                        onClicked: root.choose(result.modelData.entry)
+                        // the arrows go through the results (Up from
+                        // the first one: back to the search), Return
+                        // chooses the one in focus
+                        Keys.onUpPressed: {
+                            if (!root.focusResult(result.index - 1, -1)) {
+                                searchField.forceActiveFocus(Qt.BacktabFocusReason)
+                            }
+                        }
+                        Keys.onDownPressed: root.focusResult(result.index + 1, 1)
+                        Keys.onReturnPressed: click()
+                        Keys.onEnterPressed: click()
+                        HoverHandler {
+                            id: resultHover
+                        }
+                    }
+                }
                 Repeater {
                     id: resultRepeater
                     model: root.matches
-
-                    // the button in an item: it has its parent as soon as it
-                    // is made (Breeze reads it), which a Repeater's own items
-                    // do not, made again at each letter typed
-                    Item {
-                        id: result
-
-                        required property var modelData
-                        required property int index
-                        readonly property string why: root.whyNot(modelData.entry)
-                        readonly property alias button: resultButton
-
-                        implicitWidth: resultButton.implicitWidth
-                        implicitHeight: resultButton.implicitHeight
-                        Layout.fillWidth: true
-
-                        Ez.Button {
-                            id: resultButton
-                            objectName: "result" + result.modelData.entry.code
-                            anchors.fill: parent
-                            text: result.modelData.entry.name + "..."
-                            enabled: result.why === ""
-                            origin: result.modelData.entry.origin ?? ""
-                            // the page of the command, as its tooltip (the battle event commands found
-                            // there), and what runs it when it has a tag
-                            Controls.ToolTip.visible: resultHover.hovered
-                            Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
-                            Controls.ToolTip.text: {
-                                const where = result.modelData.battle.length > 0 ? result.modelData.battle.join(", ") : result.modelData.page
-                                const tip = root.tipOf(result.modelData.entry)
-                                return tip !== "" ? where + "\n" + tip : where
-                            }
-                            onClicked: root.choose(result.modelData.entry)
-                            // the arrows go through the results (Up from
-                            // the first one: back to the search), Return
-                            // chooses the one in focus
-                            Keys.onUpPressed: {
-                                if (!root.focusResult(result.index - 1, -1)) {
-                                    searchField.forceActiveFocus(Qt.BacktabFocusReason)
-                                }
-                            }
-                            Keys.onDownPressed: root.focusResult(result.index + 1, 1)
-                            Keys.onReturnPressed: click()
-                            Keys.onEnterPressed: click()
-                            HoverHandler {
-                                id: resultHover
-                            }
-                        }
-                    }
+                    SearchResult {}
                 }
                 Ez.Button {
                     visible: root.matches.length === 0

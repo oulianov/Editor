@@ -28,6 +28,9 @@ Item {
     property string iconFolder: "qrc:/bright/"
     /** The hint of the action hovered, for the status bar */
     property string hint
+    /** Changes with the language of the catalog: the menu titles that read
+     *  it follow */
+    property int language: 0
 
     /** The actions by name, once they are all made */
     property var byName: ({})
@@ -41,7 +44,7 @@ Item {
     Component.onCompleted: {
         const actions = {}
         for (let i = 0; i < made.count; i++) {
-            const action = made.objectAt(i)
+            const action = made.objectAt(i) as CatalogAction
             actions[action.name] = action
             // what changed while they were made
             action.revision++
@@ -58,6 +61,7 @@ Item {
             }
         }
         function onRetranslated() {
+            root.language++
             for (const action of Object.values(root.byName)) {
                 action.revision++
             }

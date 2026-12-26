@@ -529,8 +529,9 @@ Ez.ComboBox {
         property point pointer: Qt.point(-1, -1)
         /** Its content is made when it first opens (a box rarely opens it), then kept */
         property bool made: false
-        readonly property Ez.TextField field: content.item ? content.item.field : null
-        readonly property ListView list: content.item ? content.item.list : null
+        /** The search field and the list of its content, once made */
+        property Ez.TextField field: null
+        property ListView list: null
 
         // below the box, else above it, else as low as the window lets it
         // (a small window: a command editor's)
@@ -593,8 +594,10 @@ Ez.ComboBox {
         id: searchContent
 
         Item {
-            readonly property alias field: searchField
-            readonly property alias list: searchList
+            Component.onCompleted: {
+                search.field = searchField
+                search.list = searchList
+            }
 
             implicitWidth: column.implicitWidth + 2 * column.anchors.margins
             implicitHeight: column.implicitHeight + 2 * column.anchors.margins

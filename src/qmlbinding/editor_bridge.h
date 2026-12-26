@@ -49,9 +49,10 @@ class EditorBridge : public QObject {
 	Q_PROPERTY(bool commandColors READ commandColors WRITE setCommandColors NOTIFY settingsChanged)
 	Q_PROPERTY(bool commandStripes READ commandStripes WRITE setCommandStripes NOTIFY settingsChanged)
 	Q_PROPERTY(bool commandsByTopic READ commandsByTopic WRITE setCommandsByTopic NOTIFY settingsChanged)
-	/** EditorSettings::originBadges, unavailableShown (Ez.Origins) */
+	/** EditorSettings::originBadges, unavailableShown, databasePlayerOptions (Ez.Origins) */
 	Q_PROPERTY(bool originBadges READ originBadges WRITE setOriginBadges NOTIFY settingsChanged)
 	Q_PROPERTY(bool unavailableShown READ unavailableShown WRITE setUnavailableShown NOTIFY settingsChanged)
+	Q_PROPERTY(bool databasePlayerOptions READ databasePlayerOptions WRITE setDatabasePlayerOptions NOTIFY settingsChanged)
 	/** Light or dark windows: "system", "light" or "dark", shown at once (EditorSettings::colorScheme) */
 	Q_PROPERTY(QString colorScheme READ colorScheme WRITE setColorScheme NOTIFY settingsChanged)
 	Q_PROPERTY(QString defaultScriptEditor READ defaultScriptEditor CONSTANT)
@@ -93,6 +94,8 @@ public:
 	void setOriginBadges(bool on);
 	bool unavailableShown() const;
 	void setUnavailableShown(bool on);
+	bool databasePlayerOptions() const;
+	void setDatabasePlayerOptions(bool on);
 	void setCommandStripes(bool on);
 	QString colorScheme() const;
 	void setColorScheme(const QString& scheme);

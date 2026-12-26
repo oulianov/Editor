@@ -215,6 +215,7 @@ ColumnLayout {
             Repeater {
                 model: root.names.length
                 Ez.CheckBox {
+                    id: key
                     required property int index
                     objectName: root.names[index]
                     text: root.labels[index]
@@ -227,7 +228,7 @@ ColumnLayout {
                     checked: root.revision < 0 ? false : root.keyChecked(index)
                     onToggled: root.setKey(index, checked)
                     Ez.OriginTip {
-                        origin: index < 7 ? "" : "engine2003"
+                        origin: key.index < 7 ? "" : "engine2003"
                     }
                 }
             }

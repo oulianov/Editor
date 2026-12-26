@@ -61,7 +61,7 @@ Ez.DialogWindow {
         delegate: Ez.Button {
             id: extra
             required property var modelData
-            readonly property string origin: modelData.origin ?? ""
+            readonly property string tagOrigin: modelData.origin ?? ""
             text: modelData.text
             objectName: "answer_" + modelData.answer
             enabled: modelData.enabled ?? true
@@ -69,7 +69,7 @@ Ez.DialogWindow {
             // a button of an origin: its text, then its tag (the box makes
             // it as wide as they are)
             Component.onCompleted: {
-                if (origin !== "") {
+                if (tagOrigin !== "") {
                     contentItem = taggedContent.createObject(extra)
                 }
             }
@@ -90,9 +90,9 @@ Ez.DialogWindow {
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         Ez.OriginTag {
-                            origin: extra.origin
+                            origin: extra.tagOrigin
                             // the button's tooltip says it, when it has one
-                            toolTip: (extra.modelData.toolTip ?? "") !== "" ? "" : Ez.Origins.tip(extra.origin)
+                            toolTip: (extra.modelData.toolTip ?? "") !== "" ? "" : Ez.Origins.tip(extra.tagOrigin)
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }

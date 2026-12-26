@@ -885,6 +885,7 @@ target_include_directories(${EXE_NAME}
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/event
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/map
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/maptree
+		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/other
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/picker
 		${CMAKE_CURRENT_SOURCE_DIR}/src/ui/shell
 	INTERFACE
@@ -937,6 +938,49 @@ ecm_target_qml_sources(${EXE_NAME}
 	SOURCES ${EDITOR_DOCK_QML}
 	PATH kddockwidgets
 )
+
+# qmllint on every QML file of the module, part of the build: what cannot work
+# (a member its type does not have, a name found nowhere...) stops it. Qt's own
+# target ${EXE_NAME}_qmllint only prints; its arguments (the import paths) are
+# read here from the response file it writes. On by default where it is known
+# to find every module: the static Kirigami of vcpkg (Linux, Windows) is untried
+option(EDITOR_QMLLINT "Stop the build when qmllint finds a mistake in the QML files" ${APPLE})
+if(EDITOR_QMLLINT)
+	set(_qmllint_errors)
+	foreach(_category access-singleton-via-object alias-cycle duplicate-property-binding duplicated-name
+			import incompatible-type inheritance-cycle missing-enum-entry missing-property missing-type
+			non-list-property property-override read-only-property required signal-handler-parameters
+			uncreatable-type unqualified unresolved-alias unresolved-type)
+		list(APPEND _qmllint_errors --${_category} error)
+	endforeach()
+	get_target_property(_qmllint_files ${EXE_NAME} QT_QML_LINT_FILES)
+	get_target_property(_qmllint_types ${EXE_NAME} QT_QML_MODULE_PLUGIN_TYPES_FILE)
+	get_target_property(_qmllint_module ${EXE_NAME} QT_QML_MODULE_OUTPUT_DIRECTORY)
+	set(_qmllint_dir "${CMAKE_CURRENT_BINARY_DIR}/qmllint")
+	file(MAKE_DIRECTORY "${_qmllint_dir}")
+	# the types are written again with any header of the Editor: linted again
+	# only when they changed
+	add_custom_command(OUTPUT "${_qmllint_dir}/module.qmltypes"
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_qmllint_types}" "${_qmllint_dir}/module.qmltypes"
+		DEPENDS "${_qmllint_types}"
+		VERBATIM)
+	set(_qmllint_rsp "${CMAKE_CURRENT_BINARY_DIR}/.rcc/qmllint/${EXE_NAME}.rsp")
+	add_custom_command(OUTPUT "${_qmllint_dir}/passed.stamp"
+		COMMAND Qt6::qmllint ${_qmllint_errors} "@${_qmllint_rsp}"
+		COMMAND ${CMAKE_COMMAND} -E touch "${_qmllint_dir}/passed.stamp"
+		DEPENDS ${_qmllint_files} "${_qmllint_rsp}" "${_qmllint_dir}/module.qmltypes" "${_qmllint_module}/qmldir"
+		WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+		COMMENT "Checking the QML files (qmllint)"
+		VERBATIM)
+	add_custom_target(${EXE_NAME}_qmlcheck ALL DEPENDS "${_qmllint_dir}/passed.stamp")
+	# the types and the QML files of the module where qmllint looks for them
+	add_dependencies(${EXE_NAME}_qmlcheck ${EXE_NAME}_qmltyperegistration)
+	foreach(_target ${EXE_NAME}_tooling ${EXE_NAME}_copy_qml)
+		if(TARGET ${_target})
+			add_dependencies(${EXE_NAME}_qmlcheck ${_target})
+		endif()
+	endforeach()
+endif()
 
 # liblcf: the submodule lib/liblcf (git clone --recursive, or git submodule
 # update --init), a liblcf with the Maniac Patch support, built with the

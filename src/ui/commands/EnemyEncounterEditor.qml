@@ -166,7 +166,7 @@ RowLayout {
                 session: root.session
                 fieldId: "noFlash"
                 name: "encounterNoFlash"
-                visible: revision >= 0 && session.isShown(fieldId)
+                visible: root.revision >= 0 && session.isShown(fieldId)
             }
         }
     }

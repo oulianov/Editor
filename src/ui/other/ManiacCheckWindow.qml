@@ -29,8 +29,8 @@ Ez.DialogWindow {
      *  line} of each place (map: 0 a common event, -1 a monster group, -2
      *  nowhere to show) */
     property var findings: []
-    /** Shows a place in the Editor: open(window, map, event, page, line) */
-    property QtObject opener: null
+    /** Shows a place in the Editor */
+    property Ez.ManiacPlaceOpener opener: null
     // a place is being shown: its window is over this one
     property bool showing: false
 

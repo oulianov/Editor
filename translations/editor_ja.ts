@@ -20229,6 +20229,14 @@ Put it next to the Editor or in the PATH, or locate its program.</source>
         <source>RPG Maker 2003&apos;s order: Control Switches, Control Variables and Timer Operations are on the Messages &amp; Party tab, as in RPG Maker 2003. By topic: on the Flow &amp; System tab.</source>
         <translation>RPGツクール2003の並び順：「スイッチの操作」「変数の操作」「タイマーの操作」は、RPGツクール2003と同じく「文章・パーティー」タブに表示します。種類別：「進行・システム」タブに表示します。</translation>
     </message>
+    <message>
+        <source>Show the EasyRPG Player options in the Database</source>
+        <translation>データベースに EasyRPG Player のオプションを表示する</translation>
+    </message>
+    <message>
+        <source>The sections of what only EasyRPG Player reads, on the pages of the Database. Off: hidden; what the game has set is kept.</source>
+        <translation>データベースの各ページにある、EasyRPG Player だけが読み込む項目のセクションです。オフ：非表示（ゲームの設定値はそのまま残ります）。</translation>
+    </message>
 </context>
 <context>
     <name>ShakeScreenWidget</name>

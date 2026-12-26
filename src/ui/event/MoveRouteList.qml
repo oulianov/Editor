@@ -48,8 +48,6 @@ RowLayout {
         required property bool isEnd
         readonly property bool selected: root.isSelected(index)
 
-        width: ListView.view.width
-        height: list.rowHeight
         color: selected ? Kirigami.Theme.highlightColor : "transparent"
 
         Text {
@@ -251,7 +249,10 @@ RowLayout {
                     font: Ez.Metrics.font
                 }
 
-                delegate: MoveLine {}
+                delegate: MoveLine {
+                    width: ListView.view.width
+                    height: list.rowHeight
+                }
 
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) {

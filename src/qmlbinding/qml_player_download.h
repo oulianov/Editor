@@ -24,6 +24,15 @@
 #include "model/player_download.h"
 #include "qml_dialog_service.h"
 
+/** A download shown by Ez.DownloadBar: a PlayerDownload or an RtpDownload */
+struct DownloadForeign
+{
+	Q_GADGET
+	QML_FOREIGN(Download)
+	QML_NAMED_ELEMENT(Download)
+	QML_UNCREATABLE("Use PlayerDownload or RtpDownload")
+};
+
 /**
  * The download of the EasyRPG Player for QML windows (Ez.PlayerDownload):
  * its failures are shown over the window given.

@@ -220,6 +220,7 @@ version.
 |---|---|---|
 | `EDITOR_BUILD_LIBLCF` | `ON` | when the submodule `lib/liblcf` is not checked out: check it out; `OFF` takes the liblcf of the system instead (without the Maniac Patch support: it deletes on save what it does not know). A checked-out `lib/liblcf` is always used |
 | `EDITOR_PRECOMPILE_HEADERS` | `ON` | parse Qt Quick and liblcf's database header once for every file (a clean build takes a quarter less time); left off when ccache is used |
+| `EDITOR_QMLLINT` | `ON` on macOS, else `OFF` | stop the build when qmllint finds a mistake in the QML files (a property that does not exist...); they are checked again only when one of them, or a type they use, changed |
 | `EDITOR_TEST_PROJECT` | (none) | the game the start-up test opens: a copy of TestGame-2003 |
 
 

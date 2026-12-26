@@ -83,7 +83,7 @@ Rectangle {
     readonly property bool live: visible && Window.window !== null && Window.window.visible
 
     /** The angle the picture is drawn at, its turn included: what is drawn over it turns as much */
-    readonly property real shownAngle: preview === "Image" && graphic.item ? graphic.item.rotation : 0
+    readonly property real shownAngle: preview === "Image" && graphic.item ? (graphic.item as Item).rotation : 0
 
     /** The values shown (the data's) */
     property string fileName: nameField.value ?? ""
@@ -96,12 +96,12 @@ Rectangle {
     property int shownPattern: pattern
     /** Where a picture (preview "Image") is drawn, in the field: what is drawn over it lines up */
     readonly property rect pictureRect: {
-        const image = preview === "Image" ? graphic.item : null
-        if (!image || image.paintedWidth <= 0) {
+        const image = preview === "Image" ? graphic.item as Item : null
+        // the item is as large as the picture is drawn
+        if (!image || image.width <= 0) {
             return Qt.rect(0, 0, 0, 0)
         }
-        return Qt.rect(graphic.x + (image.width - image.paintedWidth) / 2, graphic.y + (image.height - image.paintedHeight) / 2,
-                       image.paintedWidth, image.paintedHeight)
+        return Qt.rect(graphic.x, graphic.y, image.width, image.height)
     }
 
     /** A graphic was chosen (OK of the picker): its choice */

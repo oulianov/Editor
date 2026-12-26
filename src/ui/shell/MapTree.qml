@@ -281,7 +281,7 @@ FocusScope {
         // the lines drawn that do not show their node
         let wrong = 0
         for (let row = 0; row < view.rows; row++) {
-            const item = view.itemAtCell(Qt.point(0, row))
+            const item = view.itemAtCell(Qt.point(0, row)) as TreeNode
             if (item && (item.nodeId !== idAt(row) || item.model.name !== shell.treeName(idAt(row)))) {
                 wrong++
             }
@@ -496,6 +496,68 @@ FocusScope {
         color: view.palette.base
     }
 
+    /** A line of the tree: the arrow of a node with children, its icon, its name */
+    component TreeNode: Item {
+        id: node
+
+        required property TreeView treeView
+        required property int row
+        required property int depth
+        required property bool hasChildren
+        required property var model
+        readonly property int nodeId: model.mapId
+        // revision >= 0: read again when the tree changes
+        readonly property bool open: root.revision >= 0 && treeView.isExpanded(row)
+        readonly property bool selected: nodeId === root.selectedId
+        readonly property int indent: 14
+
+        implicitWidth: Math.max(root.width, label.x + label.implicitWidth + 6)
+        implicitHeight: label.implicitHeight + 2 * Ez.Metrics.listRowPadding
+
+        Rectangle {
+            anchors.fill: parent
+            color: node.selected ? node.treeView.palette.highlight : "transparent"
+            border.width: root.dropTarget === node.nodeId && root.dropPosition === 2 ? 1 : 0
+            border.color: node.treeView.palette.highlight
+        }
+        // where a map dragged goes: a line above or below the node
+        Rectangle {
+            visible: root.dropTarget === node.nodeId && root.dropPosition !== 2
+            x: label.x
+            width: parent.width - x
+            height: 2
+            y: root.dropPosition === 0 ? 0 : parent.height - height
+            color: node.treeView.palette.highlight
+        }
+        Ez.Label {
+            id: arrow
+            x: node.depth * node.indent
+            width: node.indent
+            anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            visible: node.hasChildren
+            text: node.open ? "▾" : "▸"
+            color: node.selected ? node.treeView.palette.highlightedText : node.treeView.palette.text
+            TapHandler {
+                onTapped: node.treeView.toggleExpanded(node.row)
+            }
+        }
+        Ez.EditorIcon {
+            id: icon
+            x: arrow.x + arrow.width
+            anchors.verticalCenter: parent.verticalCenter
+            name: node.model.mapType === 0 ? "folder" : node.model.mapType === 2 ? "select" : ""
+            width: name === "" ? 0 : 16
+        }
+        Ez.Label {
+            id: label
+            x: icon.x + icon.width + (icon.width > 0 ? 4 : 0)
+            anchors.verticalCenter: parent.verticalCenter
+            text: node.model.name
+            color: node.selected ? node.treeView.palette.highlightedText : node.treeView.palette.text
+        }
+    }
+
     TreeView {
         id: view
 
@@ -562,66 +624,7 @@ FocusScope {
             root.revision++
         }
 
-        delegate: Item {
-            id: node
-
-            required property TreeView treeView
-            required property int row
-            required property int depth
-            required property bool hasChildren
-            required property var model
-            readonly property int nodeId: model.mapId
-            // revision >= 0: read again when the tree changes
-            readonly property bool open: root.revision >= 0 && treeView.isExpanded(row)
-            readonly property bool selected: nodeId === root.selectedId
-            readonly property int indent: 14
-
-            implicitWidth: Math.max(root.width, label.x + label.implicitWidth + 6)
-            implicitHeight: label.implicitHeight + 2 * Ez.Metrics.listRowPadding
-
-            Rectangle {
-                anchors.fill: parent
-                color: node.selected ? node.treeView.palette.highlight : "transparent"
-                border.width: root.dropTarget === node.nodeId && root.dropPosition === 2 ? 1 : 0
-                border.color: node.treeView.palette.highlight
-            }
-            // where a map dragged goes: a line above or below the node
-            Rectangle {
-                visible: root.dropTarget === node.nodeId && root.dropPosition !== 2
-                x: label.x
-                width: parent.width - x
-                height: 2
-                y: root.dropPosition === 0 ? 0 : parent.height - height
-                color: node.treeView.palette.highlight
-            }
-            Ez.Label {
-                id: arrow
-                x: node.depth * node.indent
-                width: node.indent
-                anchors.verticalCenter: parent.verticalCenter
-                horizontalAlignment: Text.AlignHCenter
-                visible: node.hasChildren
-                text: node.open ? "▾" : "▸"
-                color: node.selected ? node.treeView.palette.highlightedText : node.treeView.palette.text
-                TapHandler {
-                    onTapped: node.treeView.toggleExpanded(node.row)
-                }
-            }
-            Ez.EditorIcon {
-                id: icon
-                x: arrow.x + arrow.width
-                anchors.verticalCenter: parent.verticalCenter
-                name: node.model.mapType === 0 ? "folder" : node.model.mapType === 2 ? "select" : ""
-                width: name === "" ? 0 : 16
-            }
-            Ez.Label {
-                id: label
-                x: icon.x + icon.width + (icon.width > 0 ? 4 : 0)
-                anchors.verticalCenter: parent.verticalCenter
-                text: node.model.name
-                color: node.selected ? node.treeView.palette.highlightedText : node.treeView.palette.text
-            }
-        }
+        delegate: TreeNode {}
     }
 
     /** As a click on the node at x, y (beside the maps: the project); its id */

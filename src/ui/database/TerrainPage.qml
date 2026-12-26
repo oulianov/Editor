@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 pragma Translator: "TerrainWidget"
+pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts

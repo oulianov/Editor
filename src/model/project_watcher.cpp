@@ -93,10 +93,17 @@ void ProjectWatcher::setProject(const QString& dir, bool easyrpg) {
 	m_watcher.addPath(m_dir);
 	m_stamps = scan();
 	qCDebug(lcReload).noquote() << "watching" << m_dir << m_stamps.size() << "files";
+	// in one call: each call restarts the system's watch on macOS (two
+	// seconds for the 700 files of a large game, one by one)
+	QStringList paths;
+	paths.reserve(m_stamps.size());
 	for (auto it = m_stamps.cbegin(); it != m_stamps.cend(); ++it) {
 		const QString path = QDir(m_dir).filePath(it.key());
-		m_watcher.addPath(path);
+		paths.append(path);
 		m_watched.insert(path);
+	}
+	if (!paths.isEmpty()) {
+		m_watcher.addPaths(paths);
 	}
 }
 

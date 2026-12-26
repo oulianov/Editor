@@ -20716,6 +20716,14 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
         <source>RPG Maker 2003&apos;s order: Control Switches, Control Variables and Timer Operations are on the Messages &amp; Party tab, as in RPG Maker 2003. By topic: on the Flow &amp; System tab.</source>
         <translation>L&apos;ordre de RPG Maker 2003 : Modifier interrupteur(s), Modifier variable(s) et Modifier chrono sont dans l&apos;onglet Messages &amp; équipe, comme dans RPG Maker 2003. Par thème : dans l&apos;onglet Déroulement &amp; système.</translation>
     </message>
+    <message>
+        <source>Show the EasyRPG Player options in the Database</source>
+        <translation>Afficher les options d&apos;EasyRPG Player dans la base de données</translation>
+    </message>
+    <message>
+        <source>The sections of what only EasyRPG Player reads, on the pages of the Database. Off: hidden; what the game has set is kept.</source>
+        <translation>Les sections de ce que seul EasyRPG Player lit, sur les pages de la base de données. Décoché : masquées ; ce que le jeu a réglé est conservé.</translation>
+    </message>
 </context>
 <context>
     <name>ShakeScreenWidget</name>

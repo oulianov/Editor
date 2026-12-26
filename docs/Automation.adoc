@@ -212,7 +212,8 @@ check box as `[x]` or `[ ]`, a radio button as `(x)` or `( )`.
 The Editor Settings (`SettingsDialog`, `action actionSettings`, written
 on OK) have two pages (`tabs`: 0 General, 1 RTP and Programs). On General,
 the badges of the add-ons `checkOriginBadges` and the add-on commands the
-game does not use, greyed or hidden, `checkUnavailableShown`
+game does not use, greyed or hidden, `checkUnavailableShown`, and the
+sections of EasyRPG Player in the Database `checkDatabasePlayerOptions`
 (`Ez.Origins`); the windows open follow them on OK.
 
 Its RTP folders (`tab tabs 1`): `tableRtp` (the folder, the RTP it looks

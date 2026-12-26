@@ -24,11 +24,11 @@
 #include <QDir>
 #include <QFileInfo>
 
-PlayerDownload::PlayerDownload(QObject* parent) : QObject(parent)
+Download::Download(QObject* parent) : QObject(parent)
 {
 }
 
-PlayerDownload::~PlayerDownload()
+Download::~Download()
 {
 	if (m_download) {
 		// nobody listens any more
@@ -37,19 +37,50 @@ PlayerDownload::~PlayerDownload()
 	}
 }
 
-bool PlayerDownload::isBusy() const
+bool Download::isBusy() const
 {
 	return !m_download.isNull();
 }
 
-int PlayerDownload::progress() const
+int Download::progress() const
 {
 	return m_progress;
 }
 
-int PlayerDownload::progressMaximum() const
+int Download::progressMaximum() const
 {
 	return m_progressMaximum;
+}
+
+void Download::setDialogService(DialogService* dialogs)
+{
+	m_dialogs = dialogs;
+}
+
+DialogService& Download::dialogs() const
+{
+	return m_dialogs ? *m_dialogs : DialogService::instance();
+}
+
+void Download::setProgress(int value, int maximum)
+{
+	if (value != m_progress || maximum != m_progressMaximum) {
+		m_progress = value;
+		m_progressMaximum = maximum;
+		emit progressChanged();
+	}
+}
+
+void Download::cancel()
+{
+	if (m_download) {
+		m_cancelled = true;
+		m_download->cancel();
+	}
+}
+
+PlayerDownload::PlayerDownload(QObject* parent) : Download(parent)
+{
 }
 
 QString PlayerDownload::version() const
@@ -60,25 +91,6 @@ QString PlayerDownload::version() const
 QString PlayerDownload::fileName() const
 {
 	return Launchers::url(Launchers::hostPlatform()).fileName();
-}
-
-void PlayerDownload::setDialogService(DialogService* dialogs)
-{
-	m_dialogs = dialogs;
-}
-
-DialogService& PlayerDownload::dialogs() const
-{
-	return m_dialogs ? *m_dialogs : DialogService::instance();
-}
-
-void PlayerDownload::setProgress(int value, int maximum)
-{
-	if (value != m_progress || maximum != m_progressMaximum) {
-		m_progress = value;
-		m_progressMaximum = maximum;
-		emit progressChanged();
-	}
 }
 
 QString PlayerDownload::downloadedProgram()
@@ -144,14 +156,6 @@ bool PlayerDownload::start()
 	return true;
 }
 
-void PlayerDownload::cancel()
-{
-	if (m_download) {
-		m_cancelled = true;
-		m_download->cancel();
-	}
-}
-
 namespace {
 // The RTP in a folder extracted: the folder itself, else the folder of the
 // archive in it (RTP-master, EasyRPG-RTP...); empty if none
@@ -169,32 +173,8 @@ QString rtpIn(const QString& dir)
 }
 }
 
-RtpDownload::RtpDownload(QObject* parent) : QObject(parent)
+RtpDownload::RtpDownload(QObject* parent) : Download(parent)
 {
-}
-
-RtpDownload::~RtpDownload()
-{
-	if (m_download) {
-		// nobody listens any more
-		m_download->disconnect(this);
-		m_download->cancel();
-	}
-}
-
-bool RtpDownload::isBusy() const
-{
-	return !m_download.isNull();
-}
-
-int RtpDownload::progress() const
-{
-	return m_progress;
-}
-
-int RtpDownload::progressMaximum() const
-{
-	return m_progressMaximum;
 }
 
 QString RtpDownload::fileName() const
@@ -205,25 +185,6 @@ QString RtpDownload::fileName() const
 QString RtpDownload::folder() const
 {
 	return QDir::cleanPath(Launchers::rtpFolder());
-}
-
-void RtpDownload::setDialogService(DialogService* dialogs)
-{
-	m_dialogs = dialogs;
-}
-
-DialogService& RtpDownload::dialogs() const
-{
-	return m_dialogs ? *m_dialogs : DialogService::instance();
-}
-
-void RtpDownload::setProgress(int value, int maximum)
-{
-	if (value != m_progress || maximum != m_progressMaximum) {
-		m_progress = value;
-		m_progressMaximum = maximum;
-		emit progressChanged();
-	}
 }
 
 QString RtpDownload::downloaded() const
@@ -277,12 +238,4 @@ bool RtpDownload::start()
 	emit busyChanged();
 	m_download->start();
 	return true;
-}
-
-void RtpDownload::cancel()
-{
-	if (m_download) {
-		m_cancelled = true;
-		m_download->cancel();
-	}
 }

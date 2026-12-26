@@ -39,7 +39,7 @@ Controls.CheckBox {
     Binding {
         target: root.contentItem
         property: "leftPadding"
-        value: (root.contentItem?.horizontalPadding ?? 0) + (root.indicator?.width ?? 0) + (root.contentItem?.spacing ?? 0)
+        value: (root.indicator?.width ?? 0) + root.spacing
         when: !root.visible && !root.mirrored && root.contentItem !== null && root.indicator !== null && root.indicator.width > 0
     }
 

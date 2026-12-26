@@ -89,6 +89,8 @@ bool EditorBridge::originBadges() const { return EditorSettings::instance().orig
 void EditorBridge::setOriginBadges(bool on) { EditorSettings::instance().setOriginBadges(on); }
 bool EditorBridge::unavailableShown() const { return EditorSettings::instance().unavailableShown(); }
 void EditorBridge::setUnavailableShown(bool on) { EditorSettings::instance().setUnavailableShown(on); }
+bool EditorBridge::databasePlayerOptions() const { return EditorSettings::instance().databasePlayerOptions(); }
+void EditorBridge::setDatabasePlayerOptions(bool on) { EditorSettings::instance().setDatabasePlayerOptions(on); }
 QString EditorBridge::colorScheme() const { return EditorSettings::instance().colorScheme(); }
 void EditorBridge::setColorScheme(const QString& scheme) { EditorSettings::instance().setColorScheme(scheme); }
 QString EditorBridge::defaultScriptEditor() const { return EditorSettings::defaultScriptEditor(); }

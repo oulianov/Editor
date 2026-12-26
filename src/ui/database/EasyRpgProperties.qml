@@ -116,6 +116,7 @@ Ez.Section {
 
     objectName: "groupEasyRpgProperties"
     origin: "player"
+    visible: Ez.Origins.databasePlayerOptions
 
     FontMetrics {
         id: labelMetrics
@@ -228,6 +229,10 @@ Ez.Section {
                     readonly property string kind: modelData.kind ?? "flag"
                     readonly property string need: root.now(modelData.need, "") || root.now(group.modelData.need, "")
                     readonly property bool labelled: kind === "number" || kind === "choice"
+                    /** Said by the check box of a member: the last one of its list, which stays */
+                    property bool locked: false
+                    /** Said by a text: its field is hovered */
+                    property bool textHovered: false
 
                     enabled: need === ""
                     visible: root.now(modelData.shown, true)
@@ -244,9 +249,9 @@ Ez.Section {
                     Ez.OriginTip {
                         z: 1
                         visible: toolTip !== ""
-                        toolTip: slot.need || (slot.item && slot.item.locked ? qsTr("One command at least") : "")
+                        toolTip: slot.need || (slot.locked ? qsTr("One command at least") : "")
                     }
-                    Controls.ToolTip.visible: !!item && item.hovered === true && Controls.ToolTip.text !== ""
+                    Controls.ToolTip.visible: ((item as Controls.Control)?.hovered || textHovered) && Controls.ToolTip.text !== ""
                     Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                     Controls.ToolTip.text: modelData.toolTip ?? ""
 
@@ -262,6 +267,7 @@ Ez.Section {
                     Component {
                         id: memberOption
                         Ez.CheckBox {
+                            id: memberCheck
                             readonly property int member: slot.modelData.member
                             readonly property var list: Array.from(members.value ?? []).map(Number)
                             // the last one of the list stays
@@ -269,13 +275,18 @@ Ez.Section {
                             objectName: slot.modelData.name
                             text: slot.modelData.text
                             enabled: !locked
+                            Binding {
+                                target: slot
+                                property: "locked"
+                                value: memberCheck.locked
+                            }
                             Ez.JsonField {
                                 id: members
                                 source: root.entry
                                 path: slot.modelData.key
                             }
                             Binding on checked {
-                                value: list.includes(member)
+                                value: memberCheck.list.includes(memberCheck.member)
                                 restoreMode: Binding.RestoreNone
                             }
                             onToggled: {
@@ -355,8 +366,12 @@ Ez.Section {
                             id: message
                             readonly property var option: slot.modelData
                             readonly property bool preset: stored.value === option.special
-                            readonly property bool hovered: line.hovered
                             spacing: 2
+                            Binding {
+                                target: slot
+                                property: "textHovered"
+                                value: line.hovered
+                            }
                             Ez.JsonField {
                                 id: stored
                                 source: root.entry

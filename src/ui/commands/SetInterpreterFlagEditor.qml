@@ -5,7 +5,6 @@ pragma Translator: "EasyRpgCommandWidget"
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**

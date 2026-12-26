@@ -92,7 +92,7 @@ Ez.DialogWindow {
     /** A number of the copy */
     component Setting: Ez.SpinBox {
         id: setting
-        required property string key
+        required key
         /** Its lowest value lets the Maniac Patch compute it ("Auto") */
         readonly property bool automatic: root.numbers[key].automatic === true
         objectName: root.numbers[key].name
