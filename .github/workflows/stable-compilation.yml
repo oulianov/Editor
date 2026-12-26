@@ -184,12 +184,13 @@ jobs:
           echo "compiler=$(gcc -dumpfullversion)" >> "$GITHUB_OUTPUT"
         id: deps
 
-      # aqtinstall on a Python with prebuilt packages of py7zr's
-      # dependencies (on the newest one, pip built them), as on macOS and
-      # Windows
+      # aqtinstall on Python 3.14, as on macOS and Windows: before it, Python
+      # takes some 7z archives of Qt for zip files (those of Qt 6.11.2 for
+      # Linux aarch64: "BadZipFile: Bad offset for central directory",
+      # miurahr/aqtinstall#1042)
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - &qt6
         name: Install Qt6
@@ -458,11 +459,11 @@ jobs:
       - name: Use gcc problem matcher
         run: echo "::add-matcher::.github/gcc_comment_matcher.json"
 
-      # aqtinstall on a Python with prebuilt packages of py7zr's
-      # dependencies (on the newest one, pip built them)
+      # aqtinstall on Python 3.14: before it, Python takes some 7z archives
+      # of Qt for zip files (miurahr/aqtinstall#1042)
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install Qt6
         uses: jurplel/install-qt-action@v4
@@ -635,11 +636,11 @@ jobs:
       # aqtinstall 3.3.0 (the latest release) does not know the folders of
       # the Windows Qt 6.11 and later: its fix, not released yet, at a fixed
       # commit (it needs a newer py7zr than the action's default)
-      # aqtinstall on a Python with prebuilt packages of py7zr's
-      # dependencies (on the newest one, pip built them: a minute)
+      # aqtinstall on Python 3.14: before it, Python takes some 7z archives
+      # of Qt for zip files (miurahr/aqtinstall#1042)
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install Qt6
         uses: jurplel/install-qt-action@v4
