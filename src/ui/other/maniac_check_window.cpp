@@ -33,9 +33,32 @@ bool hasExe(const QString& folder)
 	return !QDir(folder).entryList({QStringLiteral("RPG_RT.exe")}, QDir::Files).isEmpty();
 }
 
+/** {map, event, page, line} of the places of a finding, in their order */
+QVariantList targetsOf(const ManiacCompat::Finding& finding)
+{
+	QVariantList targets;
+	for (const auto& target : finding.targets) {
+		targets.append(QVariantMap{{QStringLiteral("map"), target.map}, {QStringLiteral("event"), target.event},
+			{QStringLiteral("page"), target.page}, {QStringLiteral("line"), target.line}});
+	}
+	return targets;
+}
+
 } // namespace
 
-bool ManiacCheckWindow::ask(QWindow* over, const ManiacCompat::Report& report, const QString& backup)
+ManiacPlaceOpener::ManiacPlaceOpener(ManiacCheckWindow::ShowPlace show, QObject* parent) :
+	QObject(parent), m_show(std::move(show))
+{
+}
+
+void ManiacPlaceOpener::open(QObject* over, int map, int event, int page, int line)
+{
+	if (m_show) {
+		m_show(qobject_cast<QWindow*>(over), {map, event, page, line});
+	}
+}
+
+bool ManiacCheckWindow::ask(QWindow* over, const ManiacCompat::Report& report, const QString& backup, const ShowPlace& show)
 {
 	// one line per finding, under the title of its group with the group's count
 	QHash<int, int> totals;
@@ -53,9 +76,12 @@ bool ManiacCheckWindow::ask(QWindow* over, const ManiacCompat::Report& report, c
 			{QStringLiteral("count"), finding.places.size()},
 			{QStringLiteral("becomes"), finding.becomes},
 			{QStringLiteral("places"), finding.places},
+			{QStringLiteral("targets"), targetsOf(finding)},
 		});
 	}
+	ManiacPlaceOpener opener(show);
 	const int result = QmlHost::exec(QStringLiteral("ManiacCheckWindow"), over, {
+		{QStringLiteral("opener"), QVariant::fromValue<QObject*>(show ? &opener : nullptr)},
 		{QStringLiteral("findings"), findings},
 		{QStringLiteral("convertible"), report.convertible()},
 		{QStringLiteral("remaining"), report.remaining()},
@@ -69,7 +95,7 @@ bool ManiacCheckWindow::ask(QWindow* over, const ManiacCompat::Report& report, c
 	return result == 1 && report.convertible() > 0;
 }
 
-bool ManiacCheckWindow::askTurnedOff(QWindow* over, const ManiacCompat::Report& report)
+bool ManiacCheckWindow::askTurnedOff(QWindow* over, const ManiacCompat::Report& report, const ShowPlace& show)
 {
 	// one line per finding, under its add-on (the window names it)
 	QVariantList findings;
@@ -80,9 +106,12 @@ bool ManiacCheckWindow::askTurnedOff(QWindow* over, const ManiacCompat::Report& 
 			{QStringLiteral("count"), finding.places.size()},
 			{QStringLiteral("becomes"), QString()},
 			{QStringLiteral("places"), finding.places},
+			{QStringLiteral("targets"), targetsOf(finding)},
 		});
 	}
+	ManiacPlaceOpener opener(show);
 	return QmlHost::exec(QStringLiteral("ManiacCheckWindow"), over, {
+		{QStringLiteral("opener"), QVariant::fromValue<QObject*>(show ? &opener : nullptr)},
 		{QStringLiteral("turnedOff"), true},
 		{QStringLiteral("findings"), findings},
 		{QStringLiteral("remaining"), report.remaining()},

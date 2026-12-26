@@ -482,11 +482,6 @@ void MoveRouteModel::clear()
 	emit movesChanged();
 }
 
-bool MoveRouteModel::moveMoves(int first, int count, int destination)
-{
-	return moveRows(QModelIndex(), first, count, QModelIndex(), destination);
-}
-
 bool MoveRouteModel::canPaste()
 {
 	return !s_clipboard.empty();

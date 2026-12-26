@@ -257,7 +257,7 @@ DatabaseEntryPage {
                     type: 3
                 }
                 Ez.FormLabel {
-                    text: qsTr("Helmet")
+                    text: qsTr("Helmet:")
                 }
                 Equipment {
                     objectName: "comboInitialHelmet"
@@ -391,7 +391,6 @@ DatabaseEntryPage {
             Ez.Label {
                 objectName: "label_46"
                 text: qsTr("Face")
-                font: Ez.Metrics.font
             }
             Ez.SpriteField {
                 objectName: "graphicsFaceset"
@@ -409,7 +408,6 @@ DatabaseEntryPage {
             Ez.Label {
                 objectName: "label_47"
                 text: qsTr("Charset")
-                font: Ez.Metrics.font
             }
             Ez.SpriteField {
                 objectName: "graphicsCharset"
@@ -435,7 +433,6 @@ DatabaseEntryPage {
             Ez.Label {
                 objectName: "label_48"
                 text: qsTr("Battleset")
-                font: Ez.Metrics.font
                 enabled: root.rpg2k3
             }
             BattlerView {

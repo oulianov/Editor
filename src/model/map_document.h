@@ -200,7 +200,7 @@ public:
 	 *  2003, 0 keeps it) */
 	void placeTeleport(int x, int y, int map_id, int to_x, int to_y, std::optional<int> direction);
 
-	/** The start position (a Core::StartMarker) on a cell, -1 when there is none */
+	/** The start position (a TilePainter::StartMarker) on a cell, -1 when there is none */
 	int startAt(int x, int y) const;
 	/** The cell of a start position, when it is on this map */
 	std::optional<QPoint> startCell(int kind) const;

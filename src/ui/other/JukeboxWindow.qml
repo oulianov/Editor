@@ -107,7 +107,7 @@ Ez.DialogWindow {
                 Keys.onEnterPressed: root.goToList(true)
                 Keys.onDownPressed: root.goToList(false)
             }
-            Controls.TabBar {
+            Ez.TabBar {
                 id: tabs
                 objectName: "tabsJukebox"
                 currentIndex: root.music ? 0 : 1
@@ -115,15 +115,11 @@ Ez.DialogWindow {
                 onCurrentIndexChanged: root.library.kind = currentIndex === 1 ? Ez.AudioLibraryModel.Sound
                     : Ez.AudioLibraryModel.Music
 
-                Controls.TabButton {
+                Ez.TabButton {
                     text: qsTr("Music")
-                    font: Ez.Metrics.font
-                    width: implicitWidth
                 }
-                Controls.TabButton {
+                Ez.TabButton {
                     text: qsTr("Sound Effects")
-                    font: Ez.Metrics.font
-                    width: implicitWidth
                 }
             }
             StackLayout {
@@ -225,7 +221,6 @@ Ez.DialogWindow {
                     text: root.library.duration > 0
                         ? "%1 / %2".arg(root.library.timeText(shown)).arg(root.library.timeText(root.library.duration))
                         : root.library.timeText(shown)
-                    font: Ez.Metrics.font
                     horizontalAlignment: Text.AlignRight
                     // does not jump while playing
                     Layout.minimumWidth: timeMetrics.advanceWidth("00:00 / 00:00")

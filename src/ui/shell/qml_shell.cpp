@@ -87,6 +87,7 @@ QmlShell::QmlShell(QObject* parent) :
 	m_dialogService = std::make_unique<QmlShellDialogService>([this] { return static_cast<QWindow*>(m_window.data()); });
 	DialogService::install(m_dialogService.get());
 	m_dialogs = std::make_unique<QmlShellDialogs>([this] { return static_cast<QWindow*>(m_window.data()); });
+	m_dialogs->setPlaceShower([this](QWindow* over, const ManiacCompat::Target& place) { showPlace(over, place); });
 	m_shell->setDialogs(m_dialogs.get());
 	// a Player started by a test play crashed: its report, over the main window
 	GameRunner::setCrashHandler([this](std::unique_ptr<PlayerCrash> crash) {
@@ -273,6 +274,22 @@ const lcf::rpg::Map* QmlShell::openMapData(int id)
 
 bool QmlShell::openEvent(int map, int event_id, int page, int line)
 {
+	return openEventOver(nullptr, map, event_id, page, line);
+}
+
+void QmlShell::showPlace(QWindow* over, const ManiacCompat::Target& place)
+{
+	if (place.map > 0) {
+		openEventOver(over, place.map, place.event, place.page, place.line);
+	} else if (place.map == ManiacCompat::Target::CommonEvent || place.map == ManiacCompat::Target::Troop) {
+		const bool troop = place.map == ManiacCompat::Target::Troop;
+		DatabaseWindows::open(*this, {troop ? DatabaseTarget::Page::Troops : DatabaseTarget::Page::CommonEvents,
+			place.event, place.page, place.line});
+	}
+}
+
+bool QmlShell::openEventOver(QWindow* over, int map, int event_id, int page, int line)
+{
 	if (!hasMap(map))
 		return false;
 	selectNode(map);
@@ -284,13 +301,15 @@ bool QmlShell::openEvent(int map, int event_id, int page, int line)
 	m_shell->setLayer(EditorState::EVENT);
 	editor->selectTile(event->x, event->y);
 	emit centerRequested(map, event->x, event->y);
-	if (m_window) {
+	// over a window of its own (a list of places): the main window stays
+	// under it
+	if (m_window && !over) {
 		m_window->raise();
 		m_window->requestActivate();
 	}
 	// a copy: the window edits it, the map keeps its own
 	const lcf::rpg::Event shown = *event;
-	editEvent(map, shown, page, line);
+	editEvent(map, shown, page, line, over);
 	return true;
 }
 
@@ -658,11 +677,14 @@ void QmlShell::createEditor(int id)
 	});
 	// What the map asks for: queued, the windows wait for their answer
 	// outside of the input of the view
-	connect(editor, &MapEditor::newEventRequested, this, [this, id, doc](const QPoint& cell) {
+	connect(editor, &MapEditor::newEventRequested, this, [this, id, doc = QPointer<MapDocument>(doc)](const QPoint& cell) {
+		// its tab closed meanwhile
+		if (!doc)
+			return;
 		editEvent(id, doc->newEvent(cell.x(), cell.y()));
 	}, Qt::QueuedConnection);
-	connect(editor, &MapEditor::editEventRequested, this, [this, id, doc](int event) {
-		if (const lcf::rpg::Event* found = doc->findEvent(event)) {
+	connect(editor, &MapEditor::editEventRequested, this, [this, id, doc = QPointer<MapDocument>(doc)](int event) {
+		if (const lcf::rpg::Event* found = doc ? doc->findEvent(event) : nullptr) {
 			const lcf::rpg::Event shown = *found;
 			editEvent(id, shown);
 		}
@@ -691,22 +713,25 @@ void QmlShell::destroyEditor(int id)
 		emit currentEditorChanged();
 }
 
-void QmlShell::editEvent(int map, const lcf::rpg::Event& event, int page, int line)
+void QmlShell::editEvent(int map, const lcf::rpg::Event& event, int page, int line, QWindow* over)
 {
-	MapDocument* doc = m_project->document(map);
+	const QPointer<MapDocument> doc = m_project->document(map);
 	if (!doc || !core().project())
 		return;
 	ProjectData& project = core().project()->projectData();
 	const int id = event.ID;
 	EventEditorController controller(doc->id());
+	controller.setMapDocument(doc);
 	// new: an event this map does not have yet (New Event)
 	controller.setEvent(event, doc->findEvent(id) == nullptr);
 	// Apply puts it on the map at once, like RPG Maker
 	connect(&controller, &EventEditorController::applied, doc, [doc](const lcf::rpg::Event& applied) { doc->commitEvent(applied); });
 	// the event edited shows the version read
 	connect(doc, &MapDocument::reloaded, &controller, [&controller, doc, id] { controller.reloadEvent(doc->findEvent(id)); });
-	EventWindow::exec(m_window, project, controller, {doc->hasMap() ? doc->map().chipset_id : 0, page, line});
-	if (controller.result() == EventEditorController::Ok)
+	EventWindow::exec(over ? over : m_window.data(), project, controller, {doc->hasMap() ? doc->map().chipset_id : 0, page, line});
+	// the map can be closed while the window is shown (its tab was the
+	// temporary one): nothing to write to then
+	if (doc && controller.result() == EventEditorController::Ok)
 		doc->commitEvent(controller.resultEvent());
 }
 
@@ -880,7 +905,7 @@ void QmlShell::goToMap()
 	}
 	int chosen = 0;
 	const int result = QmlHost::exec(QStringLiteral("GoToMapWindow"), m_window, {{QStringLiteral("choices"), choices}},
-		[&chosen](QQuickWindow* window) { chosen = window->property("mapId").toInt(); });
+		[&chosen](QQuickWindow* window) { chosen = QmlHost::result(window, "mapId").toInt(); });
 	if (result == QmlHost::Accepted)
 		m_shell->goToMap(chosen);
 }

@@ -20,6 +20,7 @@
 #include "common/filefinder.h"
 #include "common/ini_file.h"
 #include "defines.h"
+#include "model/command_access.h"
 #include "model/command_catalog.h"
 #include "model/command_origin.h"
 #include "model/game_patches.h"
@@ -41,10 +42,12 @@
 
 namespace {
 
+using CommandAccess::param;
 using lcf::rpg::EventCommand;
 using Cmd = EventCommand::Code;
 using Group = ManiacCompat::Group;
 using Finding = ManiacCompat::Finding;
+using Target = ManiacCompat::Target;
 using Commands = std::vector<EventCommand>;
 
 /** Power Mode 2003's registers (RuntimePatches::PowerMode2003 of EasyRPG Player) */
@@ -290,6 +293,9 @@ private:
 	/** A use of an add-on turned off */
 	void use(const QString& origin, const QString& what, const QString& place);
 
+	/** Where the scan is: the place of what is found now */
+	Target m_at;
+
 	const Project& m_project;
 	const bool m_apply;
 	/** The add-ons turned off whose uses are listed (turnOff), none in the
@@ -358,6 +364,7 @@ void Scan::found(Group group, const QString& what, const QString& becomes, const
 		findings.push_back({group, what, becomes, {}});
 	}
 	findings[*it].places << place;
+	findings[*it].targets << m_at;
 	if (!becomes.isEmpty()) {
 		++converted;
 	}
@@ -430,6 +437,7 @@ void Scan::use(const QString& origin, const QString& what, const QString& place)
 		findings.push_back(finding);
 	}
 	findings[*it].places << place;
+	findings[*it].targets << m_at;
 }
 
 QString Scan::commandWhat(const EventCommand& com, const QString& origin) const {
@@ -464,6 +472,7 @@ void Scan::offCommands(const Commands& list, const QString& where) {
 		const EventCommand& com = list[i];
 		const Cmd code = static_cast<Cmd>(com.code);
 		const QString place = tr("%1, line %2").arg(where).arg(i + 1);
+		m_at.line = static_cast<int>(i) + 1;
 		// the next lines of a script of the Maniac Patch: counted with its first
 		if (code == Cmd::Maniac_Script_2) {
 			continue;
@@ -610,6 +619,7 @@ bool Scan::commands(Commands& list, const QString& where) {
 	bool changed = false;
 	for (size_t i = 0; i < list.size();) {
 		const QString place = tr("%1, line %2").arg(where).arg(i + 1);
+		m_at.line = static_cast<int>(i) + 1;
 		Commands out;
 		size_t taken = 1;
 		if (command(list, i, place, out, taken)) {
@@ -631,9 +641,6 @@ bool Scan::commands(Commands& list, const QString& where) {
 
 bool Scan::command(const Commands& list, size_t i, const QString& place, Commands& out, size_t& taken) {
 	const EventCommand& com = list[i];
-	const auto parameter = [&com](size_t index) {
-		return index < com.parameters.size() ? com.parameters[index] : 0;
-	};
 	if (com.code >= 2000 && com.code < 3000) {
 		found(Group::EasyRpg, tr("%1 command").arg(easyRpgCommandName(com.code)), {}, place);
 		return false;
@@ -649,8 +656,8 @@ bool Scan::command(const Commands& list, size_t i, const QString& place, Command
 		return false;
 	case Cmd::OpenSaveMenu:
 		// EasyRPG Player's screens of the main menu (Call System Functions 200-209)
-		if (parameter(0) >= 200 && parameter(0) < 210) {
-			found(Group::EasyRpg, tr("Call System Functions %1: a screen of EasyRPG Player").arg(parameter(0)), {}, place);
+		if (param(com, 0) >= 200 && param(com, 0) < 210) {
+			found(Group::EasyRpg, tr("Call System Functions %1: a screen of EasyRPG Player").arg(param(com, 0)), {}, place);
 		}
 		return false;
 	case Cmd::ControlVars:
@@ -658,14 +665,14 @@ bool Scan::command(const Commands& list, size_t i, const QString& place, Command
 	case Cmd::ConditionalBranch:
 	case Cmd::ConditionalBranch_B:
 		// variable 1 compared: whether a save file exists, as Power Mode keeps it
-		if (m_powerMode && parameter(0) == 1 && parameter(1) == kCommandRegister) {
+		if (m_powerMode && param(com, 0) == 1 && param(com, 1) == kCommandRegister) {
 			found(Group::PowerMode, tr("Condition on %1: whether a save file exists").arg(variable(kCommandRegister)), {}, place);
 		}
 		return false;
 	case Cmd::Maniac_KeyInputProcEx:
 		// a key of Power Mode converted: V4 = whether pressed, times the key
-		if (m_powerMode && parameter(0) == 2 && parameter(1) == kKey && i + 1 < list.size()
-				&& list[i + 1] == controlVariable(com.indent, kKey, 3, 0, {parameter(3)})) {
+		if (m_powerMode && param(com, 0) == 2 && param(com, 1) == kKey && i + 1 < list.size()
+				&& list[i + 1] == controlVariable(com.indent, kKey, 3, 0, {param(com, 3)})) {
 			taken = 2;
 		}
 		return false;
@@ -767,18 +774,15 @@ bool Scan::easyRpgComment(const Commands& list, size_t i, const QString& place, 
 
 bool Scan::powerVariables(const Commands& list, size_t i, const QString& place, Commands& out, size_t& taken) {
 	const EventCommand& com = list[i];
-	const auto parameter = [&com](size_t index) {
-		return index < com.parameters.size() ? com.parameters[index] : 0;
-	};
 	int first = 0;
 	int last = 0;
-	switch (parameter(0)) {
+	switch (param(com, 0)) {
 	case 0:
-		first = last = parameter(1);
+		first = last = param(com, 1);
 		break;
 	case 1:
-		first = std::min(parameter(1), parameter(2));
-		last = std::max(parameter(1), parameter(2));
+		first = std::min(param(com, 1), param(com, 2));
+		last = std::max(param(com, 1), param(com, 2));
 		break;
 	default:
 		// a variable given by another: which one is known only while playing
@@ -790,8 +794,8 @@ bool Scan::powerVariables(const Commands& list, size_t i, const QString& place, 
 	const int indent = com.indent;
 	const bool single = first == last;
 	// the value the register gets: known for "set to a number"
-	const bool known = parameter(3) == 0 && parameter(4) == 0;
-	const int value = parameter(5);
+	const bool known = param(com, 3) == 0 && param(com, 4) == 0;
+	const int value = param(com, 5);
 	auto has = [&](int id) {
 		return first <= id && id <= last;
 	};
@@ -1098,15 +1102,19 @@ bool Scan::link(QString& name, const char* folder, const QString& place) {
 bool Scan::database(lcf::rpg::Database& db) {
 	bool changed = false;
 	for (auto& event : db.commonevents) {
+		m_at = {Target::CommonEvent, event.ID, 0, 0};
 		changed = commands(event.event_commands, tr("Common event %1: %2")
 			.arg(event.ID, 4, 10, QLatin1Char('0')).arg(ToQString(event.name))) || changed;
 	}
 	for (auto& troop : db.troops) {
 		for (size_t page = 0; page < troop.pages.size(); ++page) {
+			m_at = {Target::Troop, troop.ID, static_cast<int>(page) + 1, 0};
 			changed = commands(troop.pages[page].event_commands, tr("Monster group %1: %2, page %3")
 				.arg(troop.ID, 4, 10, QLatin1Char('0')).arg(ToQString(troop.name)).arg(page + 1)) || changed;
 		}
 	}
+	// the rest is in the database and the system
+	m_at = {};
 	// the music and sounds of the system, linked by the Key Patch
 	const QString system = tr("Database: System");
 	auto& s = db.system;
@@ -1183,6 +1191,7 @@ bool Scan::map(std::vector<lcf::rpg::Event>& events, int id, const QString& name
 			const QString where = tr("Map %1: %2, event %3: %4, page %5")
 				.arg(id, 4, 10, QLatin1Char('0')).arg(name).arg(event.ID, 4, 10, QLatin1Char('0'))
 				.arg(ToQString(event.name)).arg(page + 1);
+			m_at = {id, event.ID, static_cast<int>(page) + 1, 0};
 			// the second timer of RPG Maker 2003 as a condition of the page
 			if (m_origins.contains(QStringLiteral("rpg2003")) && event.pages[page].condition.flags.timer2) {
 				use(QStringLiteral("rpg2003"), tr("Page condition: Timer 2"), where);
@@ -1191,6 +1200,7 @@ bool Scan::map(std::vector<lcf::rpg::Event>& events, int id, const QString& name
 			changed = commands(event.pages[page].event_commands, where) || changed;
 		}
 	}
+	m_at = {};
 	return changed;
 }
 

@@ -587,23 +587,6 @@ QStringList ActionCatalog::toolBar(const QString& toolbar) const
 	return {};
 }
 
-QStringList ActionCatalog::toolBarNames() const
-{
-	QStringList names;
-	for (const ToolBarInfo& info : toolbar_infos)
-		names.append(QLatin1String(info.name));
-	return names;
-}
-
-QString ActionCatalog::toolBarTitle(const QString& toolbar) const
-{
-	for (const ToolBarInfo& info : toolbar_infos) {
-		if (toolbar == QLatin1String(info.name))
-			return translated(info.title);
-	}
-	return {};
-}
-
 void ActionCatalog::trigger(const QString& name)
 {
 	if (isEnabled(name))

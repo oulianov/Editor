@@ -194,7 +194,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelInitiative"
                         text: qsTr("(Party)")
-                        font: Ez.Metrics.font
                     }
                     Ez.CheckBox {
                         id: backAttack
@@ -216,7 +215,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelBackAttack"
                         text: qsTr("(Enemy)")
-                        font: Ez.Metrics.font
                     }
                     Ez.CheckBox {
                         id: surroundAttack
@@ -238,7 +236,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelSurroundAttack"
                         text: qsTr("(Party)")
-                        font: Ez.Metrics.font
                     }
                     Ez.CheckBox {
                         id: pincersAttack
@@ -260,7 +257,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelPincersAttack"
                         text: qsTr("(Enemy)")
-                        font: Ez.Metrics.font
                     }
                 }
             }

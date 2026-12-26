@@ -18,6 +18,7 @@
 #include "ini_file.h"
 
 #include <QFile>
+#include <QSaveFile>
 #include <algorithm>
 #include <tuple>
 
@@ -197,6 +198,11 @@ bool IniFile::write(const QString& path, const QByteArray& section, const std::v
 	if (!exists && lines.isEmpty()) {
 		return true;
 	}
-	QFile file(path);
-	return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(lines.join('\n')) >= 0;
+	// written beside the file, then put in its place: a write that fails
+	// leaves the file as it was. In place only when no file can be added to
+	// the folder
+	const QByteArray content = lines.join('\n');
+	QSaveFile file(path);
+	file.setDirectWriteFallback(true);
+	return file.open(QIODevice::WriteOnly) && file.write(content) == content.size() && file.commit();
 }

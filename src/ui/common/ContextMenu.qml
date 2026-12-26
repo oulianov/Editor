@@ -19,8 +19,8 @@ import org.easyrpg.editor as Ez
  * placed again when its size changes.
  *
  * Its items show the Editor's icons, the same for an action in every menu
- * (resources/icons): icon.source: menu.iconFolder + "edit-copy". Cut, Copy,
- * Paste: edit-cut, edit-copy, edit-paste; Delete (removed): edit-delete;
+ * (resources/icons): icon.source: menu.iconFolder + "properties". Cut, Copy,
+ * Paste, Delete (removed): Ez.EditMenuItem;
  * Clear (emptied): edit-clear; Edit... and Properties: properties; Insert,
  * New: new; Select All: select-all; Undo, Redo: edit-undo, edit-redo.
  */
@@ -65,6 +65,7 @@ Controls.Menu {
         root.y = up ? 1 - root.height : 0
     }
 
+    font: Ez.Metrics.font
     popupType: Controls.Popup.Window
     onWidthChanged: place()
     onHeightChanged: place()

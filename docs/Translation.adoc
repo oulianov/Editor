@@ -7,19 +7,61 @@ ifndef::env-github[]
 :icons: font
 endif::[]
 
+== How the texts are translated
+
+The Editor is written in English. Each other language is a file,
+`translations/editor_<language>.ts`: for each window (its _context_) and each
+English text, the translation. French, Japanese and Simplified Chinese have
+every text; German is partial (a text without a translation is shown in
+English).
+
+The files are kept by hand, and by `builds/translations.py`. Do not run
+`lupdate` on them: it rewrites the whole file.
+
+== Checking that no text is missing
+
+[source, console]
+---------------------------------------------------
+builds/translations.py check          # French, Japanese, Simplified Chinese
+builds/translations.py check de       # another language
+cmake --build build --target translations
+---------------------------------------------------
+
+It lists the texts of the sources that have no translation, by window, and
+fails when there is one. Run it after adding or changing a text of the
+Editor: a new text needs its translation in the three complete languages.
+
+== Adding translations
+
+Write them in a JSON file, by language, window and English text, then add
+them (a translation that exists is replaced):
+
+[source, json]
+---------------------------------------------------
+{"fr": {"MapPropertiesDialog": {"Wrap": "Boucle"}},
+ "ja": {"MapPropertiesDialog": {"Wrap": "ループ"}}}
+---------------------------------------------------
+
+[source, console]
+---------------------------------------------------
+builds/translations.py add new-texts.json
+---------------------------------------------------
+
+A text with `%n` (a number with plurals) takes a list, one form per plural
+of the language: `["et %n autre", "et %n autres"]`. The same English word
+can need another translation in another window ("Wait", "Frame",
+"Condition"): the window is part of the key. `builds/translations.py prune`
+removes the translations of texts the Editor no longer has.
+
+The files can also be edited in Qt Linguist, or as text.
+
 == Adding a language
 
-- Add the file with corresponding language code (e.g. "es") to `CMakeLists.txt`:
-+
-[source,cmake]
----------------------------
-set(TRANSLATION_SOURCES
-  [...]
-  translations/editor_es.ts
-)
----------------------------
-
-- Add the name to `translations/editor.qrc`
+- Copy a complete file (`translations/editor_fr.ts`) to
+  `translations/editor_<language>.ts`, set its `language` attribute, and
+  translate it.
+- Add the file to `TRANSLATION_SOURCES` in `CMakeLists.txt`, and to
+  `translations/editor.qrc`:
 +
 [source,xml]
 --------------------------------------------------------
@@ -29,25 +71,17 @@ set(TRANSLATION_SOURCES
 </qresource>
 --------------------------------------------------------
 
-- Run `cmake --build --target translations` if you have a build tree ready.
-+
-Or invoke lupdate manually from root directory of the repository:
-  `lupdate src -ts translations/editor_es.ts`
+- Add it to the languages of the Editor Settings (`EditorBridge::languages()`
+  in `src/qmlbinding/editor_bridge.cpp`).
 
-== (Further) translating an already added language
+== Running the Editor in a language
 
-- Open `translations/editor_<lang>.ts` in Qt Linguist
-- Translate strings and save file
-+
-TIP: There are good external tutorials.
-- Commit to git repository and make a pull request
+`--language fr` on the command line starts the Editor in that language,
+whatever the settings (`ja`, `zh_CN`, `de`, `en`).
 
-== Running Editor in a specific language for testing
+In a `Debug` build, the environment variable `EASYRPG_EDITOR_LANG_FILE`
+loads a compiled translation file (QM format, made with `lrelease`) instead:
 
-- Build Editor in `Debug` configuration
-- Compile the translation file (QM format) with `lrelease` or CMake
-- Set environment variable `EASYRPG_EDITOR_LANG_FILE` to the desired file, e.g.
-+
 [source, console]
 ---------------------------------------------------
 env EASYRPG_EDITOR_LANG_FILE=test.qm easyrpg-editor

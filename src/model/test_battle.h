@@ -77,7 +77,7 @@ public:
 	/** The item of a slot */
 	static int32_t& slotData(lcf::rpg::TestBattler& battler, int slot);
 	static int32_t slotData(const lcf::rpg::TestBattler& battler, int slot);
-	/** Whether a hero can equip an item (its actor_set): the rule of ActorModel::IsItemUsable */
+	/** Whether a hero can equip an item (its actor_set) */
 	static bool canEquip(const lcf::rpg::Actor& actor, const lcf::rpg::Item& item);
 
 private:

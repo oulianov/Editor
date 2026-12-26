@@ -20,10 +20,12 @@
 #include <lcf/rpg/movecommand.h>
 
 #include <QString>
+#include <vector>
 #include <lcf/rpg/eventcommand.h>
 
 namespace lcf::rpg {
 	class Database;
+	class Event;
 }
 #include <qcoreapplication.h>
 
@@ -46,18 +48,23 @@ namespace Stringizer {
 	/**
 	 * While it lives, the names of the lines are read from this database (a
 	 * database window's copy: the entries made or renamed there, before
-	 * Apply), not from the project's; null: the project's
+	 * Apply), not from the project's, and those of the events from events
+	 * (the map of the commands), not from the map shown; null: the
+	 * project's, the map shown
 	 */
-	class DatabaseScope
+	class Scope
 	{
 	public:
-		explicit DatabaseScope(const lcf::rpg::Database* database);
-		~DatabaseScope();
-		DatabaseScope(const DatabaseScope&) = delete;
-		DatabaseScope& operator=(const DatabaseScope&) = delete;
+		explicit Scope(const lcf::rpg::Database* database, const std::vector<lcf::rpg::Event>* events = nullptr);
+		~Scope();
+		Scope(const Scope&) = delete;
+		Scope& operator=(const Scope&) = delete;
 	private:
-		const lcf::rpg::Database* m_previous;
+		const lcf::rpg::Database* m_previousDatabase;
+		const std::vector<lcf::rpg::Event>* m_previousEvents;
 	};
+	/** A Scope of the database alone */
+	using DatabaseScope = Scope;
 
 	// Common stringize operations
 	/** An id as the lines and the boxes show it: 0012, -0001 */

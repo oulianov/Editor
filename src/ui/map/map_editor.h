@@ -20,6 +20,7 @@
 #include <QList>
 #include <QObject>
 #include <QPoint>
+#include <QPointer>
 #include <QRect>
 #include <QRectF>
 #include <QSize>
@@ -152,7 +153,7 @@ public:
 	QRect selectionArea() const;
 	/** The selection shown, where the selected items are dragged */
 	QRect selectionRect() const;
-	/** The events (ids) and start positions (Core::StartMarker) selected on
+	/** The events (ids) and start positions (TilePainter::StartMarker) selected on
 	 *  the event layer */
 	QList<int> selectedEvents() const;
 	QList<int> selectedStarts() const;
@@ -256,7 +257,7 @@ public slots:
 	void pasteEvent();
 	void deleteEvent();
 	void placeTeleport();
-	/** The party's or a vehicle's start position (Core::StartMarker) */
+	/** The party's or a vehicle's start position (TilePainter::StartMarker) */
 	void placeStart(int kind);
 	void runHere();
 
@@ -361,7 +362,9 @@ private:
 	Cursor currentCursor() const;
 	bool currentlyDragging() const;
 
-	MapDocument* m_doc;
+	// gone while the editor waits for its deletion (QmlShell::destroyEditor),
+	// when the view removed may still read it: the getters expect it
+	QPointer<MapDocument> m_doc;
 	EditorState& m_state;
 	// the cell under the pointer: none (-1) until it is over the map, so
 	// the frame of the tool is not drawn on a map just opened
@@ -382,7 +385,7 @@ private:
 	bool m_selecting = false;
 	bool m_drawing = false;
 	bool m_cancelled = false;
-	// event layer: the event or the start position (a Core::StartMarker)
+	// event layer: the event or the start position (a TilePainter::StartMarker)
 	// dragged from the selected cell
 	int m_dragEventId = 0;
 	int m_dragStart = -1;
@@ -394,7 +397,7 @@ private:
 	bool m_selDragging = false;
 	bool m_selMoving = false;
 	QPoint m_selGrab;
-	// event layer: the events (ids) and the start positions (Core::StartMarker)
+	// event layer: the events (ids) and the start positions (TilePainter::StartMarker)
 	// selected in m_selArea, dragged by an offset of cells
 	QList<int> m_selEvents;
 	QList<int> m_selStarts;

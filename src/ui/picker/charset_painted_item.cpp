@@ -180,6 +180,7 @@ QRectF CharSetPaintedItem::sourceRect() const {
 void CharSetPaintedItem::tick() {
 	static const int walkPatterns[4] = {Frame_middle, Frame_right, Frame_middle, Frame_left};
 
+	bool changed = false;
 	frame_count++;
 
 	if (frame_count == 90) {
@@ -189,18 +190,24 @@ void CharSetPaintedItem::tick() {
 			if (m_facing > Direction_left) {
 				m_facing = Direction_up;
 			}
+			changed = true;
 			emit facingChanged();
 		}
 	}
 
 	if (m_walk) {
-		m_frame = walkPatterns[m_pattern];
-		emit frameChanged();
+		if (m_frame != walkPatterns[m_pattern]) {
+			m_frame = walkPatterns[m_pattern];
+			changed = true;
+			emit frameChanged();
+		}
 
 		if (frame_count % 6 == 0) {
 			m_pattern = (m_pattern + 1) % 4;
 		}
 	}
 
-	update();
+	if (changed) {
+		update();
+	}
 }

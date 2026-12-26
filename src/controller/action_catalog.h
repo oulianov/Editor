@@ -140,9 +140,6 @@ public:
 	/** "mainToolBar" (the window's) and "toolBar" (the palette's): action
 	 *  names, "" a separator */
 	Q_INVOKABLE QStringList toolBar(const QString& toolbar) const;
-	QStringList toolBarNames() const;
-	/** The title of a toolbar (the palette's has one), empty for none */
-	QString toolBarTitle(const QString& toolbar) const;
 
 	/** The action is chosen (a menu, a button, its keys): triggered */
 	Q_INVOKABLE void trigger(const QString& name);

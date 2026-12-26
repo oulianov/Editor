@@ -73,11 +73,6 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>Helmet</source>
-        <translation>兜</translation>
-    </message>
-    <message>
-        <location line="+8"/>
         <source>Other:</source>
         <translation>装飾品：</translation>
     </message>
@@ -308,6 +303,10 @@
     <message>
         <source>The chance to inflict each condition checked below</source>
         <translation>下でチェックした各状態になる確率</translation>
+    </message>
+    <message>
+        <source>Helmet:</source>
+        <translation>兜：</translation>
     </message>
 </context>
 <context>
@@ -19897,6 +19896,14 @@ Put it next to the Editor or in the PATH, or locate its program.</source>
     <message>
         <source>Reset</source>
         <translation>リセット</translation>
+    </message>
+    <message>
+        <source>String variables</source>
+        <translation>文字列変数</translation>
+    </message>
+    <message>
+        <source>String variable</source>
+        <translation>文字列変数</translation>
     </message>
 </context>
 <context>

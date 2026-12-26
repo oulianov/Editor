@@ -50,7 +50,6 @@ class MapOverlay : public QQuickItem
 	Q_PROPERTY(qreal cellSize READ cellSize WRITE setCellSize NOTIFY cellSizeChanged)
 	Q_PROPERTY(bool grid READ grid WRITE setGrid NOTIFY gridChanged)
 	Q_PROPERTY(QRect area READ area WRITE setArea NOTIFY areaChanged)
-	Q_PROPERTY(int rectangleCount READ rectangleCount NOTIFY drawn)
 
 public:
 	explicit MapOverlay(QQuickItem* parent = nullptr);
@@ -74,16 +73,12 @@ public:
 	QRect area() const;
 	void setArea(const QRect& cells);
 
-	/** The rectangles drawn (tests: only the part in sight has them) */
-	int rectangleCount() const;
-
 signals:
 	void editorChanged();
 	void zoomChanged();
 	void cellSizeChanged();
 	void gridChanged();
 	void areaChanged();
-	void drawn();
 
 protected:
 	QSGNode* updatePaintNode(QSGNode* old_node, UpdatePaintNodeData* data) override;

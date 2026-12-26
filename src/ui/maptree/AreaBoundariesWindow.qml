@@ -58,7 +58,6 @@ Ez.DialogWindow {
                 : view.hasSelection ? qsTr("X: %1  Y: %2  Width: %3  Height: %4").arg(view.selection.x).arg(view.selection.y)
                                           .arg(view.selection.width).arg(view.selection.height)
                 : ""
-            font: Ez.Metrics.font
             Layout.fillWidth: true
         }
     }

@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**
@@ -82,21 +81,16 @@ Ez.DialogWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            Controls.TabBar {
+            Ez.TabBar {
                 id: tabs
                 objectName: "tabExperience"
                 Layout.fillWidth: true
-                font: Ez.Metrics.font
 
-                Controls.TabButton {
+                Ez.TabButton {
                     text: qsTr("Total Experience")
-                    width: implicitWidth
-                    font: Ez.Metrics.font
                 }
-                Controls.TabButton {
+                Ez.TabButton {
                     text: qsTr("Experience Per Level")
-                    width: implicitWidth
-                    font: Ez.Metrics.font
                 }
             }
             StackLayout {

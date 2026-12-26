@@ -127,7 +127,6 @@ public:
 	/** The document of a map, made unless it is open (its view reads it) */
 	MapDocument* openDocument(int id);
 	MapDocument* document(int id) const;
-	QList<int> documentIds() const;
 	/** documentClosing first: the views of the document let it go */
 	void closeDocument(int id);
 	/** The modified maps in the interface's order ("0003: Village"), at

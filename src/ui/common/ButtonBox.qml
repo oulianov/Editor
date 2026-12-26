@@ -96,20 +96,36 @@ Controls.DialogButtonBox {
         Kirigami.MnemonicData.controlType: Kirigami.MnemonicData.DialogButton
     }
 
+    onContentChildrenChanged: row.readButtons()
     contentItem: Item {
         id: row
 
         /**
-         * The buttons shown, in the box's order (the platform's), with their
-         * sizes: those at the left edge, those at the right edge, and the
-         * width they need
+         * The buttons of the box, in no order. Not bound to contentChildren:
+         * a button added widens the box, which then sorts its buttons and
+         * says they changed while `buttons` is still read (a binding loop).
+         * The same ones in another order are only placed again.
+         */
+        property var boxButtons: []
+        function readButtons() {
+            const now = Array.from(root.contentChildren)
+            if (now.length !== boxButtons.length || now.some(button => !boxButtons.includes(button))) {
+                boxButtons = now
+            } else {
+                Qt.callLater(place)
+            }
+        }
+        Component.onCompleted: readButtons()
+
+        /**
+         * The buttons shown with their sizes: those at the left edge, those
+         * at the right edge, and the width they need
          */
         readonly property var buttons: {
             const left = []
             const right = []
             let height = 0
-            // in the box's order, again when it sorts a button added
-            for (const button of root.contentChildren) {
+            for (const button of boxButtons) {
                 if (!button.visible) {
                     continue
                 }
@@ -139,14 +155,15 @@ Controls.DialogButtonBox {
         implicitWidth: buttons.width
         implicitHeight: buttons.height
 
-        // the left group from the left edge, the right one to the right
-        // edge; narrower than they need (a message over a small window):
-        // all narrowed alike
+        // in the box's order (the platform's), the left group from the left
+        // edge, the right one to the right edge; narrower than they need (a
+        // message over a small window): all narrowed alike
         function place() {
             const scale = width > 0 && width < buttons.width ? width / buttons.width : 1
+            const order = Array.from(root.contentChildren)
             const placeGroup = (group, start) => {
                 let x = start
-                for (const entry of group) {
+                for (const entry of group.slice().sort((a, b) => order.indexOf(a.button) - order.indexOf(b.button))) {
                     const button = entry.button
                     button.width = Math.floor(entry.size.width * scale)
                     button.height = entry.size.height

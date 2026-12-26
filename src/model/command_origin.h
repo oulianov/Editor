@@ -71,7 +71,4 @@ namespace CommandOrigin {
 	 *  a call of EasyRPG Player's plugin on the first line of a comment also
 	 *  with DynRPG */
 	bool runs(const QString& origin, const lcf::rpg::EventCommand& command);
-	/** The origins of uses() the game open does not run (runs()): what of
-	 *  the command it ignores */
-	QStringList notRun(const lcf::rpg::EventCommand& command);
 }

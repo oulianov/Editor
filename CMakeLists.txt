@@ -104,11 +104,8 @@ set(EDITOR_SOURCES
 	src/common/image_import.h
 	src/common/image_loader.cpp
 	src/common/image_loader.h
-	src/common/scope_guard.h
 	src/common/search_match.cpp
 	src/common/search_match.h
-	src/common/sortfilter_proxy_models.cpp
-	src/common/sortfilter_proxy_models.h
 	src/controller/action_catalog.cpp
 	src/controller/action_catalog.h
 	src/controller/database_apply.cpp
@@ -134,44 +131,39 @@ set(EDITOR_SOURCES
 	src/core.h
 	src/defines.h
 	src/main.cpp
-	src/model/actor.cpp
-	src/model/actor.h
-	src/model/animation.cpp
-	src/model/animation.h
 	src/model/animation_editor.cpp
 	src/model/animation_editor.h
 	src/model/animation_tools.cpp
 	src/model/animation_tools.h
-	src/model/attribute.cpp
-	src/model/attribute.h
 	src/model/autotile.cpp
 	src/model/autotile.h
-	src/model/battleranimation.cpp
-	src/model/battleranimation.h
 	src/model/battler_animation_editor.cpp
 	src/model/battler_animation_editor.h
 	src/model/call_command.cpp
 	src/model/call_command.h
-	src/model/chipset.cpp
-	src/model/chipset.h
 	src/model/chipset_editor.cpp
 	src/model/chipset_editor.h
-	src/model/class.cpp
-	src/model/class.h
+	src/model/command_access.h
 	src/model/command_catalog.cpp
 	src/model/command_catalog.h
 	src/model/command_colors.cpp
 	src/model/command_colors.h
 	src/model/command_origin.cpp
 	src/model/command_origin.h
+	src/model/command_registry.cpp
+	src/model/command_registry.h
+	src/model/command_references.cpp
+	src/model/command_references.h
 	src/model/command_schema.cpp
 	src/model/command_schema.h
-	src/model/commonevent.cpp
-	src/model/commonevent.h
+	src/model/command_schema_dsl.cpp
+	src/model/command_schema_dsl.h
+	src/model/command_schema_easyrpg.cpp
+	src/model/command_schema_maniac.cpp
+	src/model/command_schema_rpgmaker.cpp
+	src/model/command_schema_rpgmaker_map.cpp
 	src/model/editor_state.cpp
 	src/model/editor_state.h
-	src/model/enemy.cpp
-	src/model/enemy.h
 	src/model/event_branches.cpp
 	src/model/event_branches.h
 	src/model/event_command_defaults.cpp
@@ -213,8 +205,6 @@ set(EDITOR_SOURCES
 	src/model/resource_library.h
 	src/model/audio_library.cpp
 	src/model/audio_library.h
-	src/model/item.cpp
-	src/model/item.h
 	src/model/map_document.cpp
 	src/model/map_document.h
 	src/model/map_document_file.cpp
@@ -269,30 +259,14 @@ set(EDITOR_SOURCES
 	src/model/project_watcher.cpp
 	src/model/project_watcher.h
 	src/model/stale_choice.h
-	src/model/rpg_base.cpp
-	src/model/rpg_base.h
-	src/model/rpg_reflect.h
-	src/model/rpg_metatypes.h
-	src/model/skill.cpp
-	src/model/skill.h
-	src/model/state.cpp
-	src/model/state.h
-	src/model/switch.cpp
-	src/model/switch.h
-	src/model/terrain.cpp
-	src/model/terrain.h
 	src/model/test_battle.cpp
 	src/model/test_battle.h
 	src/model/test_play_options.cpp
 	src/model/test_play_options.h
 	src/model/transparent_color.cpp
 	src/model/transparent_color.h
-	src/model/troop.cpp
-	src/model/troop.h
 	src/model/troop_layout.cpp
 	src/model/troop_layout.h
-	src/model/variable.cpp
-	src/model/variable.h
 	src/model/vocabulary_fields.cpp
 	src/model/vocabulary_fields.h
 	src/render/chipset_editor_painter.cpp
@@ -315,6 +289,12 @@ set(EDITOR_SOURCES
 	src/render/tile_painter.h
 	src/stringizer.cpp
 	src/stringizer.h
+	src/stringizer_easyrpg.cpp
+	src/stringizer_maniac.cpp
+	src/stringizer_names.cpp
+	src/stringizer_p.h
+	src/stringizer_rpgmaker.cpp
+	src/stringizer_rpgmaker_scene.cpp
 	src/ui/common/help.cpp
 	src/ui/common/help.h
 	src/model/database_list_data.cpp
@@ -360,6 +340,7 @@ set(EDITOR_QML_UI
 	src/ui/commands/ControlTextProcessingEditor.qml
 	src/ui/commands/EnemyEncounterEditor.qml
 	src/ui/commands/ErasePictureEditor.qml
+	src/ui/commands/FieldRules.qml
 	src/ui/commands/KeyInputProcEditor.qml
 	src/ui/commands/MessageCodePopup.qml
 	src/ui/commands/MessageTextArea.qml
@@ -374,6 +355,7 @@ set(EDITOR_QML_UI
 	src/ui/commands/SchemaField.qml
 	src/ui/commands/SchemaForm.qml
 	src/ui/commands/SchemaRows.qml
+	src/ui/commands/SchemaTools.qml
 	src/ui/commands/ShowBattleAnimationEditor.qml
 	src/ui/commands/ShowChoiceEditor.qml
 	src/ui/commands/ShowMessageEditor.qml
@@ -395,6 +377,7 @@ set(EDITOR_QML_UI
 	src/ui/common/DialogButton.qml
 	src/ui/common/DialogWindow.qml
 	src/ui/common/DownloadBar.qml
+	src/ui/common/EditMenuItem.qml
 	src/ui/common/EditorIcon.qml
 	src/ui/common/FieldButton.qml
 	src/ui/common/FileField.qml
@@ -409,6 +392,7 @@ set(EDITOR_QML_UI
 	src/ui/common/Note.qml
 	src/ui/common/NumberDialog.qml
 	src/ui/common/Origins.qml
+	src/ui/common/OriginMark.qml
 	src/ui/common/OriginTag.qml
 	src/ui/common/OriginTip.qml
 	src/ui/common/PathField.qml
@@ -424,6 +408,8 @@ set(EDITOR_QML_UI
 	src/ui/common/Slider.qml
 	src/ui/common/SliderField.qml
 	src/ui/common/TableHeader.qml
+	src/ui/common/TabBar.qml
+	src/ui/common/TabButton.qml
 	src/ui/common/SpinBox.qml
 	src/ui/common/SpriteField.qml
 	src/ui/common/SystemColorComboBox.qml
@@ -491,6 +477,7 @@ set(EDITOR_QML_UI
 	src/ui/event/EventEditorWindow.qml
 	src/ui/event/EventPageEditor.qml
 	src/ui/event/MoveRouteEditor.qml
+	src/ui/event/MoveRouteList.qml
 	src/ui/event/RefChoice.qml
 	src/ui/event/UpperTileDialog.qml
 	src/ui/map/MapCanvas.qml
@@ -563,6 +550,8 @@ set(EDITOR_QML_UI
 set_source_files_properties(src/ui/common/Metrics.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # where a command or an option comes from (Maniac Patch, EasyRPG...): one for all the windows
 set_source_files_properties(src/ui/common/Origins.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+# the texts and the origins of the schemas of the commands
+set_source_files_properties(src/ui/commands/SchemaTools.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 list(APPEND EDITOR_SOURCES src/ui/shell/qml_engine.cpp src/ui/shell/qml_engine.h
 	src/ui/shell/editor_window.cpp src/ui/shell/editor_window.h
 	src/ui/shell/database_windows.cpp src/ui/shell/database_windows.h
@@ -655,6 +644,7 @@ set(EDITOR_QML_INTERFACE
 	src/ui/event/event_tools.h
 	src/ui/map/map_events_item.cpp
 	src/ui/map/map_events_item.h
+	src/ui/map/map_item_support.h
 	src/ui/map/map_layer_item.cpp
 	src/ui/map/map_layer_item.h
 	src/ui/map/map_overlay_item.cpp
@@ -721,7 +711,7 @@ qt_standard_project_setup(
 # the editing logic (model, controllers) and the drawing of the tiles,
 # which the tests use too: it is built without Qt Quick
 set(EDITOR_CORE_SOURCES ${EDITOR_SOURCES})
-set(EDITOR_CORE_REGEX "^src/(model|common|render|controller)/|^src/(core|stringizer|defines)\\.")
+set(EDITOR_CORE_REGEX "^src/(model|common|render|controller)/|^src/(core|stringizer(_[a-z_]+)?|defines)\\.")
 list(FILTER EDITOR_CORE_SOURCES INCLUDE REGEX "${EDITOR_CORE_REGEX}")
 list(FILTER EDITOR_SOURCES EXCLUDE REGEX "${EDITOR_CORE_REGEX}")
 qt_add_library(editor_core STATIC ${EDITOR_CORE_SOURCES})
@@ -1076,11 +1066,17 @@ if(TARGET Qt6::lrelease)
 	qt_add_translation(EDITOR_TRANSLATIONS ${TRANSLATION_SOURCES}
 		OPTIONS -compress -nounfinished -removeidentical)
 	target_sources(${EXE_NAME} PRIVATE ${TRANSLATION_RES} ${EDITOR_TRANSLATIONS})
-	add_custom_target(translations
-		COMMAND $<TARGET_FILE:Qt6::lupdate> ${CMAKE_CURRENT_SOURCE_DIR}/src -ts ${TRANSLATION_SOURCES} -no-obsolete -locations relative
-		WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-		COMMENT "Create/Update translations..."
-		COMMAND_EXPAND_LISTS VERBATIM)
+	# the texts without a translation (builds/translations.py; the files are
+	# kept by hand: lupdate would rewrite them)
+	find_package(Python3 COMPONENTS Interpreter QUIET)
+	if(Python3_Interpreter_FOUND AND TARGET Qt6::lupdate)
+		add_custom_target(translations
+			COMMAND ${CMAKE_COMMAND} -E env "LUPDATE=$<TARGET_FILE:Qt6::lupdate>"
+				${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/builds/translations.py check
+			WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+			COMMENT "Checking the translations..."
+			VERBATIM)
+	endif()
 else()
 	message(STATUS "Disabling translation support")
 endif()

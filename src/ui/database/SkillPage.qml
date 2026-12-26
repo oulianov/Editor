@@ -109,7 +109,6 @@ DatabaseEntryPage {
         Ez.Label {
             text: String(Math.round(slider.value))
             horizontalAlignment: Text.AlignRight
-            font: Ez.Metrics.font
             Layout.minimumWidth: digits.advanceWidth
             TextMetrics {
                 id: digits
@@ -418,7 +417,6 @@ DatabaseEntryPage {
                     Layout.fillWidth: true
                     Ez.Label {
                         text: qsTr("Line 1") + " [" + qsTr("%S = User, %O = Target, %U = Skill") + "]"
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -436,7 +434,6 @@ DatabaseEntryPage {
                     }
                     Ez.Label {
                         text: qsTr("Line 2") + " [" + qsTr("%S = User, %O = Target, %U = Skill") + "]"
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -454,7 +451,6 @@ DatabaseEntryPage {
                     }
                     Ez.Label {
                         text: qsTr("Failure")
-                        font: Ez.Metrics.font
                     }
                     Ez.ComboBox {
                         objectName: "comboFailure"

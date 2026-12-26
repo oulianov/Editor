@@ -170,7 +170,7 @@ void QmlShellDialogs::convertResult(const QString& error, const QString& backup)
 
 bool QmlShellDialogs::maniacCheck(const ManiacCompat::Report& report, const QString& backup)
 {
-	return ManiacCheckWindow::ask(m_window(), report, backup);
+	return ManiacCheckWindow::ask(m_window(), report, backup, m_showPlace);
 }
 
 void QmlShellDialogs::maniacResult(const ManiacResult& result)
@@ -182,7 +182,7 @@ bool QmlShellDialogs::turnedOffCheck(const ManiacCompat::Report& report)
 {
 	// over Project Settings
 	QWindow* over = QmlHost::frontWindow();
-	return ManiacCheckWindow::askTurnedOff(over ? over : m_window(), report);
+	return ManiacCheckWindow::askTurnedOff(over ? over : m_window(), report, m_showPlace);
 }
 
 bool QmlShellDialogs::mapProperties(lcf::rpg::MapInfo& info, lcf::rpg::Map& map)

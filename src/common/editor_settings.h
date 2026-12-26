@@ -17,9 +17,13 @@
 
 #pragma once
 
+#include <QElapsedTimer>
+#include <QHash>
+#include <QLatin1StringView>
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QVariant>
 
 /**
  * The options of the Editor (the Editor Settings window), saved with
@@ -156,6 +160,13 @@ private:
 	/** The palette and the icons of the scheme chosen, as the platform shows it now */
 	void updateColors();
 
+	/** The options read in the last half second, by key (invalid: not
+	 *  set): some are asked for every field at every keystroke. Read from
+	 *  QSettings again after that, so an option changed by another Editor
+	 *  running is followed. Only the window's thread reads the options. The
+	 *  RTP folders are not in it. */
+	mutable QHash<QLatin1StringView, QVariant> m_values;
+	mutable QElapsedTimer m_valuesAge;
 	bool m_watching = false;
 	bool m_dark = false;
 };

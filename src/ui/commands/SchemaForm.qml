@@ -32,7 +32,7 @@ ColumnLayout {
     id: root
 
     required property Ez.CommandEditSession session
-    readonly property string title: tr(session.schema.title)
+    readonly property string title: Ez.SchemaTools.tr(session.schema.title)
     /** The sections shown, by index (a column of a hand-written editor); null: all */
     property var only: null
     /** The objectNames of the controls of fields, by id (those a hand-written editor gives); else the id */
@@ -62,47 +62,14 @@ ColumnLayout {
     function itemShown(field, item) {
         return (!item.kept || session.read(field.id) === item.value) && !itemHidden(field, item)
     }
-    /** The origin a field shows the tag of: its own, else the one of its item chosen (a list) */
-    function originOf(field) {
-        if (field.origin) {
-            return field.origin
-        }
-        if (!field.radio && (field.items ?? []).length > 0 && session.revision >= 0) {
-            const value = session.read(field.id)
-            const item = field.items.find(one => one.value === value)
-            return item ? item.origin ?? "" : ""
-        }
-        return ""
-    }
-    /** The command uses what comes from origin in the field, and the game does not run it */
-    function warns(field, origin) {
-        if (!origin || Ez.Origins.available(origin) || session.revision < 0) {
-            return false
-        }
-        return field.origin ? session.isSet(field.id) : true
-    }
-
-    /** A text of the schema in the language of the interface */
-    function tr(text) {
-        if (!text || !text.text) {
-            return ""
-        }
-        const shown = text.context === "" ? text.text : qsTranslate(text.context, text.text)
-        return text.number >= 0 ? shown.arg(text.number) : shown
-    }
 
     /** The text of a radio button of a choice (the pages of the keyboard: in the game's encoding) */
     function itemText(field, item) {
         if (field.kind === "CharacterSet") {
             const page = session.characterSets.find(one => one.value === item.value)
-            return tr(page ? page.text : item.text)
+            return Ez.SchemaTools.tr(page ? page.text : item.text)
         }
-        return tr(item.text)
-    }
-
-    /** A field whose control takes the width of its row */
-    function isWide(field) {
-        return field.list !== "" || ["File", "String", "Map", "Character", "Choice", "Tile", "Location", "Note"].includes(field.kind)
+        return Ez.SchemaTools.tr(item.text)
     }
 
     /** A sample beside the fields of its section (RPG Maker's sample of a flash) */
@@ -228,7 +195,7 @@ ColumnLayout {
             id: section
 
             required property var modelData
-            readonly property string title: root.tr(modelData.title)
+            readonly property string title: Ez.SchemaTools.tr(modelData.title)
             /** The add-on all its fields come from: its tag on its title, none on them ("" for none, or several) */
             readonly property string origin: {
                 if (title === "") {
@@ -241,8 +208,7 @@ ColumnLayout {
                         fields.push(...option.inline)
                     }
                 }
-                const origins = fields.map(field => field.origin ?? "")
-                return origins.length > 0 && origins.every(one => one === origins[0]) ? origins[0] : ""
+                return Ez.SchemaTools.commonOrigin(fields)
             }
             /** The command has a value of that add-on, and the game does not run it */
             readonly property bool originWarning: origin !== "" && root.session.revision >= 0 && !Ez.Origins.available(origin)
@@ -297,13 +263,15 @@ ColumnLayout {
                         // the rules, read again on every change
                         readonly property int revision: root.session.revision
                         readonly property bool fieldShown: revision < 0 ? false : root.session.isShown(field.id)
-                        readonly property bool fieldVisible: revision < 0 ? false : root.session.isVisible(field.id)
-                        readonly property bool fieldEnabled: revision < 0 ? false : fieldVisible && root.session.isEnabled(field.id)
+                        readonly property FieldRules rules: FieldRules {
+                            session: root.session
+                            fieldId: cell.field.id
+                        }
 
                         visible: fieldShown && (revision < 0 || !root.itemHidden(field, modelData.item))
                         // the controls of the fields hidden (the other modes, operands...) made once shown
                         active: visible
-                        enabled: fieldEnabled
+                        enabled: rules.enabled
                         Layout.columnSpan: modelData.span
                         Layout.fillWidth: modelData.type === "controls" || modelData.type === "radios"
                         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -314,51 +282,28 @@ ColumnLayout {
                         Component {
                             id: label
                             Ez.FormLabel {
-                                id: fieldLabel
-                                readonly property string origin: cell.revision < 0 ? "" : root.originOf(cell.field)
-                                text: root.tr(cell.field.label)
-                                // its tag after the text
-                                rightPadding: labelTag.width > 0 ? labelTag.width + Ez.Metrics.columnSpacing : 0
-                                Ez.OriginTag {
-                                    id: labelTag
-                                    objectName: root.nameOf(cell.field.id) + "Tag"
-                                    origin: fieldLabel.origin === section.origin ? "" : fieldLabel.origin
-                                    warning: root.warns(cell.field, fieldLabel.origin)
-                                    x: fieldLabel.leftPadding + fieldLabel.contentWidth + Ez.Metrics.columnSpacing
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                                Ez.OriginTip {
-                                    origin: fieldLabel.origin
-                                }
+                                text: Ez.SchemaTools.tr(cell.field.label)
+                                // the items of radio buttons have their own
+                                origin: cell.field.radio ? cell.field.origin ?? "" : Ez.SchemaTools.originOf(root.session, cell.field)
+                                originWarning: Ez.SchemaTools.warns(root.session, cell.field, origin)
+                                originTagged: origin !== section.origin
+                                originTagName: root.nameOf(cell.field.id) + "Tag"
                             }
                         }
 
                         Component {
                             id: radio
                             Ez.RadioButton {
-                                id: optionRadio
                                 readonly property var item: cell.modelData.item
-                                readonly property string origin: item.origin ?? ""
+                                origin: item.origin ?? ""
+                                originTagged: origin !== section.origin
                                 objectName: root.radioName(cell.field, item)
                                 // "Constant:", the value after it
                                 text: root.itemText(cell.field, item) + (cell.modelData.fields.length > 0 ? ":" : "")
                                 enabled: Ez.Origins.available(origin)
                                 jsonData: root.session
-                                key: cell.fieldVisible ? cell.field.path : "/defaults/" + cell.field.id
+                                key: cell.rules.applies ? cell.field.path : "/defaults/" + cell.field.id
                                 value: item.value
-                                // its tag after the text
-                                rightPadding: horizontalPadding + (optionTag.width > 0 ? optionTag.width + Ez.Metrics.columnSpacing : 0)
-                                Ez.OriginTag {
-                                    id: optionTag
-                                    objectName: optionRadio.objectName + "Tag"
-                                    origin: optionRadio.origin === section.origin ? "" : optionRadio.origin
-                                    warning: optionRadio.checked && !Ez.Origins.available(origin)
-                                    x: optionRadio.leftPadding + optionRadio.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                                Ez.OriginTip {
-                                    origin: optionRadio.origin
-                                }
                             }
                         }
 
@@ -382,10 +327,10 @@ ColumnLayout {
                                 Repeater {
                                     model: cell.field.items
                                     Ez.RadioButton {
-                                        id: itemRadio
                                         required property var modelData
                                         required property int index
-                                        readonly property string origin: modelData.origin ?? ""
+                                        origin: modelData.origin ?? ""
+                                        originTagged: origin !== section.origin
                                         readonly property int place: Math.max(0, radioGrid.shownValues.indexOf(modelData.value))
                                         // the cross: Up, Left, Right, Down
                                         Layout.row: cell.field.cross ? [0, 1, 1, 2][index] ?? 0 : place % radioGrid.lines
@@ -395,36 +340,21 @@ ColumnLayout {
                                         visible: cell.revision < 0 ? false : root.itemShown(cell.field, modelData)
                                         enabled: Ez.Origins.available(origin)
                                         jsonData: root.session
-                                        key: cell.fieldVisible ? cell.field.path : "/defaults/" + cell.field.id
+                                        key: cell.rules.applies ? cell.field.path : "/defaults/" + cell.field.id
                                         value: modelData.value
-                                        // its tag after the text
-                                        rightPadding: horizontalPadding + (itemTag.width > 0 ? itemTag.width + Ez.Metrics.columnSpacing : 0)
-                                        Ez.OriginTag {
-                                            id: itemTag
-                                            objectName: itemRadio.objectName + "Tag"
-                                            origin: itemRadio.origin === section.origin ? "" : itemRadio.origin
-                                            warning: itemRadio.checked && !Ez.Origins.available(origin)
-                                            x: itemRadio.leftPadding + itemRadio.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-                                        Ez.OriginTip {
-                                            origin: itemRadio.origin
-                                        }
                                     }
                                 }
                                 }
                                 Repeater {
                                     model: cell.modelData.fields
-                                    SchemaField {
+                                    CommandField {
                                         required property var modelData
-                                        readonly property bool fieldVisible: cell.revision < 0 ? false : root.session.isVisible(modelData.id)
                                         session: root.session
+                                        fieldId: modelData.id
                                         field: modelData
                                         name: root.nameOf(modelData.id)
-                                        bound: fieldVisible
                                         tagShown: section.origin === "" || (modelData.origin ?? "") !== section.origin
-                                        visible: fieldVisible && root.session.originShown(modelData.id)
-                                        enabled: cell.revision < 0 ? false : fieldVisible && root.session.isEnabled(modelData.id)
+                                        hides: true
                                     }
                                 }
                                 Item {
@@ -439,14 +369,13 @@ ColumnLayout {
                                 spacing: Ez.Metrics.columnSpacing
                                 Repeater {
                                     model: cell.modelData.fields
-                                    SchemaField {
+                                    CommandField {
                                         required property var modelData
                                         required property int index
-                                        readonly property bool fieldVisible: cell.revision < 0 ? false : root.session.isVisible(modelData.id)
                                         session: root.session
+                                        fieldId: modelData.id
                                         field: modelData
                                         name: root.nameOf(modelData.id)
-                                        bound: fieldVisible
                                         tagShown: section.origin === "" || (modelData.origin ?? "") !== section.origin
                                         // the first is the row's (its cell shows and greys it); the
                                         // next ones: the value of a mode, hidden when another mode
@@ -457,14 +386,13 @@ ColumnLayout {
                                         visible: ((index === 0 && !cell.modelData.option)
                                                   || (cell.modelData.option && (!root.session.schema.hides || cell.revision < 0
                                                                                 || root.session.holdsExcept(modelData.id, cell.field.id)))
-                                                  || fieldVisible)
-                                                 && (cell.revision < 0 || root.session.originShown(modelData.id))
-                                        enabled: cell.revision < 0 ? false : fieldVisible && root.session.isEnabled(modelData.id)
+                                                  || rules.applies)
+                                                 && rules.originShown
                                     }
                                 }
                                 Item {
                                     // the controls keep their width, the row reaches the end of the cell
-                                    Layout.fillWidth: !cell.modelData.fields.some(one => root.isWide(one))
+                                    Layout.fillWidth: !cell.modelData.fields.some(one => one.wide)
                                 }
                             }
                         }

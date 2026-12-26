@@ -49,6 +49,8 @@ Controls.ApplicationWindow {
      * project is not read again from disk meanwhile (ModalWindowLocks)
      */
     property bool ownEditLock: false
+    /** The page of the help its Help button opens ("": the window answers buttonBox.helpRequested itself) */
+    property string helpTopic: ""
 
     signal accepting(var accepting)
     signal rejecting(var rejecting)
@@ -138,6 +140,11 @@ Controls.ApplicationWindow {
             standardButtons: Controls.DialogButtonBox.Ok | Controls.DialogButtonBox.Cancel
             onAccepted: root.accept()
             onRejected: root.reject()
+            onHelpRequested: {
+                if (root.helpTopic !== "") {
+                    Ez.Editor.help(root.helpTopic, root.contentItem)
+                }
+            }
             Component.onCompleted: {
                 for (const button of root.buttons) {
                     addItem(button)

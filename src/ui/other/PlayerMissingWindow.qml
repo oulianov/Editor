@@ -57,7 +57,6 @@ Ez.DialogWindow {
             objectName: "messageText"
             text: qsTr("The EasyRPG Player was not found.\n\nPut it next to the Editor or in the PATH, or locate its program.")
             wrapMode: Text.Wrap
-            font: Ez.Metrics.font
             Layout.fillWidth: true
             Layout.preferredWidth: 340
         }

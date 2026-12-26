@@ -16,6 +16,8 @@
  */
 
 #include "export_references.h"
+#include "command_access.h"
+#include "command_references.h"
 #include "defines.h"
 #include "move_route_codec.h"
 #include <QRegularExpression>
@@ -284,41 +286,63 @@ void GameReferences::collectMove(const lcf::rpg::MoveCommand& move)
 	}
 }
 
+namespace {
+/** The list of the database of a kind of field, KindCount for none (switches, variables...) */
+GameReferences::Kind listOf(CommandSchema::Kind kind)
+{
+	switch (kind) {
+	case CommandSchema::Kind::Actor: return GameReferences::Actor;
+	case CommandSchema::Kind::Class: return GameReferences::Class;
+	case CommandSchema::Kind::Skill: return GameReferences::Skill;
+	case CommandSchema::Kind::Item: return GameReferences::Item;
+	case CommandSchema::Kind::Troop: return GameReferences::Troop;
+	case CommandSchema::Kind::Terrain: return GameReferences::Terrain;
+	case CommandSchema::Kind::State: return GameReferences::State;
+	case CommandSchema::Kind::Animation: return GameReferences::Animation;
+	case CommandSchema::Kind::Chipset: return GameReferences::Chipset;
+	case CommandSchema::Kind::CommonEvent: return GameReferences::CommonEvent;
+	default: return GameReferences::KindCount;
+	}
+}
+}
+
 void GameReferences::collectCommand(const lcf::rpg::EventCommand& com, const QString& where)
 {
-	const auto& p = com.parameters;
-	auto at = [&](size_t i) { return i < p.size() ? p[i] : 0; };
-	// Maniac Patch: 4 bits per value of a "mode" parameter, 0 for a constant
-	auto viaVariable = [&](size_t mode_index, int shift) { return ((at(mode_index) >> (shift * 4)) & 0xF) != 0; };
-	auto file = [&](const char* folder, bool variable) {
-		if (variable) {
-			dynamicFiles << tr("%1: a file of %2 named by a variable").arg(where, QString::fromLatin1(folder));
-		} else {
-			addFile(folder, com.string);
-		}
-	};
-	auto id = [&](Kind kind, int value, bool variable) {
-		if (variable) {
-			dynamic[kind] = true;
-		} else {
-			addId(kind, value);
-		}
-	};
-	// the many commands on "the party, a hero, the hero of a variable"
-	auto actors = [&]() {
-		if (at(0) == 1) {
-			addId(Actor, at(1));
-		} else if (at(0) == 2) {
-			dynamic[Actor] = true;
-		}
-	};
-
 	if (com.code >= 2000 && com.code < 4000) {
 		// EasyRPG and Maniac Patch commands read ids and names from variables and strings
 		extended = true;
 	}
 
-	switch (static_cast<Cmd>(com.code)) {
+	const auto code = static_cast<Cmd>(com.code);
+	// the options of the Maniac Patch count in every game: a game can run with
+	// it and not tell, and an entry too many is kept, never one too few
+	CommandReferences::forEach(com, true, [&](const CommandReferences::Reference& reference) {
+		if (reference.kind == CommandSchema::Kind::File) {
+			const char* folder = reference.field->folder;
+			if (reference.viaVariable) {
+				dynamicFiles << tr("%1: a file of %2 named by a variable").arg(where, QString::fromLatin1(folder));
+				return;
+			}
+			if (code == Cmd::ShowPicture && CommandAccess::param(com, 19) != 0) {
+				// RPG Maker 2003 1.12: a number from a variable ends the name
+				filePrefixes[QString::fromLatin1(folder)].insert(QString::fromUtf8(com.string.c_str(), com.string.size()));
+			}
+			addFile(folder, com.string);
+			return;
+		}
+		const Kind kind = listOf(reference.kind);
+		if (kind == KindCount) {
+			return;
+		}
+		if (reference.viaVariable) {
+			dynamic[kind] = true;
+		} else {
+			addId(kind, reference.value);
+		}
+	});
+
+	// what is in texts and moves
+	switch (code) {
 	case Cmd::ShowMessage:
 	case Cmd::ShowMessage_2:
 	case Cmd::ShowChoice:
@@ -341,155 +365,6 @@ void GameReferences::collectCommand(const lcf::rpg::EventCommand& com, const QSt
 		// DynRPG plugins and EasyRPG read commands from comments starting with @
 		if (!com.string.empty() && com.string.c_str()[0] == '@') {
 			extended = true;
-		}
-		break;
-	case Cmd::ChangeFaceGraphic:
-		file(FACESET, viaVariable(3, 0));
-		break;
-	case Cmd::PlayBGM:
-		file(MUSIC, viaVariable(4, 0));
-		break;
-	case Cmd::PlaySound:
-		file(SOUND, viaVariable(3, 0));
-		break;
-	case Cmd::ShowPicture:
-		if (p.size() > 17 && viaVariable(17, 2)) {
-			file(PICTURE, true);
-		} else if (p.size() > 19 && p[19] != 0) {
-			// RPG Maker 2003 1.12: a number from a variable ends the name
-			filePrefixes[QStringLiteral(PICTURE)].insert(QString::fromUtf8(com.string.c_str(), com.string.size()));
-			addFile(PICTURE, com.string);
-		} else {
-			addFile(PICTURE, com.string);
-		}
-		break;
-	case Cmd::ChangeSpriteAssociation:
-		id(Actor, at(0), viaVariable(3, 0));
-		file(CHARSET, viaVariable(3, 1));
-		break;
-	case Cmd::ChangeActorFace:
-		id(Actor, at(0), viaVariable(2, 0));
-		file(FACESET, viaVariable(2, 1));
-		break;
-	case Cmd::ChangeHeroName:
-	case Cmd::ChangeHeroTitle:
-		id(Actor, at(0), viaVariable(1, 0));
-		break;
-	case Cmd::ChangeVehicleGraphic:
-		addFile(CHARSET, com.string);
-		break;
-	case Cmd::ChangeSystemBGM:
-		file(MUSIC, viaVariable(5, 0));
-		break;
-	case Cmd::ChangeSystemSFX:
-		file(SOUND, viaVariable(4, 0));
-		break;
-	case Cmd::ChangeSystemGraphics:
-		file(SYSTEM, viaVariable(2, 0));
-		break;
-	case Cmd::PlayMovie:
-		addFile(MOVIE, com.string);
-		break;
-	case Cmd::ChangePBG:
-		file(PANORAMA, viaVariable(6, 0));
-		break;
-	case Cmd::ChangeBattleBG:
-		addFile(BACKDROP, com.string);
-		break;
-	case Cmd::EnemyEncounter:
-		id(Troop, at(1), at(0) != 0);
-		if (at(2) == 1) {
-			addFile(BACKDROP, com.string);
-		} else if (at(2) == 2) {
-			addId(Terrain, at(8));
-		}
-		break;
-	case Cmd::OpenShop:
-		for (size_t i = 4; i < p.size(); ++i) {
-			addId(Item, p[i]);
-		}
-		break;
-	case Cmd::ShowBattleAnimation:
-		addId(Animation, at(0));
-		break;
-	case Cmd::ShowBattleAnimation_B:
-		addId(Animation, at(0));
-		// a hero of the party (RPG_RT reads the side from 5 parameters on)
-		if (p.size() > 4 && at(3) != 0 && at(1) > 0) {
-			addId(Actor, at(1));
-		}
-		break;
-	case Cmd::ChangeMapTileset:
-		id(Chipset, at(0), viaVariable(1, 0));
-		break;
-	case Cmd::CallEvent:
-		if (at(0) == 0) {
-			addId(CommonEvent, at(1));
-		} else if (at(0) == 3 || at(0) == 4) {
-			dynamic[CommonEvent] = true;
-		}
-		break;
-	case Cmd::CallCommonEvent:
-		id(CommonEvent, at(2), at(1) != 0);
-		break;
-	case Cmd::ControlVars:
-		if (at(4) == 4) {
-			addId(Item, at(5));
-		} else if (at(4) == 5) {
-			addId(Actor, at(5));
-		}
-		break;
-	case Cmd::ChangeItems:
-		id(Item, at(2), at(1) != 0);
-		break;
-	case Cmd::ChangePartyMembers:
-		id(Actor, at(2), at(1) != 0);
-		break;
-	case Cmd::ChangeSkills:
-		actors();
-		id(Skill, at(4), at(3) != 0);
-		break;
-	case Cmd::ChangeEquipment:
-		actors();
-		if (at(2) == 0) {
-			id(Item, at(4), at(3) != 0);
-		}
-		break;
-	case Cmd::ChangeCondition:
-		actors();
-		addId(State, at(3));
-		break;
-	case Cmd::ChangeExp:
-	case Cmd::ChangeLevel:
-	case Cmd::ChangeParameters:
-	case Cmd::ChangeHP:
-	case Cmd::ChangeSP:
-	case Cmd::FullHeal:
-	case Cmd::SimulatedAttack:
-	case Cmd::ChangeBattleCommands:
-		actors();
-		break;
-	case Cmd::ChangeClass:
-		actors();
-		addId(Class, at(2));
-		break;
-	case Cmd::ConditionalBranch:
-		if (at(0) == 4) {
-			addId(Item, at(1));
-		} else if (at(0) == 5) {
-			addId(Actor, at(1));
-			if (at(2) == 4) {
-				addId(Skill, at(3));
-			} else if (at(2) == 5) {
-				addId(Item, at(3));
-			} else if (at(2) == 6) {
-				addId(State, at(3));
-			}
-		}
-		break;
-	case Cmd::ConditionalBranch_B:
-		if (at(0) == 2 || at(0) == 5) {
-			addId(Actor, at(1));
 		}
 		break;
 	case Cmd::MoveEvent: {

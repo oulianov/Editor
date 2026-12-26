@@ -10,7 +10,8 @@ import org.easyrpg.editor as Ez
  * One of several choices of a number of the project's data: checked when it
  * is value. As the radio buttons of RPG Maker 2003 (Windows' groups): Tab
  * stops on the one checked of its group (the first one when none is), the
- * arrow keys check the one before or after it in the group.
+ * arrow keys check the one before or after it in the group. The tag of its
+ * add-on (origin) is named after it: its objectName and "Tag".
  */
 Controls.RadioButton {
     id: root
@@ -61,6 +62,14 @@ Controls.RadioButton {
     property var jsonData: null
     property string key: ""
     property int value: 0
+    /** The add-on it comes from (Ez.Origins: "maniac"...): its tag after its
+     *  text, what the game needs over it while it does not run it. The page
+     *  greys it (enabled) */
+    property string origin: ""
+    /** What is set is not run by the game: the tag says so (Ez.OriginTag.warning) */
+    property bool originWarning: checked && !Ez.Origins.available(origin)
+    /** false: no tag of its own (its section has it), the tooltip alone */
+    property bool originTagged: true
 
     font: Ez.Metrics.font
     verticalPadding: Ez.Metrics.optionPadding
@@ -85,6 +94,21 @@ Controls.RadioButton {
         property: "leftPadding"
         value: (root.contentItem?.horizontalPadding ?? 0) + (root.indicator?.width ?? 0) + (root.contentItem?.spacing ?? 0)
         when: !root.visible && !root.mirrored && root.contentItem !== null && root.indicator !== null && root.indicator.width > 0
+    }
+
+    Ez.OriginMark {
+        id: mark
+        origin: root.origin
+        warning: root.originWarning
+        tagged: root.originTagged
+        tagName: root.objectName + "Tag"
+        textEnd: active ? root.leftPadding + root.contentItem.implicitWidth : 0
+    }
+    Binding {
+        target: root
+        property: "rightPadding"
+        value: root.horizontalPadding + mark.room
+        when: mark.room > 0
     }
 
     Ez.JsonField {

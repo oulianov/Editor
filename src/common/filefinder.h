@@ -57,6 +57,10 @@ namespace FileFinder {
 	 */
 	QString Find(const QDir& directory, const QString& filename, FileType type = FileType::Default, QDir::Filter filter = QDir::Files);
 	QString Find(const QDir& baseDir, const QString& subDir, const QString& filename, FileType type = FileType::Default, QDir::Filter filter = QDir::Files);
+	/** Find lists a folder once for the lookups that follow each other, as
+	 *  long as the folder has not changed: after writing, renaming or
+	 *  removing files, nothing listed before is used */
+	void ForgetListings();
 
 	/** The folders and the file of a name of the data, .. resolved as the Player does (never out of the first folder) */
 	QStringList SplitPath(const QString& path);

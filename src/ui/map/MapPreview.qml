@@ -49,8 +49,6 @@ Item {
     // the parts, for MapCanvas.qml and the tests
     property alias panoramaView: panorama
     property alias lowerView: lower
-    property alias upperView: upper
-    property alias eventsView: events
 
     implicitWidth: lower.implicitWidth
     implicitHeight: lower.implicitHeight

@@ -21,7 +21,6 @@
 
 namespace {
 
-const QString geometry_key = QStringLiteral("main_window_geometry");
 const QString layout_key = QStringLiteral("main_window_layout");
 const QString dock_layout_key = QStringLiteral("main_window_dock_layout");
 
@@ -148,24 +147,9 @@ Workspace WorkspaceStore::fromVariant(const QVariantMap& value, const QVariantMa
 	return workspace;
 }
 
-QByteArray WorkspaceStore::windowGeometry() const
-{
-	return value(geometry_key).toByteArray();
-}
-
-void WorkspaceStore::setWindowGeometry(const QByteArray& geometry)
-{
-	setValue(geometry_key, geometry);
-}
-
 QVariantMap WorkspaceStore::windowLayout() const
 {
 	return value(layout_key).toMap();
-}
-
-void WorkspaceStore::setWindowLayout(const QVariantMap& layout)
-{
-	setValue(layout_key, layout);
 }
 
 QByteArray WorkspaceStore::windowDockLayout() const

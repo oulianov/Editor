@@ -62,8 +62,9 @@ void DatabaseSession::setProjectData(ProjectDataGadget* gadget) {
 	open(gadget ? gadget->projectData() : nullptr);
 }
 
-void DatabaseSession::open(ProjectData* live) {
+void DatabaseSession::open(ProjectData* live, bool applies) {
 	m_live = live;
+	m_applies = applies;
 	discard();
 	emit projectDataChanged();
 	emit maniacChanged();
@@ -80,7 +81,7 @@ DatabaseSession* DatabaseSession::owning(const Json* json) {
 void DatabaseSession::discard() {
 	m_quiet = true;
 	m_copy = m_live ? *m_live : ProjectData();
-	m_base = m_copy.database();
+	m_base = m_applies ? m_copy.database() : lcf::rpg::Database();
 	// the vectors kept their address: the views read the copy again
 	m_json.notifyChanged(QString());
 	m_quiet = false;
@@ -89,7 +90,7 @@ void DatabaseSession::discard() {
 }
 
 DatabaseSession::Status DatabaseSession::apply() {
-	if (!m_live) {
+	if (!m_live || !m_applies) {
 		return Cancelled;
 	}
 	// over the window when it has dialogs of its own (QML), else the interface's

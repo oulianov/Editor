@@ -50,14 +50,10 @@ Loader {
     readonly property var modeField: field.mode ? session.schema.field(field.mode) : null
     readonly property int modeValue: modeField && bound && session.revision >= 0 ? session.read(modeField.id) : 0
     readonly property bool modeShown: modeField !== null && (session.maniac || modeValue !== 0)
+    /** The field of another mode shown in its place, by id ("" for none) */
+    readonly property string replacement: modeField && bound && session.revision >= 0 ? session.replacementOf(field.id) : ""
     /** The field shown: this one, or the field of another mode in its place */
-    readonly property var shown: {
-        if (!modeField || !bound || session.revision < 0) {
-            return field
-        }
-        const others = session.schema.fields.filter(one => one.replaces === field.id)
-        return others.find(one => session.holdsExcept(one.id, "")) ?? field
-    }
+    readonly property var shown: replacement !== "" ? session.schema.field(replacement) : field
     /** Its pointer in the session: its value, or its default when not bound */
     readonly property string key: bound ? shown.path : "/defaults/" + field.id
     /** The range of a number, the Maniac Patch's in its games */
@@ -80,20 +76,8 @@ Loader {
     }
     /** The add-on the field comes from (Ez.Origins), "" for none */
     readonly property string origin: shown.origin ?? ""
-    /** Its control takes the width of its row (the lists, the texts) */
-    readonly property bool wide: (shown.list !== "" || ["File", "String", "Map", "Character", "Choice", "Tile", "Expression", "Location", "Note"].includes(shown.kind))
-                                 && !(shown.preview && shown.kind === "Tile") || (shown.kind === "Sample" && shown.link === "tint")
 
-    /** A text of the schema in the language of the interface */
-    function tr(text) {
-        if (!text || !text.text) {
-            return ""
-        }
-        const shown = text.context === "" ? text.text : qsTranslate(text.context, text.text)
-        return text.number >= 0 ? shown.arg(text.number) : shown
-    }
-
-    Layout.fillWidth: wide
+    Layout.fillWidth: shown.wide ?? false
     // a note wraps: the width of its text is not what it needs
     Layout.preferredWidth: shown.kind === "Note" ? Math.min(implicitWidth, Ez.Metrics.noteWidth) : -1
 
@@ -147,7 +131,7 @@ Loader {
                 jsonData: root.session
                 key: root.bound ? root.modeField.path : "/defaults/" + root.modeField.id
                 enabled: root.session.revision < 0 ? false : root.session.isEnabled(root.modeField.id)
-                model: root.modeField.items.map(item => ({ value: item.value, text: root.tr(item.text) }))
+                model: root.modeField.items.map(item => ({ value: item.value, text: Ez.SchemaTools.tr(item.text) }))
                 Ez.OriginTip {
                     origin: root.modeField.origin ?? ""
                 }
@@ -162,7 +146,7 @@ Loader {
             }
             Loader {
                 sourceComponent: root.control
-                Layout.fillWidth: root.wide
+                Layout.fillWidth: root.shown.wide ?? false
             }
         }
     }
@@ -173,9 +157,9 @@ Loader {
         path: root.key
     }
 
-    // greyed for its add-on: what the game needs
+    // greyed for its add-on: what the game needs (a check box has its own)
     Ez.OriginTip {
-        origin: root.origin
+        origin: root.shown.kind === "Check" ? "" : root.origin
     }
 
     /** The entries of a combo box, with the value of the command when it is none of them */
@@ -197,7 +181,7 @@ Loader {
             to: root.highest
             openRange: root.openRange
             stepSize: root.shown.step
-            suffix: root.tr(root.shown.suffix)
+            suffix: Ez.SchemaTools.tr(root.shown.suffix)
         }
     }
 
@@ -224,7 +208,7 @@ Loader {
                 to: root.highest
                 openRange: root.openRange
                 stepSize: root.shown.step
-                suffix: root.tr(root.shown.suffix)
+                suffix: Ez.SchemaTools.tr(root.shown.suffix)
             }
         }
     }
@@ -232,9 +216,8 @@ Loader {
     Component {
         id: check
         Ez.CheckBox {
-            id: checkBox
             objectName: root.name
-            text: root.checkText !== "" ? root.checkText : root.tr(root.shown.label)
+            text: root.checkText !== "" ? root.checkText : Ez.SchemaTools.tr(root.shown.label)
             // inverted: checked for 0
             checked: current.valid && (Number(current.value) !== 0) !== root.shown.inverted
             onToggled: {
@@ -242,16 +225,9 @@ Loader {
                     current.value = checked !== root.shown.inverted ? 1 : 0
                 }
             }
-            // its tag after the text
-            rightPadding: horizontalPadding + (checkTag.width > 0 ? checkTag.width + Ez.Metrics.columnSpacing : 0)
-            Ez.OriginTag {
-                id: checkTag
-                objectName: root.name + "Tag"
-                origin: root.tagShown ? root.origin : ""
-                warning: !Ez.Origins.available(origin) && root.bound && root.session.revision >= 0 && root.session.isSet(root.shown.id)
-                x: checkBox.leftPadding + checkBox.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-                anchors.verticalCenter: parent.verticalCenter
-            }
+            origin: root.origin
+            originTagged: root.tagShown
+            originWarning: !Ez.Origins.available(origin) && root.bound && root.session.revision >= 0 && root.session.isSet(root.shown.id)
         }
     }
 
@@ -271,7 +247,7 @@ Loader {
                 const shown = Number(current.value)
                 const items = root.shown.kind === "CharacterSet" ? root.session.characterSets : root.shown.items
                 return items.filter(item => item.value === shown || (!item.kept && Ez.Origins.shown(item.origin ?? "")))
-                            .map(item => ({ value: item.value, text: root.tr(item.text), origin: item.origin ?? "",
+                            .map(item => ({ value: item.value, text: Ez.SchemaTools.tr(item.text), origin: item.origin ?? "",
                                             enabled: Ez.Origins.available(item.origin ?? ""),
                                             why: Ez.Origins.available(item.origin ?? "") ? "" : Ez.Origins.need(item.origin) }))
             }
@@ -317,7 +293,7 @@ Loader {
     Component {
         id: note
         Ez.Note {
-            text: root.tr(root.shown.label)
+            text: Ez.SchemaTools.tr(root.shown.label)
         }
     }
 
@@ -392,7 +368,7 @@ Loader {
             listKey: root.shown.list
             // Change Equipment: only what a hero equips
             ids: root.shown.equipment ? root.session.equipmentIds() : undefined
-            noneText: root.shown.none ? root.tr(root.shown.none.text) : ""
+            noneText: root.shown.none ? Ez.SchemaTools.tr(root.shown.none.text) : ""
             noneValue: root.shown.none ? root.shown.none.value : 0
             jsonData: root.session
             key: root.key
@@ -420,7 +396,7 @@ Loader {
             jsonData: root.session
             key: root.key
             // the items of the field first (Clone Map Event's current map)
-            model: root.withUnknown((root.shown.items ?? []).map(item => ({ value: item.value, text: root.tr(item.text) }))
+            model: root.withUnknown((root.shown.items ?? []).map(item => ({ value: item.value, text: Ez.SchemaTools.tr(item.text) }))
                                     .concat(root.session.maps), qsTranslate("LocationCommandWidget", "Unknown Map (%1)"))
         }
     }
@@ -434,7 +410,7 @@ Loader {
             key: root.key
             // the items kept only while the command has them
             choices: root.withUnknown(root.shown.items.filter(item => !item.kept || item.value === Number(current.value))
-                                    .map(item => ({ value: item.value, text: root.tr(item.text) }))
+                                    .map(item => ({ value: item.value, text: Ez.SchemaTools.tr(item.text) }))
                                     .concat(root.eventsMap === 0 ? root.session.events : root.session.eventsOf(root.eventsMap)),
                                     qsTranslate("LocationCommandWidget", "Unknown Event (%1)"))
         }
@@ -519,11 +495,13 @@ Loader {
                     root.session.setExpression(root.shown.id, "S[1]")
                 }
             }
-            Component.onCompleted: start()
+            // once the change that shows it is over: written while the
+            // bindings read that change, it would change them again (a loop)
+            Component.onCompleted: Qt.callLater(start)
             Connections {
                 target: root
                 function onBoundChanged() {
-                    expressionColumn.start()
+                    Qt.callLater(expressionColumn.start)
                 }
             }
 

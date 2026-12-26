@@ -207,7 +207,6 @@ FocusScope {
                         verticalAlignment: Text.AlignVCenter
                         text: modelData.title ?? ""
                         elide: Text.ElideRight
-                        font: Ez.Metrics.font
 
                         HoverHandler {
                             id: titleHover
@@ -222,9 +221,16 @@ FocusScope {
 
         ListView {
             id: view
-            anchors.fill: parent
-            anchors.topMargin: header.visible ? header.height + 1 : 1
-            anchors.margins: 1
+
+            /** The height the frame leaves it */
+            readonly property real room: frame.height - y - 1
+            readonly property int fullLines: Math.floor(room / root.lineHeight)
+
+            x: 1
+            y: header.visible ? header.height + 1 : 1
+            width: frame.width - 2
+            // whole lines, when it scrolls: the last one shown is not cut
+            height: root.lineCount > fullLines && fullLines > 0 ? fullLines * root.lineHeight : room
             clip: true
             focus: true
             model: lines
@@ -363,7 +369,6 @@ FocusScope {
                                     opacity: !!cell.modelData.dimmed && line.index < root.rows
                                              && root.cell(cell.modelData.dimmed, line.index, root.revision) ? 0.5 : 1
                                     elide: cell.modelData.elide ?? Text.ElideRight
-                                    font: Ez.Metrics.font
                                     color: line.current && view.activeFocus ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                                 }
                             }

@@ -132,8 +132,10 @@ struct ObjectCensus {
 	QHooks::RemoveQObjectCallback remove = nullptr;
 };
 ObjectCensus& census() {
-	static ObjectCensus instance;
-	return instance;
+	// never destroyed: the hooks stay set until the program ends, and Qt
+	// deletes objects (its pixmap cache) after the static variables are gone
+	static ObjectCensus* instance = new ObjectCensus;
+	return *instance;
 }
 void censusAdd(QObject* object) {
 	ObjectCensus& c = census();

@@ -82,7 +82,6 @@ Ez.ComboBox {
             }
             Ez.Label {
                 text: line.modelData.text
-                font: Ez.Metrics.font
                 color: line.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                 Layout.fillWidth: true
             }

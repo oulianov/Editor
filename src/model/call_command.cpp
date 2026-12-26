@@ -149,10 +149,8 @@ Applies holdsFor(const Schema& schema, const std::vector<Condition>& conditions,
 /** The field of another mode takes the place of a value (Field::replaces) */
 Applies isReplaced(const Schema& schema, const Field& field, const Called& called) {
 	Applies result = Applies::No;
-	for (const auto& other : schema.fields) {
-		if (other.replaces && std::string_view(other.replaces) == field.id) {
-			result = std::max(result, holdsFor(schema, other.visible, called));
-		}
+	for (const Field* other : replacementsOf(schema, field)) {
+		result = std::max(result, holdsFor(schema, other->visible, called));
 	}
 	return result;
 }

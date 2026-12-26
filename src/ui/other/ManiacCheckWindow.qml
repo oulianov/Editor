@@ -24,8 +24,34 @@ import org.easyrpg.editor as Ez
 Ez.DialogWindow {
     id: root
 
-    /** {section, what, count, becomes, places} by group; turned off: {origin, what, count, places} */
+    /** {section, what, count, becomes, places, targets} by group; turned off:
+     *  {origin, what, count, places, targets}. targets: {map, event, page,
+     *  line} of each place (map: 0 a common event, -1 a monster group, -2
+     *  nowhere to show) */
     property var findings: []
+    /** Shows a place in the Editor: open(window, map, event, page, line) */
+    property QtObject opener: null
+    // a place is being shown: its window is over this one
+    property bool showing: false
+
+    /** A place can be shown: an event of a map; a common event or a monster
+     *  group too, unless Project Settings is open under this window (the
+     *  database is being edited there) */
+    function shown(target) {
+        return !!opener && !!target && (target.map > 0 || (!turnedOff && target.map >= -1))
+    }
+
+    /** Shows the place of a row of the places: its event at its page and line */
+    function showPlace(row) {
+        const targets = current >= 0 ? findings[current].targets ?? [] : []
+        const target = row >= 0 && row < targets.length ? targets[row] : null
+        if (showing || !shown(target)) {
+            return
+        }
+        showing = true
+        opener.open(root, target.map, target.event, target.page, target.line)
+        showing = false
+    }
     /** The add-ons turned off whose uses are listed */
     property bool turnedOff: false
     /** Their names, in the order of the findings */
@@ -146,6 +172,9 @@ Ez.DialogWindow {
         visibleLines: 5
         Layout.fillWidth: true
         onPicked: row => places.currentRow = row
+        // a click on a place shows it, as a result of the search; Return too
+        onRowClicked: row => root.showPlace(row)
+        onActivated: row => root.showPlace(row)
     }
     onCurrentChanged: {
         placeLines.clear()

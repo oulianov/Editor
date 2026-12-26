@@ -63,7 +63,6 @@ GridLayout {
                 text: root.titles[graph.index] ?? ""
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                font: Ez.Metrics.font
                 Layout.fillWidth: true
                 background: Rectangle {
                     color: "transparent"

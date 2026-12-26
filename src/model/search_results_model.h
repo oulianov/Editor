@@ -26,7 +26,7 @@
 struct SearchResult
 {
 	/** What was found, for the icon of its type */
-	enum class Kind { Variable, Switch, Item, Text, Name };
+	enum class Kind { Variable, Switch, Item, Text, Name, String };
 
 	/** A map, else ProjectSearch::CommonEventResults (0) or TroopResults (-1) */
 	int mapId = 0;

@@ -93,7 +93,6 @@ Ez.ArrayTable {
         modal: true
         title: root.skills && row >= root.skills.count ? qsTr("Add Skill") : qsTr("Edit Skill")
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-        font: Ez.Metrics.font
         padding: Ez.Metrics.dialogMargin
 
         onOpened: level.forceActiveFocus()

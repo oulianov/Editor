@@ -34,8 +34,9 @@ Ez.DialogWindow {
 
     /**
      * The size it opens at the first time (then where and as large as it
-     * was closed, QmlHost): all the tabs side by side (the widest pages,
-     * Hero Status and System, need less, in French too) and the Heroes page
+     * was closed, QmlHost): the same width in every language, which has all
+     * the English tabs side by side (longer ones scroll; the widest pages,
+     * Hero Status and System, need less, in French too), and the Heroes page
      * whole, higher on a large screen for the lists, command lists and
      * canvases; within the screen (on a laptop's, the pages scroll), with
      * room for its title bar, which is not in its size, above it once
@@ -43,7 +44,7 @@ Ez.DialogWindow {
      */
     function firstSize() {
         const titleRoom = 32
-        let width = list === "" ? Math.max(1040, view.tabsWidth + 2 * Ez.Metrics.dialogMargin) : 480
+        let width = list === "" ? 1276 : 480
         let height = list === "" ? Math.max(850, screenArea.height * 0.7) : 420
         if (screenArea.width > 0 && screenArea.height > 0) {
             width = Math.min(width, screenArea.width - 2 * titleRoom)
@@ -87,6 +88,7 @@ Ez.DialogWindow {
     flags: Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinMaxButtonsHint
     standardButtons: Controls.DialogButtonBox.Ok | Controls.DialogButtonBox.Cancel
                      | Controls.DialogButtonBox.Apply | Controls.DialogButtonBox.Help
+    helpTopic: view.topic
 
     onAccepting: (check) => {
         check.ok = applyChanges()
@@ -111,9 +113,6 @@ Ez.DialogWindow {
         target: root.buttonBox
         function onApplied() {
             root.applyChanges()
-        }
-        function onHelpRequested() {
-            Ez.Editor.help(view.topic, root.contentItem)
         }
     }
 

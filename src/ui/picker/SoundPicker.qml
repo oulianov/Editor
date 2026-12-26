@@ -96,7 +96,6 @@ PickerBase {
     Ez.Label {
         objectName: "labelStatus"
         text: root.picker.playStatus
-        font: Ez.Metrics.font
         wrapMode: Text.Wrap
         Layout.fillWidth: true
         Layout.preferredWidth: 1

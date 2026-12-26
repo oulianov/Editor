@@ -254,7 +254,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelRecoverTurns_1"
                         text: qsTr("State lasts at least")
-                        font: Ez.Metrics.font
                     }
                     Ez.SpinBox {
                         enabled: !root.death
@@ -268,7 +267,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelRecoverTurns_2"
                         text: qsTr("turns, then")
-                        font: Ez.Metrics.font
                     }
                 }
                 RowLayout {
@@ -286,7 +284,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelRecoverChance"
                         text: qsTr("chance to recover each turn")
-                        font: Ez.Metrics.font
                     }
                 }
             }
@@ -308,7 +305,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelRecoverDamageChance"
                         text: qsTr("chance to recover after taking a hit")
-                        font: Ez.Metrics.font
                     }
                 }
             }
@@ -528,7 +524,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelHPEffectBattle_1"
                         text: qsTr("of maximum HP +")
-                        font: Ez.Metrics.font
                     }
                     Ez.SpinBox {
                         enabled: !root.death
@@ -541,7 +536,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelHPEffectBattle_2"
                         text: qsTr("HP")
-                        font: Ez.Metrics.font
                     }
                 }
             }
@@ -561,7 +555,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelHPEffectField_1"
                         text: qsTr("HP every")
-                        font: Ez.Metrics.font
                     }
                     Ez.SpinBox {
                         enabled: !root.death
@@ -574,7 +567,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelHPEffectField_2"
                         text: qsTr("steps")
-                        font: Ez.Metrics.font
                     }
                 }
             }
@@ -615,7 +607,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelMPEffectBattle_1"
                         text: qsTr("of maximum MP +")
-                        font: Ez.Metrics.font
                     }
                     Ez.SpinBox {
                         enabled: !root.death
@@ -628,7 +619,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelMPEffectBattle_2"
                         text: qsTr("MP")
-                        font: Ez.Metrics.font
                     }
                 }
             }
@@ -648,7 +638,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelMPEffectField_1"
                         text: qsTr("MP every")
-                        font: Ez.Metrics.font
                     }
                     Ez.SpinBox {
                         enabled: !root.death
@@ -661,7 +650,6 @@ DatabaseEntryPage {
                     Ez.Label {
                         objectName: "labelMPEffectField_2"
                         text: qsTr("steps")
-                        font: Ez.Metrics.font
                     }
                 }
             }

@@ -197,7 +197,6 @@ public:
 	bool hasGame() const;
 
 	ResourceFolderModel* folders() const;
-	static int folderCount();
 	/** Its name in the game (CharSet...) */
 	static QString folderName(int folder);
 	/** -1 when there is no such folder */
@@ -242,8 +241,6 @@ public:
 	/** The row of the file shown, -1 when none or filtered out */
 	int currentRow() const;
 	void setCurrentRow(int row);
-	/** Shows the file of that name (any case); false when there is none */
-	Q_INVOKABLE bool selectName(const QString& name);
 	QString currentName() const;
 	QString currentPath() const;
 	bool currentIsRtp() const;

@@ -57,8 +57,9 @@ class ProjectSearch : public QObject
 	Q_PROPERTY(SearchSuggestions* suggestions READ suggestions CONSTANT)
 
 public:
-	/** What is looked for, in the order of the Type list */
-	enum Type { AllTypes, Variables, Switches, Items, EventNames, EventText };
+	/** What is looked for. StringVariables (the Maniac Patch's) is in the
+	 *  Type list only for a game of the Maniac Patch, after the switches */
+	enum Type { AllTypes, Variables, Switches, Items, EventNames, EventText, StringVariables };
 	Q_ENUM(Type)
 	/** Where, in the order of the Scope list */
 	enum Scope { WholeProject, CurrentMap, CommonEvents };

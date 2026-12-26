@@ -68,6 +68,12 @@ namespace QmlHost {
 		const std::function<void(QQuickWindow*)>& closed = {});
 
 	/**
+	 * A property of a window closed (its answer, read by exec's closed); a
+	 * name the window does not have (renamed in its QML file) is logged
+	 */
+	QVariant result(QObject* window, const char* name);
+
+	/**
 	 * The guide (HelpWindow) at a topic (an anchor of it), next to over: one
 	 * guide per window, usable while that window is modal
 	 */

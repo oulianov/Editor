@@ -163,6 +163,27 @@ QString kindName(Kind kind) {
 	return QString::fromLatin1(QMetaEnum::fromType<Kind>().valueToKey(static_cast<int>(kind)));
 }
 
+/** The control of a field takes the width of its row: a list, a text (not a tile and its button) */
+bool isWide(const Field& field, const QString& list) {
+	switch (field.kind) {
+		case Kind::File:
+		case Kind::String:
+		case Kind::Map:
+		case Kind::Character:
+		case Kind::Choice:
+		case Kind::Expression:
+		case Kind::Location:
+		case Kind::Note:
+			return true;
+		case Kind::Tile:
+			return !(field.flags & Flag::Preview);
+		case Kind::Sample:
+			return field.link && std::string_view(field.link) == "tint";
+		default:
+			return !list.isEmpty();
+	}
+}
+
 /** The entry of a database list by ID, "0012: Potion" */
 template<class T>
 QString entryText(const std::vector<T>& list, int id) {
@@ -395,6 +416,7 @@ QVariantMap CommandSchemaView::fieldMap(const Field& field) const {
 		{QStringLiteral("mode"), QString::fromLatin1(field.mode ? field.mode : "")},
 		{QStringLiteral("replaces"), QString::fromLatin1(field.replaces ? field.replaces : "")},
 		{QStringLiteral("list"), list},
+		{QStringLiteral("wide"), isWide(field, list)},
 		{QStringLiteral("none"), none.isEmpty() ? QVariant() : QVariant(none)},
 		// RPG Maker's control of a value a field of the Maniac Patch edits: none
 		{QStringLiteral("origin"), (field.flags & Flag::NotManiac) ? QString() : CommandOrigin::ofFlags(field.flags)},
@@ -839,6 +861,21 @@ bool CommandEditSession::holdsExcept(const QString& fieldId, const QString& othe
 		}
 	}
 	return CommandSchema::holds(*schemaOf(), conditions, m_command);
+}
+
+QString CommandEditSession::replacementOf(const QString& fieldId) const {
+	const Schema* schema = schemaOf();
+	const Field* found = field(fieldId);
+	if (!schema || !found) {
+		return {};
+	}
+	for (const auto& other : schema->fields) {
+		if (other.replaces && std::string_view(other.replaces) == found->id
+				&& CommandSchema::holds(*schema, other.visible, m_command)) {
+			return QString::fromUtf8(other.id);
+		}
+	}
+	return {};
 }
 
 bool CommandEditSession::engineHas(const QString& fieldId) const {

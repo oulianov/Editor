@@ -17,12 +17,8 @@
 
 #include "core.h"
 #include "common/rtp_names.h"
-#include <QDebug>
-#include "common/dbstring.h"
 #include "common/editor_settings.h"
-#include "common/image_loader.h"
 #include "model/game_setup.h"
-#include <QCoreApplication>
 #include <QDir>
 
 //define static member
@@ -46,14 +42,12 @@ lcf::rpg::Chipset findChipset(const Project& project, int chipset_id)
 }
 
 Core::Core() :
-	m_chipsetTiles(std::make_shared<const ChipsetTiles>()),
-	m_tilePainter(m_chipsetTiles)
+	m_chipsetTiles(std::make_shared<const ChipsetTiles>())
 {
 	m_tileSize = 16;
 	// the callers connect to Core
 	connect(&m_editorState, &EditorState::toolChanged, this, &Core::toolChanged);
 	connect(&m_editorState, &EditorState::layerChanged, this, &Core::layerChanged);
-	connect(&m_editorState, &EditorState::selectionChanged, this, &Core::selectionChanged);
 	// the RTP folders chosen again (rtpDirs); another folder for the game
 	// open (Project Settings, On This Computer): the images found there are
 	// read again, the chipset at once, then the maps shown (rtpChanged)
@@ -62,12 +56,8 @@ Core::Core() :
 		m_rtpStale = true;
 		if (!m_project || rtpDirs() == before)
 			return;
-		m_charsetCache.clear();
-		if (m_chipsetProject == m_project.get()) {
+		if (m_chipsetProject == m_project.get())
 			m_chipsetTiles = ChipsetTiles::load(*m_project, m_chipsetTiles->chipset(), tileSize());
-			m_tilePainter.setTiles(m_chipsetTiles);
-			emit chipsetChanged();
-		}
 		emit rtpChanged();
 	});
 }
@@ -88,21 +78,8 @@ void Core::LoadChipset(int n_chipsetid)
 	if (n_chipset == m_chipsetTiles->chipset() && m_chipsetProject == project().get())
 		return;
 	m_chipsetProject = project().get();
-	m_charsetCache.clear();
 	// unknown chipset: no tiles, not those of the previous one
 	m_chipsetTiles = ChipsetTiles::load(*project(), n_chipset, tileSize());
-	m_tilePainter.setTiles(m_chipsetTiles);
-	emit chipsetChanged();
-}
-
-int Core::chipsetId() const
-{
-	return m_chipsetTiles->id();
-}
-
-const std::shared_ptr<const ChipsetTiles>& Core::chipsetTiles() const
-{
-	return m_chipsetTiles;
 }
 
 std::shared_ptr<const ChipsetTiles> Core::loadChipsetTiles(int chipset_id)
@@ -114,37 +91,6 @@ std::shared_ptr<const ChipsetTiles> Core::loadChipsetTiles(int chipset_id)
 	if (chipset == m_chipsetTiles->chipset() && m_chipsetProject == project().get())
 		return m_chipsetTiles;
 	return ChipsetTiles::load(*project(), chipset, tileSize());
-}
-
-void Core::LoadBackground(QString name)
-{
-	// drawn where the last one was
-	m_tilePainter.setBackground(panorama(name), m_tilePainter.backgroundTransform());
-}
-
-QPixmap Core::panorama(const QString& name) const
-{
-	if (name.isEmpty()) {
-		QPixmap background(640,480);
-		background.fill(Qt::magenta);
-		return background;
-	}
-	return ImageLoader::Load(project()->findFile(PANORAMA, name, FileFinder::FileType::Image));
-}
-
-const QPixmap& Core::background() const
-{
-	return m_tilePainter.background();
-}
-
-const QTransform& Core::backgroundTransform() const
-{
-	return m_tilePainter.backgroundTransform();
-}
-
-void Core::setBackground(const QPixmap& background, const QTransform& transform)
-{
-	m_tilePainter.setBackground(background, transform);
 }
 
 int Core::tileSize()
@@ -219,107 +165,7 @@ ProjectWatcher& Core::watcher() {
 	return m_watcher;
 }
 
-void Core::setAnimationEnabled(bool enabled)
-{
-	if (enabled == animationEnabled())
-		return;
-	if (!enabled) {
-		m_animationTimer->stop();
-		// the first frame, as the tiles were drawn before
-		m_tilePainter.setFrames(0, 0);
-		emit animationFrameChanged();
-		return;
-	}
-	if (!m_animationTimer) {
-		m_animationTimer = new QTimer(this);
-		connect(m_animationTimer, &QTimer::timeout, this, &Core::nextAnimationFrame);
-	}
-	// the Player changes the animated tiles every 6 frames (60 per second)
-	m_animationTimer->start(100);
-}
-
-bool Core::animationEnabled() const
-{
-	return m_animationTimer && m_animationTimer->isActive();
-}
-
-int Core::waterFrame() const
-{
-	return m_tilePainter.waterFrame();
-}
-
-int Core::animatedTileFrame() const
-{
-	return m_tilePainter.animatedTileFrame();
-}
-
-void Core::nextAnimationFrame()
-{
-	if (chipsetIsNull())
-		return;
-	m_animationTick++;
-	const int tile_frame = Autotile::animatedTileFrame(m_animationTick);
-	const int water_frame = Autotile::waterFrame(m_chipsetTiles->chipset(), m_animationTick);
-	if (tile_frame == animatedTileFrame() && water_frame == waterFrame())
-		return;
-	m_tilePainter.setFrames(water_frame, tile_frame);
-	emit animationFrameChanged();
-}
-
-void Core::renderEvent(const lcf::rpg::Event& event, const QRect &dest_rect)
-{
-	const auto character = m_eventCache.constFind(event.ID);
-	m_tilePainter.renderEvent(event, dest_rect, character != m_eventCache.constEnd() ? &character.value() : nullptr);
-}
-
 EditorState& Core::editorState()
 {
 	return m_editorState;
-}
-
-void Core::setCurrentMapEvents(QMap<int, lcf::rpg::Event *> *events)
-{
-	m_editorState.setCurrentMapEvents(events);
-
-	m_eventCache.clear();
-	if (!events)
-		return;
-	for (QMap<int, lcf::rpg::Event*>::iterator it = events->begin(); it != events->end(); ++it)
-	{
-		lcf::rpg::Event* ev = it.value();
-		if (ev->pages.empty())
-			continue;
-
-		lcf::rpg::EventPage& evp = ev->pages[0];
-		if (evp.character_name.empty())
-			continue;
-
-		const QPixmap charset = charsetImage(ToQString(evp.character_name));
-
-		int char_index = evp.character_index;
-		int src_x = (char_index%4)*72 + evp.character_pattern * 24;
-		int src_y = (char_index/4)*128 + evp.character_direction * 32;
-		m_eventCache[it.key()] = charset.copy(src_x, src_y, 24, 32);
-	}
-}
-
-QPixmap Core::charsetImage(const QString& name)
-{
-	if (m_cacheProject != project().get()) {
-		m_charsetCache.clear();
-		m_cacheProject = project().get();
-	}
-	auto it = m_charsetCache.constFind(name);
-	if (it != m_charsetCache.constEnd())
-		return it.value();
-
-	// the game's, else the RTP's
-	QPixmap charset(ImageLoader::Load(project()->findFile(CHARSET, name, FileFinder::FileType::Image)));
-	if (!charset)
-	{
-		qWarning()<<"CharSet"<<name<<"not found.";
-		charset = TilePainter::createDummyPixmap(288,256);
-	}
-	m_charsetCache.insert(name, charset);
-	return charset;
 }

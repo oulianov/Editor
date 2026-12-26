@@ -30,6 +30,4 @@ namespace EnemyGraphics {
 
 	/** The picture of a monster of the database (null when it has none) */
 	QPixmap load(const ProjectData& project, const lcf::rpg::Enemy& enemy);
-	/** A size x size picture for the lists (cached) */
-	QPixmap thumbnail(const ProjectData& project, const lcf::rpg::Enemy& enemy, int size);
 }

@@ -41,7 +41,6 @@ Ez.DialogWindow {
         Layout.fillWidth: true
     }
     component Words: Ez.Label {
-        font: Ez.Metrics.font
     }
     component NumberField: Ez.SpinBox {
         id: number

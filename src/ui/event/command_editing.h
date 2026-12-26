@@ -20,6 +20,7 @@
 #include <optional>
 #include <vector>
 #include <QString>
+#include <lcf/rpg/event.h>
 #include <lcf/rpg/eventcommand.h>
 #include <lcf/rpg/moveroute.h>
 #include <lcf/rpg/troop.h>
@@ -53,6 +54,9 @@ namespace CommandEditing {
 		bool battle = false;
 		/** The monsters of the troop of the battle page, -1 for no troop */
 		int troopMembers = -1;
+		/** The events of the map of the event edited, for the commands
+		 *  naming one; null: those of the map shown (a common event...) */
+		const std::vector<lcf::rpg::Event>* events = nullptr;
 	};
 
 	/**
@@ -77,9 +81,6 @@ namespace CommandEditing {
 
 	/** The custom route of an event page (MoveRouteEditor.qml); false when cancelled */
 	bool editRoute(QWindow* over, lcf::rpg::MoveRoute& route);
-
-	/** A Move Event command: its target, frequency and route; false when cancelled */
-	bool editMoveEvent(QWindow* over, ProjectData& project, lcf::rpg::EventCommand& command);
 
 	/**
 	 * The triggers of a battle page (BattleConditionDialog.qml): the

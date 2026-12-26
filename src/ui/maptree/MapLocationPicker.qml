@@ -181,6 +181,8 @@ Ez.DialogWindow {
                         readonly property int indent: 14
 
                         width: ListView.view.width
+                        // as wide as the list: a longer name is elided
+                        implicitWidth: 0
                         text: name
                         font: Ez.Metrics.font
                         topPadding: Ez.Metrics.listRowPadding
@@ -283,7 +285,6 @@ Ez.DialogWindow {
                 text: root.picker.mapId <= 0 ? qsTr("Choose a map")
                     : view.hasSelection ? qsTr("%1 (%2, %3)").arg(root.picker.mapName).arg(view.selection.x).arg(view.selection.y)
                     : root.picker.mapName
-                font: Ez.Metrics.font
                 elide: Text.ElideRight
             }
         }

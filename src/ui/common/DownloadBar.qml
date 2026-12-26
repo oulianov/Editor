@@ -27,7 +27,6 @@ ColumnLayout {
     Ez.Label {
         objectName: "downloadText"
         text: qsTr("Downloading %1").arg(root.download ? root.download.fileName : "")
-        font: Ez.Metrics.font
         elide: Text.ElideMiddle
         Layout.fillWidth: true
         // the width comes from the window

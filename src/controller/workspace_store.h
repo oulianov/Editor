@@ -101,10 +101,7 @@ public:
 	static Workspace fromVariant(const QVariantMap& value, const QVariantMap& window_layout = {});
 
 	// The window, project or not
-	QByteArray windowGeometry() const;
-	void setWindowGeometry(const QByteArray& geometry);
 	QVariantMap windowLayout() const;
-	void setWindowLayout(const QVariantMap& layout);
 	/** The QML window's docks without a project (LayoutSaver) */
 	QByteArray windowDockLayout() const;
 	void setWindowDockLayout(const QByteArray& layout);

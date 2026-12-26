@@ -202,17 +202,14 @@ DatabaseEntryPage {
                     contextMenu: frameMenu
                     Ez.ContextMenu {
                         id: frameMenu
-                        font: Ez.Metrics.font
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionFrameCopy"
-                            text: qsTranslate("EditActions", "Copy")
-                            icon.source: frameMenu.iconFolder + "edit-copy"
+                            kind: "copy"
                             onTriggered: canvas.copyFrame()
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionFramePaste"
-                            text: qsTranslate("EditActions", "Paste")
-                            icon.source: frameMenu.iconFolder + "edit-paste"
+                            kind: "paste"
                             enabled: frameMenu.visible && canvas.canPasteFrame()
                             onTriggered: canvas.pasteFrame()
                         }
@@ -222,10 +219,9 @@ DatabaseEntryPage {
                             icon.source: frameMenu.iconFolder + "edit-clear"
                             onTriggered: canvas.clearFrame()
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionFrameCut"
-                            text: qsTranslate("EditActions", "Cut")
-                            icon.source: frameMenu.iconFolder + "edit-cut"
+                            kind: "cut"
                             onTriggered: canvas.cutFrame()
                         }
                         Controls.MenuSeparator {}
@@ -237,10 +233,9 @@ DatabaseEntryPage {
                             enabled: canvas.frameCount < 999
                             onTriggered: canvas.insertFrame()
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionFrameDelete"
-                            text: qsTranslate("EditActions", "Delete")
-                            icon.source: frameMenu.iconFolder + "edit-delete"
+                            kind: "delete"
                             enabled: canvas.frameCount > 1
                             onTriggered: canvas.deleteFrame()
                         }
@@ -328,7 +323,6 @@ DatabaseEntryPage {
                     }
                     Ez.ContextMenu {
                         id: celMenu
-                        font: Ez.Metrics.font
                         Controls.MenuItem {
                             objectName: "actionCelProperties"
                             text: qsTr("Cel Properties")
@@ -337,31 +331,27 @@ DatabaseEntryPage {
                             onTriggered: root.editCel()
                         }
                         Controls.MenuSeparator {}
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionCelCut"
-                            text: qsTranslate("EditActions", "Cut")
-                            icon.source: celMenu.iconFolder + "edit-cut"
+                            kind: "cut"
                             enabled: canvas.cellEditable
                             onTriggered: canvas.cutCell()
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionCelCopy"
-                            text: qsTranslate("EditActions", "Copy")
-                            icon.source: celMenu.iconFolder + "edit-copy"
+                            kind: "copy"
                             enabled: canvas.cellEditable
                             onTriggered: canvas.copyCell()
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionCelPaste"
-                            text: qsTranslate("EditActions", "Paste")
-                            icon.source: celMenu.iconFolder + "edit-paste"
+                            kind: "paste"
                             enabled: celMenu.visible && canvas.canPasteCell()
                             onTriggered: canvas.pasteCell()
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionCelDelete"
-                            text: qsTranslate("EditActions", "Delete")
-                            icon.source: celMenu.iconFolder + "edit-delete"
+                            kind: "delete"
                             enabled: canvas.cellEditable
                             onTriggered: canvas.deleteCell()
                         }
@@ -394,7 +384,6 @@ DatabaseEntryPage {
                         objectName: "labelFrame"
                         text: canvas.frameCount > 0 ? qsTr("Frame %1 / %2").arg(canvas.currentFrame + 1).arg(canvas.frameCount) : ""
                         horizontalAlignment: Text.AlignHCenter
-                        font: Ez.Metrics.font
                         Layout.fillWidth: true
                     }
                     Ez.Button {
@@ -654,7 +643,6 @@ DatabaseEntryPage {
                         Ez.ContextMenu {
                             id: timingMenu
                             readonly property bool onTiming: canvas.currentTiming >= 0
-                            font: Ez.Metrics.font
                             Controls.MenuItem {
                                 objectName: "actionTimingEdit"
                                 text: qsTranslate("EditActions", "Edit...")
@@ -662,31 +650,27 @@ DatabaseEntryPage {
                                 onTriggered: root.editTiming(canvas.currentTiming)
                             }
                             Controls.MenuSeparator {}
-                            Controls.MenuItem {
+                            Ez.EditMenuItem {
                                 objectName: "actionTimingCut"
-                                text: qsTranslate("EditActions", "Cut")
-                                icon.source: timingMenu.iconFolder + "edit-cut"
+                                kind: "cut"
                                 enabled: timingMenu.onTiming
                                 onTriggered: canvas.cutTiming()
                             }
-                            Controls.MenuItem {
+                            Ez.EditMenuItem {
                                 objectName: "actionTimingCopy"
-                                text: qsTranslate("EditActions", "Copy")
-                                icon.source: timingMenu.iconFolder + "edit-copy"
+                                kind: "copy"
                                 enabled: timingMenu.onTiming
                                 onTriggered: canvas.copyTiming()
                             }
-                            Controls.MenuItem {
+                            Ez.EditMenuItem {
                                 objectName: "actionTimingPaste"
-                                text: qsTranslate("EditActions", "Paste")
-                                icon.source: timingMenu.iconFolder + "edit-paste"
+                                kind: "paste"
                                 enabled: timingMenu.visible && canvas.canPasteTiming()
                                 onTriggered: canvas.pasteTiming()
                             }
-                            Controls.MenuItem {
+                            Ez.EditMenuItem {
                                 objectName: "actionTimingDelete"
-                                text: qsTranslate("EditActions", "Delete")
-                                icon.source: timingMenu.iconFolder + "edit-delete"
+                                kind: "delete"
                                 enabled: timingMenu.onTiming
                                 onTriggered: canvas.deleteTiming()
                             }

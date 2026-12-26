@@ -530,11 +530,6 @@ bool ExportController::isBusy() const
 	return isRunning() || isDownloading();
 }
 
-bool ExportController::canDownload() const
-{
-	return !isBusy();
-}
-
 int ExportController::progress() const
 {
 	return m_progress;

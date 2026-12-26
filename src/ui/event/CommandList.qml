@@ -597,9 +597,6 @@ FocusScope {
         event.accepted = true
     }
 
-    // the icons drawn for the colors of the menus
-    readonly property string iconFolder: Kirigami.Theme.backgroundColor.hslLightness < 0.5 ? "qrc:/dark/" : "qrc:/bright/"
-
     // The menu of the lines: a line of the selection acts on the whole selection
     Ez.ContextMenu {
         id: menu
@@ -618,7 +615,6 @@ FocusScope {
          *  Call Command, or from one the command it calls */
         property var conversion: ({})
 
-        font: Ez.Metrics.font
         onAboutToShow: {
             canPaste = root.editor.canPaste()
             range = line >= 0 ? root.rangeFor(line) : [-1, -1]
@@ -629,58 +625,54 @@ FocusScope {
 
         Controls.MenuItem {
             text: qsTranslate("EditActions", "Undo")
-            icon.source: root.iconFolder + "edit-undo"
+            icon.source: menu.iconFolder + "edit-undo"
             enabled: root.editor.canUndo
             onTriggered: root.editor.undo()
         }
         Controls.MenuItem {
             text: qsTranslate("EditActions", "Redo")
-            icon.source: root.iconFolder + "edit-redo"
+            icon.source: menu.iconFolder + "edit-redo"
             enabled: root.editor.canRedo
             onTriggered: root.editor.redo()
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
             text: qsTranslate("EditActions", "Insert...")
-            icon.source: root.iconFolder + "new"
+            icon.source: menu.iconFolder + "new"
             onTriggered: root.insertAt(root.insertionIndexFor(menu.line))
         }
         Controls.MenuItem {
             // Space, as in RPG Maker: Enter inserts
             text: qsTranslate("EditActions", "Edit...")
-            icon.source: root.iconFolder + "properties"
+            icon.source: menu.iconFolder + "properties"
             visible: menu.canEdit
             onTriggered: root.edit(menu.line)
         }
         Controls.MenuSeparator {}
-        Controls.MenuItem {
-            text: qsTranslate("EditActions", "Cut")
-            icon.source: root.iconFolder + "edit-cut"
+        Ez.EditMenuItem {
+            kind: "cut"
             enabled: menu.removable
             onTriggered: root.copy(menu.range, true)
         }
-        Controls.MenuItem {
-            text: qsTranslate("EditActions", "Copy")
-            icon.source: root.iconFolder + "edit-copy"
+        Ez.EditMenuItem {
+            kind: "copy"
             enabled: menu.removable
             onTriggered: root.copy(menu.range, false)
         }
-        Controls.MenuItem {
-            text: qsTranslate("EditActions", "Paste")
-            icon.source: root.iconFolder + "edit-paste"
+        Ez.EditMenuItem {
+            kind: "paste"
             enabled: menu.canPaste
             onTriggered: root.paste(root.insertionIndexFor(menu.line))
         }
-        Controls.MenuItem {
-            text: qsTranslate("EditActions", "Delete")
-            icon.source: root.iconFolder + "edit-delete"
+        Ez.EditMenuItem {
+            kind: "delete"
             enabled: menu.removable
             onTriggered: root.remove(menu.range)
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
             text: qsTranslate("EditActions", "Select All")
-            icon.source: root.iconFolder + "select-all"
+            icon.source: menu.iconFolder + "select-all"
             enabled: root.editor.lineCount > 0
             onTriggered: root.selectAll()
         }
@@ -691,7 +683,7 @@ FocusScope {
             id: script
             // greyed without rpgsync, the tooltip says how to set it up
             text: qsTr("Open in Script Editor")
-            icon.source: root.iconFolder + "code"
+            icon.source: menu.iconFolder + "code"
             visible: root.editor.scriptLocation.length > 0
             enabled: menu.scriptReason === ""
             hoverEnabled: true

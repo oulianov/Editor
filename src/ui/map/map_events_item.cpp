@@ -29,6 +29,7 @@
 #include <cmath>
 #include "core.h"
 #include "defines.h"
+#include "map_item_support.h"
 #include "map_layer_item.h"
 #include "map_texture_cache.h"
 #include "common/dbstring.h"
@@ -39,8 +40,6 @@
 
 namespace {
 
-// Core's, when there are no tiles to take it from
-constexpr int DefaultTileSize = 16;
 // TilePainter's pen
 const QColor FrameColor(255, 255, 0);
 
@@ -263,27 +262,6 @@ void MapEventsView::reload()
 	relayout();
 }
 
-QMap<int, QPoint> MapEventsView::eventCells() const
-{
-	QMap<int, QPoint> cells;
-	for (const Event& event : m_events)
-		cells.insert(event.id, event.cell);
-	return cells;
-}
-
-QMap<int, QPoint> MapEventsView::markerCells() const
-{
-	QMap<int, QPoint> cells;
-	for (const Marker& marker : m_markers)
-		cells.insert(marker.kind, marker.cell);
-	return cells;
-}
-
-int MapEventsView::builtEventCount() const
-{
-	return m_builtEvents;
-}
-
 void MapEventsView::relayout()
 {
 	m_events.clear();
@@ -310,7 +288,6 @@ void MapEventsView::relayout()
 		if (hasMarker(cell) || source.pages.empty())
 			continue;
 		Event event;
-		event.id = source.ID;
 		event.cell = cell;
 		const lcf::rpg::EventPage& page = source.pages[0];
 		if (page.character_name.empty()) {
@@ -361,7 +338,7 @@ void MapEventsView::loadTiles()
 
 int MapEventsView::tileSize() const
 {
-	return m_atlas && m_atlas->tileSize() > 0 ? m_atlas->tileSize() : DefaultTileSize;
+	return m_atlas && m_atlas->tileSize() > 0 ? m_atlas->tileSize() : MapItemSupport::DefaultTileSize;
 }
 
 void MapEventsView::updateSize()
@@ -385,14 +362,7 @@ void MapEventsView::updatePolish()
 
 void MapEventsView::watchViewport()
 {
-	for (const auto& connection : m_viewportConnections)
-		disconnect(connection);
-	m_viewportConnections.clear();
-	// a parent moving moves the part in sight, and the item on the pixels
-	// of the screen
-	for (QQuickItem* item = parentItem(); item; item = item->parentItem())
-		for (auto signal : {&QQuickItem::xChanged, &QQuickItem::yChanged, &QQuickItem::widthChanged, &QQuickItem::heightChanged})
-			m_viewportConnections << connect(item, signal, this, &QQuickItem::update);
+	MapItemSupport::watchViewport(this, m_viewportConnections, [this] { update(); });
 }
 
 void MapEventsView::itemChange(ItemChange change, const ItemChangeData& value)
@@ -415,7 +385,6 @@ QSGNode* MapEventsView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 	auto* root = static_cast<EventsNode*>(old_node);
 	if (!m_doc || !m_doc->hasMap() || (m_events.empty() && m_markers.empty())) {
 		delete root;
-		m_builtEvents = 0;
 		return nullptr;
 	}
 	if (!root) {
@@ -428,11 +397,7 @@ QSGNode* MapEventsView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 
 	// the top-left corner of the map on a pixel of the screen, the nodes in
 	// pixels of the screen
-	const QPointF origin = mapToScene(QPointF(0, 0));
-	QMatrix4x4 matrix;
-	matrix.translate(static_cast<float>(std::round(origin.x() * dpr) / dpr - origin.x()),
-		static_cast<float>(std::round(origin.y() * dpr) / dpr - origin.y()));
-	matrix.scale(static_cast<float>(1 / dpr));
+	const QMatrix4x4 matrix = MapItemSupport::snappedOrigin(this, dpr, 1 / dpr);
 	if (matrix != root->matrix())
 		root->setMatrix(matrix);
 	root->events->setOpacity(m_dimmed ? DimmedOpacity : 1.0);
@@ -482,7 +447,6 @@ QSGNode* MapEventsView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 	// TilePainter::renderEvent and renderEventFrame, a pixel of their
 	// picture `unit` pixels of the screen
 	const int unit = std::max(1, static_cast<int>(std::round(dpr)));
-	m_builtEvents = 0;
 	for (const Event& event : m_events) {
 		if (!cells.contains(event.cell))
 			continue;
@@ -494,7 +458,6 @@ QSGNode* MapEventsView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 		addRect(root->events, QRect(frame.left(), frame.bottom() - unit + 1, frame.width(), unit));
 		addRect(root->events, QRect(frame.left(), frame.top(), unit, frame.height()));
 		addRect(root->events, QRect(frame.right() - unit + 1, frame.top(), unit, frame.height()));
-		m_builtEvents++;
 		if (inside.isEmpty())
 			continue;
 		if (event.charset) {

@@ -24,7 +24,6 @@
 #include <QObject>
 #include <QPixmap>
 
-#include "model/actor.h"
 class JsonView;
 
 /**
@@ -35,7 +34,6 @@ class ProjectDataGadget : public QObject
 	Q_OBJECT
 	QML_NAMED_ELEMENT(ProjectData)
 	QML_SINGLETON
-	Q_PROPERTY(QString projectPath READ projectPath)
 
 public:
 	explicit ProjectDataGadget(QObject* parent = nullptr);
@@ -62,10 +60,6 @@ public:
 	Q_INVOKABLE QString findDirectory(const QString& baseDir, const QString& dir) const;
 
 	Q_INVOKABLE QPixmap loadImage(const QString& dir, const QString& filename) const;
-
-	Q_INVOKABLE ActorModel actorModel(int actor_index);
-
-	QString projectPath() const;
 
 signals:
 	void projectDataChanged();

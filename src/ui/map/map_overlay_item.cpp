@@ -24,6 +24,7 @@
 #include <cmath>
 #include <utility>
 #include "map_cursors.h"
+#include "map_item_support.h"
 
 namespace {
 
@@ -218,11 +219,6 @@ void MapOverlay::setArea(const QRect& cells)
 	emit areaChanged();
 }
 
-int MapOverlay::rectangleCount() const
-{
-	return static_cast<int>(m_rectangles.size());
-}
-
 void MapOverlay::changed()
 {
 	polish();
@@ -252,14 +248,7 @@ void MapOverlay::applyCursor()
 
 void MapOverlay::watchViewport()
 {
-	for (const auto& connection : m_viewportConnections)
-		disconnect(connection);
-	m_viewportConnections.clear();
-	// a parent moving moves the part in sight, and the item on the pixels
-	// of the screen
-	for (QQuickItem* item = parentItem(); item; item = item->parentItem())
-		for (auto signal : {&QQuickItem::xChanged, &QQuickItem::yChanged, &QQuickItem::widthChanged, &QQuickItem::heightChanged})
-			m_viewportConnections << connect(item, signal, this, &MapOverlay::changed);
+	MapItemSupport::watchViewport(this, m_viewportConnections, [this] { changed(); });
 }
 
 void MapOverlay::itemChange(ItemChange change, const ItemChangeData& value)
@@ -287,7 +276,6 @@ void MapOverlay::updatePolish()
 	const QQuickWindow* shown_in = window();
 	if (!m_editor || !shown_in || m_cellSize <= 0) {
 		update();
-		emit drawn();
 		return;
 	}
 	const qreal dpr = shown_in->effectiveDevicePixelRatio();
@@ -382,7 +370,6 @@ void MapOverlay::updatePolish()
 			rect.width() / dpr, rect.height() / dpr), color});
 	}
 	update();
-	emit drawn();
 }
 
 QSGNode* MapOverlay::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)

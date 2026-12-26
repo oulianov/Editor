@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**
@@ -196,18 +195,15 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
 
-            Controls.TabBar {
+            Ez.TabBar {
                 id: tabs
                 objectName: "stringPictureTabs"
                 Layout.fillWidth: true
-                font: Ez.Metrics.font
                 Repeater {
                     model: [qsTr("Picture"), qsTr("Display"), qsTr("Effects"), qsTr("Window")]
-                    Controls.TabButton {
+                    Ez.TabButton {
                         required property string modelData
                         text: modelData
-                        width: implicitWidth
-                        font: Ez.Metrics.font
                     }
                 }
             }

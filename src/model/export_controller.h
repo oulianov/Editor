@@ -194,8 +194,6 @@ public:
 	bool isRunning() const;
 	bool isDownloading() const;
 	bool isBusy() const;
-	/** A download can start: nothing runs */
-	bool canDownload() const;
 	/** The steps done, out of progressMaximum (0: unknown) */
 	int progress() const;
 	int progressMaximum() const;

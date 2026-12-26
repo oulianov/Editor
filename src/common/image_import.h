@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "common/image_loader.h"
 #include <QImage>
 #include <QString>
 
@@ -27,8 +28,7 @@
  * use them.
  */
 namespace ImageImport {
-	/** A PNG, BMP or XYZ file; palette images (and XYZ) as Format_Indexed8 */
-	QImage loadImage(const QString& path);
+	using ImageLoader::loadImage;
 
 	/** Writes a palette image in RPG Maker's XYZ format (zlib compressed) */
 	bool saveXyz(const QImage& image, const QString& path);

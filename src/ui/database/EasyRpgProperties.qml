@@ -348,7 +348,6 @@ Ez.Section {
                             }
                             Ez.Label {
                                 text: [message.option.text, "[" + message.option.legend + "]"].filter(part => part).join(" ")
-                                font: Ez.Metrics.font
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1

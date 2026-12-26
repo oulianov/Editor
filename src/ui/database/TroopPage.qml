@@ -24,7 +24,6 @@ DatabaseEntryPage {
 
     /** Its index in the troops */
     readonly property int troopIndex: entry ? Number(entry.pathPrefix.split("/")[2] ?? -1) : -1
-    readonly property alias troopEditor: troop
     readonly property alias pageEditor: pageEditor
 
     /** What the window remembers of it: the page and the line of its commands */
@@ -83,11 +82,16 @@ DatabaseEntryPage {
 
         Controls.SplitView {
             orientation: Qt.Vertical
+            // never smaller than its buttons and lists need (a SplitView does
+            // not ask for it itself): a smaller window scrolls the page
+            Layout.minimumWidth: Math.max(members.implicitWidth, events.implicitWidth)
+            Layout.minimumHeight: members.implicitHeight + events.Controls.SplitView.minimumHeight + 1
             Layout.fillWidth: true
             Layout.fillHeight: true
 
             // the members, the buttons, the monsters and the terrains
             RowLayout {
+                id: members
                 objectName: "widgetMembers"
                 spacing: Ez.Metrics.sectionSpacing
                 // its buttons are never cut
@@ -127,7 +131,6 @@ DatabaseEntryPage {
                     Ez.ContextMenu {
                         id: memberMenu
                         property int member: -1
-                        font: Ez.Metrics.font
                         Controls.MenuItem {
                             objectName: "actionInvisible"
                             text: qsTranslate("EnemyGroupView", "Invisible")
@@ -268,6 +271,7 @@ DatabaseEntryPage {
 
             // the battle events: a tab per page
             Ez.Section {
+                id: events
                 objectName: "groupEvents"
                 title: qsTr("Battle Events")
                 Controls.SplitView.fillHeight: true
@@ -315,18 +319,15 @@ DatabaseEntryPage {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
-                        Controls.TabBar {
+                        Ez.TabBar {
                             id: tabPages
                             objectName: "tabPages"
-                            font: Ez.Metrics.font
                             Layout.fillWidth: true
                             Repeater {
                                 model: troop.pageCount
-                                Controls.TabButton {
+                                Ez.TabButton {
                                     required property int index
                                     text: String(troop.pageId(index))
-                                    width: implicitWidth
-                                    font: Ez.Metrics.font
                                 }
                             }
                         }

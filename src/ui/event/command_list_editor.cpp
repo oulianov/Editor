@@ -38,6 +38,7 @@
 #include <QQuickItem>
 #include <QUndoStack>
 #include <algorithm>
+#include <utility>
 
 namespace {
 using Cmd = lcf::rpg::EventCommand::Code;
@@ -51,6 +52,9 @@ QVariantList range(int first, int end)
 CommandListEditor::CommandListEditor(QObject* parent) :
 	QObject(parent), m_model(new EventCommandListModel(this))
 {
+	// the lines of an event name the events of its map (common events and
+	// battle pages have none)
+	m_model->setEvents([this] { return m_controller ? m_controller->mapEvents() : nullptr; });
 	connect(m_model, &EventCommandListModel::commandsChanged, this, &CommandListEditor::linesChanged);
 	connect(m_model->undoStack(), &QUndoStack::canUndoChanged, this, &CommandListEditor::undoChanged);
 	connect(m_model->undoStack(), &QUndoStack::canRedoChanged, this, &CommandListEditor::undoChanged);
@@ -295,6 +299,18 @@ int CommandListEditor::code(int line) const
 	return validLine(line) ? (*commands())[static_cast<size_t>(line)].code : 0;
 }
 
+bool CommandListEditor::editIn(QWindow* over, ProjectData& project, int index, bool is_new)
+{
+	const auto* list = commands();
+	std::vector<lcf::rpg::EventCommand> edited = *list;
+	if (!CommandEditing::edit(over, project, edited[static_cast<size_t>(index)],
+			{&edited, index, is_new, m_battle, troopMembers(), m_controller ? m_controller->mapEvents() : nullptr}) || !commands() || commands() != list) {
+		return false;
+	}
+	*commands() = std::move(edited);
+	return true;
+}
+
 int CommandListEditor::insertCommand(int index, QQuickItem* from)
 {
 	ProjectData* data = project();
@@ -317,8 +333,11 @@ int CommandListEditor::insertCommand(int index, QQuickItem* from)
 	m_model->insertLines(index, EventCommandListModel::newCommand(projectDir(), *code, indent));
 
 	// set up now; Cancel takes it back
-	const bool kept = CommandEditing::edit(over, *data, (*commands())[static_cast<size_t>(index)],
-		{commands(), index, true, m_battle, troopMembers()});
+	const bool kept = editIn(over, *data, index, true);
+	// the list went with its window meanwhile: nothing to take back
+	if (!commands()) {
+		return -1;
+	}
 	if (kept) {
 		m_model->rememberCommand(index, projectDir());
 	}
@@ -350,14 +369,14 @@ int CommandListEditor::editCommand(int line, QQuickItem* from)
 	if (!EventCommandListModel::hasEditor(static_cast<Cmd>((*commands())[static_cast<size_t>(start)].code))) {
 		return line;
 	}
-	// the editors change the lines in place: shown and recorded after
-	if (!CommandEditing::edit(Pickers::windowOf(from), *data, (*commands())[static_cast<size_t>(start)],
-			{commands(), start, false, m_battle, troopMembers()})) {
-		return line;
-	}
+	const bool changed = editIn(Pickers::windowOf(from), *data, start, false);
 	if (!commands()) {
 		return -1;
 	}
+	if (!changed) {
+		return line;
+	}
+	// the lines were changed in place: shown and recorded now
 	m_model->rememberCommand(start, projectDir());
 	m_model->commandsEdited();
 	return std::min(line, lineCount());
@@ -394,9 +413,14 @@ int CommandListEditor::editRaw(int line, QQuickItem* from)
 	if (!data || !validLine(line)) {
 		return -1;
 	}
-	CommandEditing::editRaw(Pickers::windowOf(from), *data, (*commands())[static_cast<size_t>(line)], false);
+	// a copy: the list may go with its window meanwhile
+	lcf::rpg::EventCommand command = (*commands())[static_cast<size_t>(line)];
+	const bool changed = CommandEditing::editRaw(Pickers::windowOf(from), *data, command, false);
 	if (!commands()) {
 		return -1;
+	}
+	if (changed && validLine(line)) {
+		(*commands())[static_cast<size_t>(line)] = command;
 	}
 	m_model->commandsEdited();
 	return std::min(line, lineCount());
@@ -413,8 +437,8 @@ QVariantMap CommandListEditor::conversion(int line) const
 	if (EventCommandDefaults::isStructural(code)) {
 		return {};
 	}
-	// the names of a database window's copy, as the lines
-	const Stringizer::DatabaseScope names(m_session ? &m_session->copy().database() : nullptr);
+	// the names of a database window's copy and of the event's map, as the lines
+	const auto names = m_model->nameScope();
 	const bool call = code != Cmd::Maniac_CallCommand;
 	QString name = CommandCatalog::commandName(Cmd::Maniac_CallCommand);
 	if (!call) {

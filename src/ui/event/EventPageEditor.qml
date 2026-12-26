@@ -38,6 +38,8 @@ Item {
 
     implicitWidth: split.implicitWidth
     implicitHeight: split.implicitHeight
+    /** The height the settings need besides, not to be scrolled */
+    readonly property real scrolledHeight: Math.max(0, settings.implicitHeight - implicitHeight)
 
     Ez.CommandListEditor {
         id: editor
@@ -242,6 +244,11 @@ Item {
         id: split
         anchors.fill: parent
         orientation: Qt.Horizontal
+        // a gap to drag, not a line against the title of the commands
+        handle: Item {
+            implicitWidth: Ez.Metrics.sectionSpacing
+            implicitHeight: Ez.Metrics.sectionSpacing
+        }
 
         // the settings keep their width and scroll when the window is short
         Controls.ScrollView {
@@ -456,7 +463,8 @@ Item {
                     Ez.Section {
                         objectName: "groupBox_8"
                         title: qsTr("Event Layer")
-                        Layout.alignment: Qt.AlignTop
+                        // its bottom on the bottom of the section beside
+                        Layout.alignment: Qt.AlignBottom
 
                         Choice {
                             objectName: "comboLayer"
@@ -531,7 +539,8 @@ Item {
                     Ez.Section {
                         objectName: "groupBox_10"
                         title: qsTr("Move Speed")
-                        Layout.alignment: Qt.AlignTop
+                        // its bottom on the bottom of the section beside
+                        Layout.alignment: Qt.AlignBottom
 
                         Choice {
                             objectName: "comboMoveSpeed"
@@ -551,6 +560,8 @@ Item {
         Ez.Section {
             objectName: "groupBox_4"
             title: qsTr("Event Commands")
+            // the list has its own frame: no second one around it
+            framed: false
             Controls.SplitView.fillWidth: true
             Controls.SplitView.minimumWidth: 120
 

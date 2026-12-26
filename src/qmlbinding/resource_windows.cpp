@@ -151,7 +151,7 @@ ResourceImportChoices::Colors ResourceDialogs::askColors(const QString& title, c
 		{QStringLiteral("standardButtons"), Cancel},
 		{QStringLiteral("extraButtons"), buttons},
 	}, [&answer](QQuickWindow* window) {
-		answer = window->property("answer").toString();
+		answer = QmlHost::result(window, "answer").toString();
 	});
 	if (answer == QLatin1String("reduce")) {
 		return Colors::Reduce;

@@ -109,20 +109,8 @@ bool ProjectImageProvider::isTransparentFolder(const QString& folder) {
 }
 
 QImage ProjectImageProvider::load(const QString& path, bool transparent) {
-	if (path.isEmpty()) {
-		return {};
-	}
-	QImage image(path);
-	if (image.isNull()) {
-		// XYZ pictures: the loader keeps no palette
-		return ImageLoader::Load(path).toImage();
-	}
-	if (transparent && image.colorCount() > 0) {
-		auto table = image.colorTable();
-		table[0] &= 0x00FFFFFF;
-		image.setColorTable(table);
-	}
-	return image;
+	const QImage image = ImageLoader::loadImage(path);
+	return transparent ? ImageLoader::transparentIndex0(image) : image;
 }
 
 QPixmap ProjectImageProvider::requestPixmap(const QString& id, QSize* size, const QSize& requestedSize) {

@@ -194,13 +194,21 @@ int QmlHost::exec(const QString& type, QWindow* over, const QVariantMap& propert
 	if (!window) {
 		return 0;
 	}
-	const int result = window->property("result").toInt();
+	const int result = QmlHost::result(window, "result").toInt();
 	if (closed) {
 		closed(window);
 	}
 	// now: what it was given (often on the caller's stack) outlives it
 	delete window.data();
 	return result;
+}
+
+QVariant QmlHost::result(QObject* window, const char* name) {
+	if (window->metaObject()->indexOfProperty(name) < 0 && !window->dynamicPropertyNames().contains(name)) {
+		qCWarning(lcQml).noquote() << QStringLiteral("%1 has no property %2")
+			.arg(QString::fromLatin1(window->metaObject()->className()), QString::fromLatin1(name));
+	}
+	return window->property(name);
 }
 
 QQuickWindow* QmlHost::help(QWindow* over, const QString& topic) {

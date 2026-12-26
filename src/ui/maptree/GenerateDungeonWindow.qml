@@ -145,7 +145,6 @@ Ez.DialogWindow {
                     }
                     Ez.Label {
                         text: "×"
-                        font: Ez.Metrics.font
                     }
                     Ez.SpinBox {
                         id: mapHeight

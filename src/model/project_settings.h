@@ -212,8 +212,6 @@ public:
 	/** Checks a patch when they are chosen; detected or as written, they are
 	 *  chosen from now on, from what is detected or written */
 	Q_INVOKABLE void setPatchOn(const QString& key, bool on);
-	/** What a patch changes, as rich text; empty for none */
-	Q_INVOKABLE QString patchExplanation(const QString& key) const;
 	/** What a patch changes, as plain text (a tooltip) */
 	Q_INVOKABLE QString patchText(const QString& key) const;
 

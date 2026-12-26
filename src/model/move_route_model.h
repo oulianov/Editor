@@ -146,9 +146,6 @@ public:
 	Q_INVOKABLE int paste(int row);
 	/** Clear List */
 	Q_INVOKABLE void clear();
-	/** Moves count moves from first to before destination (the rows as
-	 *  they are before the move); false when not moved */
-	Q_INVOKABLE bool moveMoves(int first, int count, int destination);
 	/** The rows of moves among rows, in order, once each (not the end line) */
 	QList<int> moveRowsOf(const QList<int>& rows) const;
 	static bool canPaste();

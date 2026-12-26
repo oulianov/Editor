@@ -141,7 +141,6 @@ Ez.DialogWindow {
                     }
                     Ez.Label {
                         text: qsTr("is ON")
-                        font: Ez.Metrics.font
                         visible: parent.type === 1
                     }
                     Ez.SpinBox {
@@ -154,7 +153,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         // every param1 turns, from turn param2
                         text: parent.type === 2 ? qsTr("x +") : parent.percent ? qsTr("% -") : qsTr("-")
-                        font: Ez.Metrics.font
                         visible: parent.type > 1
                     }
                     Ez.SpinBox {
@@ -166,7 +164,6 @@ Ez.DialogWindow {
                     }
                     Ez.Label {
                         text: parent.percent ? qsTr("%") : ""
-                        font: Ez.Metrics.font
                         visible: parent.type > 1 && text !== ""
                     }
                     Item {

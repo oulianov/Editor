@@ -17,7 +17,9 @@
 
 #pragma once
 
+#include <QObject>
 #include <QString>
+#include <functional>
 #include "model/maniac_compat.h"
 
 class QWindow;
@@ -29,14 +31,29 @@ class QWindow;
  * lists what a game uses from the add-ons Project Settings turns off.
  */
 namespace ManiacCheckWindow {
+	/** Shows a place of a finding in the Editor, over the window that lists
+	 *  it (an event of a map, a common event, a monster group) */
+	using ShowPlace = std::function<void(QWindow* over, const ManiacCompat::Target& place)>;
 	/** The findings of a check, with Yes and No (OK alone when nothing
 	 *  converts): true when Yes converts. backup: the folder the files go to */
-	bool ask(QWindow* over, const ManiacCompat::Report& report, const QString& backup);
+	bool ask(QWindow* over, const ManiacCompat::Report& report, const QString& backup, const ShowPlace& show = {});
 	/** What the conversion did: error empty when it worked; the uses
 	 *  converted, those that stay; the folders of the files as they were */
 	void result(QWindow* over, const QString& error, int converted, int remaining, const QString& backup,
 		const QString& backup2000);
 	/** The findings of a check of add-ons turned off (ManiacCompat::uses),
 	 *  with Keep It Off and Go Back: true keeps them off */
-	bool askTurnedOff(QWindow* over, const ManiacCompat::Report& report);
+	bool askTurnedOff(QWindow* over, const ManiacCompat::Report& report, const ShowPlace& show = {});
 }
+
+/** What ManiacCheckWindow.qml calls for a place clicked (its opener) */
+class ManiacPlaceOpener : public QObject
+{
+	Q_OBJECT
+public:
+	explicit ManiacPlaceOpener(ManiacCheckWindow::ShowPlace show, QObject* parent = nullptr);
+	/** over: the window of the list */
+	Q_INVOKABLE void open(QObject* over, int map, int event, int page, int line);
+private:
+	ManiacCheckWindow::ShowPlace m_show;
+};

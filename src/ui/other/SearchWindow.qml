@@ -217,7 +217,6 @@ Ez.DialogWindow {
                             }
                             Ez.Label {
                                 text: suggestion.label
-                                font: Ez.Metrics.font
                                 elide: Text.ElideRight
                                 color: suggestion.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                                 Layout.fillWidth: true
@@ -444,7 +443,6 @@ Ez.DialogWindow {
                         }
                         Ez.Label {
                             text: cell.display
-                            font: Ez.Metrics.font
                             elide: Text.ElideRight
                             color: cell.marked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                             Layout.fillWidth: true
@@ -470,7 +468,6 @@ Ez.DialogWindow {
 
         Ez.Label {
             objectName: "label_status"
-            font: Ez.Metrics.font
             elide: Text.ElideRight
             text: root.search.text === "" ? qsTr("Enter a search query to find references in events.")
                 : qsTr("%n result(s)", "", root.search.results.count)

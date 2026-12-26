@@ -73,11 +73,6 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>Helmet</source>
-        <translation>Casque</translation>
-    </message>
-    <message>
-        <location line="+8"/>
         <source>Other:</source>
         <translation>Autre :</translation>
     </message>
@@ -318,6 +313,10 @@
     <message>
         <source>The chance to inflict each condition checked below</source>
         <translation>Les chances d&apos;infliger chaque statut coché ci-dessous</translation>
+    </message>
+    <message>
+        <source>Helmet:</source>
+        <translation>Casque :</translation>
     </message>
 </context>
 <context>
@@ -20385,6 +20384,14 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
     <message>
         <source>Reset</source>
         <translation>Réinitialiser</translation>
+    </message>
+    <message>
+        <source>String variables</source>
+        <translation>Variables chaînes</translation>
+    </message>
+    <message>
+        <source>String variable</source>
+        <translation>Variable chaîne</translation>
     </message>
 </context>
 <context>

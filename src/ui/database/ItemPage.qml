@@ -528,7 +528,6 @@ DatabaseEntryPage {
                     enabled: root.invokes
                     Ez.Label {
                         text: qsTr("Message Shown When Used")
-                        font: Ez.Metrics.font
                     }
                     Ez.RadioGroup {
                         jsonData: root.entry

@@ -103,7 +103,6 @@ Ez.ArrayTable {
 
         readonly property bool selected: root.encounters !== null && root.currentIndex >= 0
                                          && root.currentIndex < root.encounters.count
-        font: Ez.Metrics.font
 
         Controls.MenuItem {
             objectName: "actionEncounterEdit"

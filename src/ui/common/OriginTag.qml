@@ -40,7 +40,7 @@ Rectangle {
     readonly property bool greyed: !warning && (!enabled || (origin !== "" && !Ez.Origins.available(origin)))
     // the opacity of the items it is in (a greyed check box, an entry that
     // cannot be chosen): greyed once, not twice
-    readonly property real inheritedOpacity: {
+    function inheritedOpacity(): real {
         let opacity = 1
         for (let item = parent; item; item = item.parent) {
             opacity *= item.opacity
@@ -49,7 +49,7 @@ Rectangle {
     }
 
     visible: shown
-    opacity: greyed ? Math.min(1, Ez.Metrics.disabledOpacity / Math.max(inheritedOpacity, Ez.Metrics.disabledOpacity)) : 1
+    opacity: greyed ? Math.min(1, Ez.Metrics.disabledOpacity / Math.max(inheritedOpacity(), Ez.Metrics.disabledOpacity)) : 1
     implicitWidth: shown ? Math.max(implicitHeight, letter.implicitWidth + 6) : 0
     implicitHeight: shown ? letter.implicitHeight + 1 : 0
     radius: 3

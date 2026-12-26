@@ -68,6 +68,7 @@ Ez.DialogWindow {
     stateKey: "ResourceManagerDialog"
     title: qsTr("Resource Manager")
     standardButtons: Controls.DialogButtonBox.Close | Controls.DialogButtonBox.Help
+    helpTopic: "resource-manager"
 
     Component.onCompleted: library.refresh()
     onClosing: player.stop()
@@ -90,12 +91,6 @@ Ez.DialogWindow {
     }
     Ez.AudioPlayer {
         id: player
-    }
-    Connections {
-        target: root.buttonBox
-        function onHelpRequested() {
-            Ez.Editor.help("resource-manager", root.contentItem)
-        }
     }
 
     RowLayout {
@@ -169,7 +164,6 @@ Ez.DialogWindow {
                 Ez.Label {
                     objectName: "labelCount"
                     text: library.countText
-                    font: Ez.Metrics.font
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -284,7 +278,6 @@ Ez.DialogWindow {
                         anchors.fill: parent
                         anchors.margins: Ez.Metrics.sectionPadding
                         text: library.previewNote
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -299,7 +292,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         objectName: "previewInfo"
                         text: library.info.join("\n")
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                         // the width comes from the window
@@ -343,7 +335,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         objectName: "labelPlayer"
                         text: player.errorString
-                        font: Ez.Metrics.font
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -391,7 +382,6 @@ Ez.DialogWindow {
         modal: true
         anchors.centerIn: Controls.Overlay.overlay
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-        font: Ez.Metrics.font
         onAboutToShow: {
             newName.text = root.fileName.substring(0, root.fileName.lastIndexOf("."))
             newName.selectAll()

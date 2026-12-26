@@ -59,7 +59,7 @@ std::optional<ShellDialogs::Dungeon> MapTreeDialogs::generateDungeon(QWindow* ov
 		{QStringLiteral("form"), QVariant::fromValue(form)},
 		{QStringLiteral("dungeonName"), name},
 	}, [&chosen_name](QQuickWindow* window) {
-		chosen_name = window->property("dungeonName").toString();
+		chosen_name = QmlHost::result(window, "dungeonName").toString();
 	});
 	form->deleteLater();
 	// the window generates the dungeon shown once more on OK
@@ -72,7 +72,7 @@ std::optional<QPoint> MapTreeDialogs::shiftMap(QWindow* over)
 {
 	QPoint offset;
 	const int result = QmlHost::exec(QStringLiteral("ShiftMapWindow"), over, {}, [&offset](QQuickWindow* window) {
-		offset = QPoint(window->property("dx").toInt(), window->property("dy").toInt());
+		offset = QPoint(QmlHost::result(window, "dx").toInt(), QmlHost::result(window, "dy").toInt());
 	});
 	if (result != 1)
 		return std::nullopt;
@@ -89,7 +89,7 @@ std::optional<QRect> MapTreeDialogs::areaBoundaries(QWindow* over, ProjectData& 
 		{QStringLiteral("readable"), readable},
 		{QStringLiteral("area"), area},
 	}, [&chosen](QQuickWindow* window) {
-		chosen = window->property("area").toRect();
+		chosen = QmlHost::result(window, "area").toRect();
 	});
 	picker->deleteLater();
 	if (result != 1 || chosen.isEmpty())
@@ -111,7 +111,7 @@ std::optional<QRect> MapTreeDialogs::chipSelector(QWindow* over, int chipset_id,
 		{QStringLiteral("maxHeight"), max_size.height()},
 		{QStringLiteral("selection"), current},
 	}, [&chosen](QQuickWindow* window) {
-		chosen = window->property("selection").toRect();
+		chosen = QmlHost::result(window, "selection").toRect();
 	});
 	if (result != 1 || chosen.isEmpty())
 		return std::nullopt;

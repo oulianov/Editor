@@ -364,8 +364,6 @@ Ez.DialogWindow {
                                             model: group.modelData
 
                                             Ez.Button {
-                                                id: button
-
                                                 required property var modelData
                                                 readonly property string why: root.whyNot(modelData)
                                                 readonly property string tip: root.tipOf(modelData)
@@ -374,8 +372,7 @@ Ez.DialogWindow {
                                                 text: modelData.name + "..."
                                                 enabled: why === ""
                                                 Layout.fillWidth: true
-                                                // the text centred between the tag and the left edge
-                                                rightPadding: leftPadding + (commandTag.width > 0 ? commandTag.width + Ez.Metrics.columnSpacing : 0)
+                                                origin: modelData.origin ?? ""
                                                 // a greyed button still says why (the tag's tooltip: the button's)
                                                 Controls.ToolTip.visible: tip !== "" && hover.hovered
                                                 Controls.ToolTip.text: tip
@@ -383,14 +380,6 @@ Ez.DialogWindow {
                                                 onClicked: root.choose(modelData)
                                                 HoverHandler {
                                                     id: hover
-                                                }
-                                                Ez.OriginTag {
-                                                    id: commandTag
-                                                    origin: button.modelData.origin ?? ""
-                                                    toolTip: ""
-                                                    anchors.right: parent.right
-                                                    anchors.rightMargin: button.leftPadding
-                                                    anchors.verticalCenter: parent.verticalCenter
                                                 }
                                             }
                                         }
@@ -440,7 +429,7 @@ Ez.DialogWindow {
                             anchors.fill: parent
                             text: result.modelData.entry.name + "..."
                             enabled: result.why === ""
-                            rightPadding: leftPadding + (resultTag.width > 0 ? resultTag.width + Ez.Metrics.columnSpacing : 0)
+                            origin: result.modelData.entry.origin ?? ""
                             // the page of the command, as its tooltip (the battle event commands found
                             // there), and what runs it when it has a tag
                             Controls.ToolTip.visible: resultHover.hovered
@@ -464,14 +453,6 @@ Ez.DialogWindow {
                             Keys.onEnterPressed: click()
                             HoverHandler {
                                 id: resultHover
-                            }
-                            Ez.OriginTag {
-                                id: resultTag
-                                origin: result.modelData.entry.origin ?? ""
-                                toolTip: ""
-                                anchors.right: parent.right
-                                anchors.rightMargin: resultButton.leftPadding
-                                anchors.verticalCenter: parent.verticalCenter
                             }
                         }
                     }

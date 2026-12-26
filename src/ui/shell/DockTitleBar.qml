@@ -48,8 +48,9 @@ KDDW.TitleBarBase {
         Controls.ToolButton {
             objectName: "floatButton"
             visible: root.floatButtonVisible
-            width: root.height - 2
-            height: root.height - 2
+            // a small button of its own size, within the thin bar
+            implicitWidth: root.height - 2
+            implicitHeight: root.height - 2
             padding: 1
             focusPolicy: Qt.NoFocus
             icon.source: "qrc:/img/dock-float.png"
@@ -61,8 +62,9 @@ KDDW.TitleBarBase {
         Controls.ToolButton {
             objectName: "closeButton"
             visible: root.closeButtonEnabled
-            width: root.height - 2
-            height: root.height - 2
+            // a small button of its own size, within the thin bar
+            implicitWidth: root.height - 2
+            implicitHeight: root.height - 2
             padding: 1
             focusPolicy: Qt.NoFocus
             icon.source: "qrc:/img/close.png"

@@ -351,9 +351,9 @@ std::optional<Pickers::Location> Pickers::pickLocation(QObject* from, const Loca
 		{QStringLiteral("customTitle"), request.title},
 	}, [&chosen, picker](QQuickWindow* window) {
 		chosen.map = picker->mapId();
-		chosen.x = window->property("cellX").toInt();
-		chosen.y = window->property("cellY").toInt();
-		chosen.direction = std::max(0, window->property("facing").toInt());
+		chosen.x = QmlHost::result(window, "cellX").toInt();
+		chosen.y = QmlHost::result(window, "cellY").toInt();
+		chosen.direction = std::max(0, QmlHost::result(window, "facing").toInt());
 	});
 	if (result != 1 || chosen.map <= 0)
 		return std::nullopt;

@@ -41,6 +41,9 @@ ColumnLayout {
     property string origin: ""
     /** What is set in it is not run by the game: the tag says so (Ez.OriginTag.warning) */
     property bool originWarning: false
+    /** false: no border and no padding, for one control with a frame of
+     *  its own (a list): its title, then the control */
+    property bool framed: true
     /** The check box of a checkable one (made only for it), else null */
     readonly property Ez.CheckBox checkBox: check.item as Ez.CheckBox
     /** checked changed by the user (not by the data) */
@@ -117,11 +120,14 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        implicitWidth: body.implicitWidth + 2 * Ez.Metrics.sectionPadding
-        implicitHeight: body.implicitHeight + 2 * Ez.Metrics.sectionPadding
+        implicitWidth: body.implicitWidth + 2 * padding
+        implicitHeight: body.implicitHeight + 2 * padding
         color: "transparent"
         radius: Ez.Metrics.sectionRadius
         border.color: Ez.Metrics.sectionBorderColor
+        border.width: root.framed ? 1 : 0
+
+        readonly property int padding: root.framed ? Ez.Metrics.sectionPadding : 0
 
         ColumnLayout {
             id: body
@@ -131,10 +137,10 @@ ColumnLayout {
             // it fills the height (a list)
             readonly property bool filled: Array.from(children).some(child => root.fills(child))
 
-            x: Ez.Metrics.sectionPadding
-            y: Ez.Metrics.sectionPadding
-            width: parent.width - 2 * Ez.Metrics.sectionPadding
-            height: filled ? parent.height - 2 * Ez.Metrics.sectionPadding : implicitHeight
+            x: parent.padding
+            y: parent.padding
+            width: parent.width - 2 * parent.padding
+            height: filled ? parent.height - 2 * parent.padding : implicitHeight
             spacing: Ez.Metrics.rowSpacing
             enabled: !root.checkable || root.checked
         }

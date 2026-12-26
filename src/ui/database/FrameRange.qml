@@ -32,7 +32,6 @@ Ez.Section {
         }
         Ez.Label {
             text: "-"
-            font: Ez.Metrics.font
         }
         Ez.SpinBox {
             id: toSpin

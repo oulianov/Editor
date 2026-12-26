@@ -64,7 +64,6 @@ ColumnLayout {
         Ez.Label {
             objectName: "labelTrigger"
             text: qsTr("Trigger")
-            font: Ez.Metrics.font
         }
         Ez.TextField {
             objectName: "lineTrigger"

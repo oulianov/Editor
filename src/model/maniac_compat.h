@@ -56,6 +56,22 @@ class ManiacCompat {
 public:
 	enum class Group { Engine, EasyRpg, PowerMode, KeyPatch };
 
+	/** Where a place is, for the Editor to show it */
+	struct Target {
+		/** map: a map by its ID, or one of these (those of the search
+		 *  results); Nowhere for the database and the system */
+		static constexpr int CommonEvent = 0;
+		static constexpr int Troop = -1;
+		static constexpr int Nowhere = -2;
+		int map = Nowhere;
+		/** The event, common event or monster group, by its ID */
+		int event = 0;
+		/** The page (from 1), 0 for none */
+		int page = 0;
+		/** The line of the commands (from 1), 0 for none */
+		int line = 0;
+	};
+
 	/** A use, the same for each of its places */
 	struct Finding {
 		/** In the Maniac Patch check */
@@ -68,6 +84,8 @@ public:
 		/** In the check of add-ons turned off (uses()): the origin of
 		 *  Ez.Origins it needs ("maniac", "easyrpg"...) */
 		QString origin;
+		/** Where each of the places is, in their order */
+		QList<Target> targets;
 	};
 
 	struct Report {

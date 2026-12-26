@@ -237,26 +237,13 @@ ColumnLayout {
             Repeater {
                 model: root.mouseNames.length
                 Ez.CheckBox {
-                    id: mouseButton
                     required property int index
                     objectName: root.mouseNames[index]
                     text: root.mouseLabels[index]
                     enabled: Ez.Origins.available("maniac")
                     checked: root.revision < 0 ? false : root.mouseChecked(index)
                     onToggled: root.setMouse(index, checked)
-                    // its tag after the text
-                    rightPadding: horizontalPadding + (mouseTag.width > 0 ? mouseTag.width + Ez.Metrics.columnSpacing : 0)
-                    Ez.OriginTag {
-                        id: mouseTag
-                        objectName: mouseButton.objectName + "Tag"
-                        origin: "maniac"
-                        warning: mouseButton.checked && !Ez.Origins.available(origin)
-                        x: mouseButton.leftPadding + mouseButton.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    Ez.OriginTip {
-                        origin: "maniac"
-                    }
+                    origin: "maniac"
                 }
             }
         }

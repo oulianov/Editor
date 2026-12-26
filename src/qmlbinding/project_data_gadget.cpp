@@ -17,7 +17,6 @@
 
 #include "project_data_gadget.h"
 #include "common/image_loader.h"
-#include "model/actor.h"
 #include "model/project.h"
 #include "json_view.h"
 
@@ -70,12 +69,4 @@ QPixmap ProjectDataGadget::loadImage(const QString& dir, const QString& filename
 	}
 
 	return ImageLoader::Load(file);
-}
-
-ActorModel ProjectDataGadget::actorModel(int actor_index) {
-	return ActorModel(*m_data, m_data->database().actors[actor_index]);
-}
-
-QString ProjectDataGadget::projectPath() const {
-	return m_data->project().projectDir().absolutePath();
 }

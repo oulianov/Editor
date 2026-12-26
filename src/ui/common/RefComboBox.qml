@@ -372,7 +372,6 @@ Ez.ComboBox {
         contentItem: Ez.Label {
             id: pickLabel
             text: pick.text
-            font: Ez.Metrics.font
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

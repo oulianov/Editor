@@ -110,9 +110,3 @@ QStringList ShortcutCatalog::actions()
 	actions.sort();
 	return actions;
 }
-
-bool ShortcutCatalog::sharesKeys(const QString& action, const QString& other)
-{
-	static const QStringList deletes = {QStringLiteral("actionMapDelete"), QStringLiteral("actionAreaDelete")};
-	return action != other && deletes.contains(action) && deletes.contains(other);
-}

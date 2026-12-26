@@ -30,6 +30,7 @@
 #include "common/editor_settings.h"
 #include "model/command_colors.h"
 #include "model/command_origin.h"
+#include "model/command_registry.h"
 #include "model/command_schema.h"
 #include "model/database_list_data.h"
 #include "model/event_command_defaults.h"
@@ -48,7 +49,7 @@ Cmd codeOf(const lcf::rpg::EventCommand& cmd)
 /** The next lines of a message, a comment or a script (Maniac Patch) */
 bool isNextLine(Cmd code)
 {
-	return code == Cmd::ShowMessage_2 || code == Cmd::Comment_2 || code == Cmd::Maniac_Script_2;
+	return CommandRegistry::shapeOf(static_cast<int>(code)) == CommandRegistry::Shape::NextLine;
 }
 
 // A change of the command list: the list before and after it
@@ -96,8 +97,8 @@ QString lastCommandKey(const QString& project_dir, Cmd code)
  *  picture, place and effects) */
 bool remembersSettings(Cmd code)
 {
-	return code != Cmd::ShowMessage && code != Cmd::Comment && code != Cmd::ShowChoice && code != Cmd::Maniac_Script
-		&& code != Cmd::ShowPicture && code != Cmd::MovePicture;
+	const auto* row = CommandRegistry::find(code);
+	return !row || row->remembered;
 }
 
 /** What starts the text of the first line of a command (a message, a
@@ -204,7 +205,7 @@ QVariant EventCommandListModel::data(const QModelIndex& index, int role) const
 	if (!index.isValid() || !checkIndex(index, CheckIndexOption::ParentIsInvalid)) {
 		return {};
 	}
-	const Stringizer::DatabaseScope names(m_database);
+	const auto names = nameScope();
 	const int row = index.row();
 	const bool page_end = row == lineCount();
 	const lcf::rpg::EventCommand* cmd = page_end ? nullptr : &(*m_commands)[static_cast<size_t>(row)];
@@ -282,7 +283,7 @@ QString EventCommandListModel::lineText(int index) const
 	if (index == lineCount()) {
 		return QStringLiteral("<>");
 	}
-	const Stringizer::DatabaseScope names(m_database);
+	const auto names = nameScope();
 	const auto& cmd = (*m_commands)[static_cast<size_t>(index)];
 	if (isNextLine(codeOf(cmd))) {
 		// a view puts it under the text of the first line
@@ -397,6 +398,16 @@ void EventCommandListModel::setDatabase(const lcf::rpg::Database* database)
 		m_database = database;
 		refreshNames();
 	}
+}
+
+void EventCommandListModel::setEvents(Events events)
+{
+	m_events = std::move(events);
+}
+
+Stringizer::Scope EventCommandListModel::nameScope() const
+{
+	return Stringizer::Scope(m_database, m_events ? m_events() : nullptr);
 }
 
 QVariantList EventCommandListModel::origins(int index) const
@@ -563,29 +574,13 @@ void EventCommandListModel::updateIndents()
 	for (size_t i = 0; i < m_commands->size(); ++i) {
 		auto& cmd = (*m_commands)[i];
 		if (i > 0) {
-			switch (codeOf((*m_commands)[i - 1])) {
-				case Cmd::ConditionalBranch:
-				case Cmd::ElseBranch:
-				case Cmd::ConditionalBranch_B:
-				case Cmd::ElseBranch_B:
-				case Cmd::Loop:
-				case Cmd::ShowChoiceOption:
-				case Cmd::VictoryHandler:
-				case Cmd::EscapeHandler:
-				case Cmd::DefeatHandler:
-				case Cmd::Transaction:
-				case Cmd::NoTransaction:
-				case Cmd::Stay:
-				case Cmd::NoStay:
-					indent++;
-					break;
-				case Cmd::END:
-					// Some imported pages retain an END at the root: the
-					// lines after it stay at the root, never below it
-					indent = std::max(0, indent - 1);
-					break;
-				default:
-					break;
+			const int before = (*m_commands)[i - 1].code;
+			if (CommandRegistry::opensList(before)) {
+				indent++;
+			} else if (before == static_cast<int>(Cmd::END)) {
+				// Some imported pages retain an END at the root: the
+				// lines after it stay at the root, never below it
+				indent = std::max(0, indent - 1);
 			}
 		}
 		if (cmd.indent != indent) {
@@ -634,7 +629,7 @@ void EventCommandListModel::copyLines(Range range, bool cut)
 	clipboard().assign(m_commands->begin() + range.first, m_commands->begin() + range.second);
 	// as text too, for text editors (the command lists paste the commands themselves)
 	if (qobject_cast<QGuiApplication*>(QCoreApplication::instance())) {
-		const Stringizer::DatabaseScope names(m_database);
+		const auto names = nameScope();
 		QGuiApplication::clipboard()->setText(commandsText(clipboard()));
 	}
 	if (cut) {

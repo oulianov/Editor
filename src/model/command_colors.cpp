@@ -16,69 +16,12 @@
  */
 
 #include "command_colors.h"
+#include "model/command_registry.h"
 #include <QPalette>
-#include <algorithm>
-#include <array>
-#include <initializer_list>
-#include <utility>
 
 namespace CommandColors {
 
 namespace {
-
-// Above every command code (the last is 23311, Branch End in battle)
-constexpr int kMaxCode = 24000;
-
-using Table = std::array<Kind, kMaxCode>;
-
-void set(Table& table, Kind kind, std::initializer_list<int> codes) {
-	for (int code : codes) {
-		table[code] = kind;
-	}
-}
-
-// The commands from first to last: the codes of RPG Maker go by 10
-void setRange(Table& table, Kind kind, int first, int last, int step = 10) {
-	for (int code = first; code <= last; code += step) {
-		table[code] = kind;
-	}
-}
-
-// Built once: a line is drawn by indexing it, thousands of lines per paint
-const Table& table() {
-	static const Table kinds = [] {
-		Table t;
-		t.fill(Kind::Text);
-		set(t, Kind::End, {10});
-		set(t, Kind::Comment, {12410, 22410});
-		set(t, Kind::Progress, {10210, 10220, 10230, 10910, 10920, 11610});
-		set(t, Kind::Flow, {12010, 13310, 12110, 12120, 12210, 12220, 12310, 12320, 12330, 1005});
-		set(t, Kind::Block, {22010, 22011, 23310, 23311, 22210, 20140, 20141,
-			20710, 20711, 20712, 20713, 20720, 20721, 20722, 20730, 20731, 20732});
-		set(t, Kind::Party, {10310, 10320, 10330, 1008, 1009, 13110, 13120, 13130, 13150});
-		setRange(t, Kind::Party, 10410, 10500);
-		setRange(t, Kind::Party, 10610, 10650);
-		setRange(t, Kind::Movement, 10810, 10870);
-		set(t, Kind::Movement, {11210, 11310, 11320, 11330, 11340, 11350, 13260});
-		setRange(t, Kind::Screen, 11010, 11070);
-		setRange(t, Kind::Screen, 11110, 11130);
-		set(t, Kind::Screen, {11410, 13210});
-		setRange(t, Kind::Audio, 11510, 11560);
-		setRange(t, Kind::Scene, 10660, 10690);
-		setRange(t, Kind::Scene, 10710, 10740);
-		setRange(t, Kind::Scene, 11710, 11750);
-		setRange(t, Kind::Scene, 11810, 11840);
-		setRange(t, Kind::Scene, 11910, 11960);
-		set(t, Kind::Scene, {12420, 12510, 13410, 1006, 1007});
-		setRange(t, Kind::Scene, 5001, 5005, 1);
-		// EasyRPG and Maniac Patch; the Maniac variables and strings are game progress
-		setRange(t, Kind::Extension, 2000, 2099, 1);
-		setRange(t, Kind::Extension, 3000, 3099, 1);
-		set(t, Kind::Progress, {3013, 3020});
-		return t;
-	}();
-	return kinds;
-}
 
 bool isDark(const QPalette& palette) {
 	return palette.color(QPalette::Base).lightnessF() < 0.5f;
@@ -87,10 +30,14 @@ bool isDark(const QPalette& palette) {
 }
 
 Kind kind(int code) {
-	if (code < 0 || code >= kMaxCode) {
-		return Kind::Text;
+	if (const auto* row = CommandRegistry::find(code)) {
+		return row->color;
 	}
-	return table()[code];
+	// EasyRPG and Maniac Patch commands the Editor does not know
+	if ((code >= 2000 && code < 2100) || (code >= 3000 && code < 3100)) {
+		return Kind::Extension;
+	}
+	return Kind::Text;
 }
 
 QColor color(Kind kind, const QPalette& palette) {
@@ -130,8 +77,4 @@ QColor stripeColor(const QPalette& palette) {
 	return QColor(mix(base.red(), tint.red()), mix(base.green(), tint.green()), mix(base.blue(), tint.blue()));
 }
 
-}
-
-QColor commandColor(int code, const QPalette& palette) {
-	return CommandColors::color(CommandColors::kind(code), palette);
 }

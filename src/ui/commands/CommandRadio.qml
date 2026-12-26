@@ -24,35 +24,17 @@ Ez.RadioButton {
     required property string fieldId
     readonly property var field: session.schema.field(fieldId)
     readonly property var item: (field.items ?? []).find(one => one.value === root.value) ?? null
-    readonly property int revision: session.revision
-    /** The add-on of the item, else of the field (Ez.Origins), "" for none */
-    readonly property string origin: (item && item.origin) ? item.origin : field.origin ?? ""
-
-    text: {
-        const label = item ? item.text : null
-        if (!label || !label.text) {
-            return ""
-        }
-        const shown = label.context === "" ? label.text : qsTranslate(label.context, label.text)
-        return label.number >= 0 ? shown.arg(label.number) : shown
+    readonly property FieldRules rules: FieldRules {
+        session: root.session
+        fieldId: root.fieldId
     }
-    enabled: revision < 0 ? false : session.isVisible(fieldId) && session.isEnabled(fieldId) && Ez.Origins.available(origin)
+
+    text: Ez.SchemaTools.tr(item?.text)
+    enabled: rules.enabled && Ez.Origins.available(origin)
+    // the add-on of the item, else of the field
+    origin: (item && item.origin) ? item.origin : field.origin ?? ""
     // not offered (Editor Settings) unless the command has it: the item, or a value of the field's add-on
-    visible: Ez.Origins.shown(origin) || checked || (revision >= 0 && !(item && item.origin) && session.isSet(fieldId))
+    visible: Ez.Origins.shown(origin) || checked || (rules.revision >= 0 && !(item && item.origin) && session.isSet(fieldId))
     jsonData: session
     key: field.path ?? ""
-
-    // its tag after the text
-    rightPadding: horizontalPadding + (tag.width > 0 ? tag.width + Ez.Metrics.columnSpacing : 0)
-    Ez.OriginTag {
-        id: tag
-        objectName: root.objectName + "Tag"
-        origin: root.origin
-        warning: root.checked && !Ez.Origins.available(origin)
-        x: root.leftPadding + root.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-        anchors.verticalCenter: parent.verticalCenter
-    }
-    Ez.OriginTip {
-        origin: root.origin
-    }
 }

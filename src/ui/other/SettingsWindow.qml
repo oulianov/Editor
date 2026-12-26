@@ -200,18 +200,15 @@ Ez.DialogWindow {
         Ez.Editor.language = code
     }
 
-    Controls.TabBar {
+    Ez.TabBar {
         id: tabs
         objectName: "tabs"
-        font: Ez.Metrics.font
         Layout.fillWidth: true
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("General")
-            width: implicitWidth
         }
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("RTP and Programs")
-            width: implicitWidth
         }
     }
 

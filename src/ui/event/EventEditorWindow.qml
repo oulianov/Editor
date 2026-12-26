@@ -125,9 +125,12 @@ Ez.DialogWindow {
     flags: Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinMaxButtonsHint
     standardButtons: Controls.DialogButtonBox.Ok | Controls.DialogButtonBox.Cancel
                      | Controls.DialogButtonBox.Apply | Controls.DialogButtonBox.Help
-    // the size of last time, else 980x640, on the screen
+    helpTopic: "event-editor"
+    // the size of last time, else 980x640 (higher when the settings of the
+    // page need it), on the screen
+    readonly property real firstHeight: Math.max(640, minimumHeight + Math.ceil((currentEditor as EventPageEditor)?.scrolledHeight ?? 0))
     preferredWidth: Math.min(savedSize.width > 0 ? savedSize.width : 980, Screen.desktopAvailableWidth * 0.95)
-    height: Math.max(minimumHeight, Math.min(savedSize.height > 0 ? savedSize.height : 640, Screen.desktopAvailableHeight * 0.95))
+    height: Math.max(minimumHeight, Math.min(savedSize.height > 0 ? savedSize.height : firstHeight, Screen.desktopAvailableHeight * 0.95))
     buttons: [
         Ez.Button {
             // the script of the page, for games edited with rpgsync
@@ -152,9 +155,6 @@ Ez.DialogWindow {
         function onApplied() {
             // on the map now, like RPG Maker; later changes compare to it
             root.controller.apply()
-        }
-        function onHelpRequested() {
-            Ez.Editor.help("event-editor", root.contentItem)
         }
     }
 
@@ -241,7 +241,6 @@ Ez.DialogWindow {
             Ez.Label {
                 objectName: "labelName"
                 text: qsTr("Name:")
-                font: Ez.Metrics.font
             }
             RowLayout {
                 spacing: Ez.Metrics.columnSpacing
@@ -260,7 +259,6 @@ Ez.DialogWindow {
                 Ez.Label {
                     objectName: "labelPosition"
                     text: "(%1,%2)".arg(String(root.controller.x).padStart(3, "0")).arg(String(root.controller.y).padStart(3, "0"))
-                    font: Ez.Metrics.font
                     color: Ez.Metrics.mutedTextColor
                 }
             }
@@ -311,11 +309,10 @@ Ez.DialogWindow {
         Layout.fillHeight: true
 
         // the pages, numbered from 1 in order (as RPG Maker saves them)
-        Controls.TabBar {
+        Ez.TabBar {
             id: tabs
             objectName: "tabEventPages"
             Layout.fillWidth: true
-            font: Ez.Metrics.font
             Binding on currentIndex {
                 value: root.controller.currentPage
                 restoreMode: Binding.RestoreNone
@@ -323,11 +320,10 @@ Ez.DialogWindow {
 
             Repeater {
                 model: root.controller.pageCount
-                Controls.TabButton {
+                Ez.TabButton {
                     required property int index
                     text: String(index + 1)
                     width: Math.max(implicitWidth, 60)
-                    font: Ez.Metrics.font
                     // the user's choice only: the tabs made again when the
                     // pages change pass by other pages
                     onClicked: {

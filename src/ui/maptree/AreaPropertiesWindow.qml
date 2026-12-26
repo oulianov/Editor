@@ -98,7 +98,6 @@ Ez.DialogWindow {
             Ez.Label {
                 objectName: "labelMapSize"
                 text: qsTr("Map size: %1 x %2").arg(root.form.mapWidth).arg(root.form.mapHeight)
-                font: Ez.Metrics.font
                 color: Ez.Metrics.mutedTextColor
                 Layout.columnSpan: 2
                 Layout.fillWidth: true

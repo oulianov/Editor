@@ -182,6 +182,14 @@ private:
 	bool validLine(int line) const;
 	/** The monsters of the troop of the battle page shown, -1 for no troop */
 	int troopMembers() const;
+	/**
+	 * The window of the command at index, on a copy of the lines: put into
+	 * the list on OK, if it is still there (it can go with its window
+	 * meanwhile: commands() is null after)
+	 *
+	 * @return Whether the list changed
+	 */
+	bool editIn(QWindow* over, ProjectData& project, int index, bool is_new);
 	/** The commands of the page of an event window, and its script */
 	void followEventPage();
 

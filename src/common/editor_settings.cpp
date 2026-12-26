@@ -56,10 +56,23 @@ EditorSettings& EditorSettings::instance() {
 }
 
 QVariant EditorSettings::value(const char* key, const QVariant& fallback) const {
-	return QSettings().value(QLatin1String(key), fallback);
+	const QLatin1StringView name(key);
+	// kept for the reads that follow each other (every field of a window at
+	// a keystroke), not longer: another Editor running can change an option
+	if (!m_valuesAge.isValid() || m_valuesAge.elapsed() > 500) {
+		m_values.clear();
+		m_valuesAge.start();
+	}
+	auto it = m_values.constFind(name);
+	if (it == m_values.cend()) {
+		it = m_values.insert(name, QSettings().value(name));
+	}
+	return it->isValid() ? *it : fallback;
 }
 
 void EditorSettings::setValue(const char* key, const QVariant& value) {
+	// read again at the next use
+	m_values.remove(QLatin1StringView(key));
 	QSettings settings;
 	if (settings.value(QLatin1String(key)) == value) {
 		return;
@@ -261,6 +274,12 @@ void moveRtpPath(QSettings& settings) {
 	}
 }
 
+// Not cached: a change writes the whole map, with what another Editor
+// running put in it
+QVariantMap rtpProjects() {
+	return QSettings().value(QLatin1String(RTP_PROJECTS_KEY)).toMap();
+}
+
 }
 
 QStringList EditorSettings::rtpFolders() const {
@@ -278,7 +297,7 @@ void EditorSettings::setRtpFolders(const QStringList& folders) {
 		}
 	}
 	// the games whose folder was taken out use their engine's default again
-	QVariantMap projects = value(RTP_PROJECTS_KEY, QVariantMap()).toMap();
+	QVariantMap projects = rtpProjects();
 	for (auto it = projects.begin(); it != projects.end();) {
 		it = list.contains(it.value().toString()) ? std::next(it) : projects.erase(it);
 	}
@@ -297,11 +316,11 @@ void EditorSettings::setRtpDefault(int engine, const QString& folder) {
 }
 
 QString EditorSettings::rtpActive(const QString& project) const {
-	return value(RTP_PROJECTS_KEY, QVariantMap()).toMap().value(projectKey(project)).toString();
+	return rtpProjects().value(projectKey(project)).toString();
 }
 
 void EditorSettings::setRtpActive(const QString& project, const QString& folder) {
-	QVariantMap projects = value(RTP_PROJECTS_KEY, QVariantMap()).toMap();
+	QVariantMap projects = rtpProjects();
 	if (folder.isEmpty()) {
 		projects.remove(projectKey(project));
 	} else {
@@ -437,6 +456,7 @@ void EditorSettings::resetLocalState() {
 		QStringLiteral("current_project"), QStringLiteral("default_dir")})
 		settings.remove(key);
 	settings.sync();
+	m_values.clear();
 	emit localStateReset();
 	QCoreApplication::instance()->setProperty("local_state_resetting", false);
 }

@@ -36,7 +36,6 @@ Ez.Dialog {
 
     anchors.centerIn: Controls.Overlay.overlay
     standardButtons: Controls.Dialog.Ok
-    font: Ez.Metrics.font
     // the width from the text, the title and the buttons, measured, not
     // from the implicit widths of the label and the title: they follow the
     // width the dialog gives them (wrapped, elided), a loop
@@ -67,7 +66,6 @@ Ez.Dialog {
             id: label
             objectName: "messageText"
             wrapMode: Text.Wrap
-            font: Ez.Metrics.font
             Layout.fillWidth: true
         }
     }

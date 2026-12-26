@@ -91,8 +91,14 @@ public:
 		return m_gadget;
 	}
 	void setProjectData(ProjectDataGadget* gadget);
-	/** Edits a copy of the project (C++; the file: ProjectController's unless setFile()) */
-	void open(ProjectData* live);
+	/**
+	 * Edits a copy of the project (C++; the file: ProjectController's unless setFile())
+	 *
+	 * @param applies false: the caller takes copy() itself (a picker). The
+	 * base of the merge, a second copy of the database, is not kept, and
+	 * apply() does nothing (Cancelled)
+	 */
+	void open(ProjectData* live, bool applies = true);
 
 	JsonView* database();
 	/** The session whose copy json is (a view's json()), nullptr for none */
@@ -172,6 +178,8 @@ private:
 	ProjectDataGadget* m_gadget = nullptr;
 	ProjectData* m_live = nullptr;
 	ProjectData m_copy;
+	/** apply() can be called: m_base is kept */
+	bool m_applies = true;
 	/** The database as read or last applied: the base of the merge with the file */
 	lcf::rpg::Database m_base;
 	JsonT<lcf::rpg::Database> m_json;

@@ -23,6 +23,7 @@
 #include "common/dbstring.h"
 #include "model/event_page_defaults.h"
 #include "model/game_setup.h"
+#include "model/map_document.h"
 
 namespace {
 using Page = lcf::rpg::EventPage;
@@ -395,6 +396,16 @@ void EventEditorController::setMapId(int map_id)
 	emit mapIdChanged();
 }
 
+void EventEditorController::setMapDocument(const MapDocument* document)
+{
+	m_mapDocument = document;
+}
+
+const std::vector<lcf::rpg::Event>* EventEditorController::mapEvents() const
+{
+	return m_mapDocument && m_mapDocument->hasMap() ? &m_mapDocument->map().events : nullptr;
+}
+
 bool EventEditorController::rpg2k3() const
 {
 	return GameSetup::instance().rpg2k3();
@@ -603,11 +614,6 @@ int EventEditorController::clearPage()
 	*shown = empty;
 	pagesEdited(m_currentPage);
 	return m_currentPage;
-}
-
-bool EventEditorController::hasPageClipboard()
-{
-	return s_pageClipboard.has_value();
 }
 
 void EventEditorController::pagesEdited(int current)

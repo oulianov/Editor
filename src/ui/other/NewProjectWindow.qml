@@ -65,18 +65,15 @@ Ez.DialogWindow {
     // the folder of the game is needed
     acceptable: gameFolder !== ""
 
-    Controls.TabBar {
+    Ez.TabBar {
         id: tabs
         objectName: "tabs"
-        font: Ez.Metrics.font
         Layout.fillWidth: true
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("General")
-            width: implicitWidth
         }
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("Advanced")
-            width: implicitWidth
         }
     }
 

@@ -32,13 +32,12 @@
 #include <cmath>
 #include <utility>
 #include "core.h"
+#include "map_item_support.h"
 #include "map_texture_cache.h"
 #include "model/project.h"
 
 namespace {
 
-// Core's, when there are no tiles to take it from
-constexpr int DefaultTileSize = 16;
 // Past this many moving cells in sight, too small to see them move, the
 // software scene graph, which paints its chunks again for each frame, stops
 // animating them
@@ -363,7 +362,7 @@ void MapLayerView::setClock(AnimationClock* clock)
 
 int MapLayerView::tileSize() const
 {
-	return m_atlas && m_atlas->tileSize() > 0 ? m_atlas->tileSize() : DefaultTileSize;
+	return m_atlas && m_atlas->tileSize() > 0 ? m_atlas->tileSize() : MapItemSupport::DefaultTileSize;
 }
 
 qreal MapLayerView::cellSize() const
@@ -400,16 +399,6 @@ QPoint MapLayerView::cellAt(const QPointF& pos) const
 QRectF MapLayerView::cellRect(const QPoint& cell) const
 {
 	return QRectF(cell.x() * cellSize(), cell.y() * cellSize(), cellSize(), cellSize());
-}
-
-QList<QPoint> MapLayerView::takeRebuiltChunks()
-{
-	return std::exchange(m_rebuilt, {});
-}
-
-int MapLayerView::builtChunkCount() const
-{
-	return m_builtChunks;
 }
 
 bool MapLayerView::gridMode() const
@@ -520,14 +509,7 @@ void MapLayerView::onTick()
 
 void MapLayerView::watchViewport()
 {
-	for (const auto& connection : m_viewportConnections)
-		disconnect(connection);
-	m_viewportConnections.clear();
-	// a parent moving moves the part in sight, and the item on the pixels
-	// of the screen
-	for (QQuickItem* item = parentItem(); item; item = item->parentItem())
-		for (auto signal : {&QQuickItem::xChanged, &QQuickItem::yChanged, &QQuickItem::widthChanged, &QQuickItem::heightChanged})
-			m_viewportConnections << connect(item, signal, this, &QQuickItem::update);
+	MapItemSupport::watchViewport(this, m_viewportConnections, [this] { update(); });
 }
 
 void MapLayerView::itemChange(ItemChange change, const ItemChangeData& value)
@@ -552,7 +534,6 @@ QSGNode* MapLayerView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 	auto* root = static_cast<MapLayerNode*>(old_node);
 	if (!m_atlas || m_atlas->tileSize() <= 0 || m_cells.isEmpty()) {
 		delete root;
-		m_builtChunks = 0;
 		m_showsWater = false;
 		m_showsAnimated = false;
 		m_changed[0].clear();
@@ -607,11 +588,7 @@ QSGNode* MapLayerView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 	}
 
 	// the zoom, the top-left corner of the map on a pixel of the screen
-	const QPointF origin = mapToScene(QPointF(0, 0));
-	QMatrix4x4 matrix;
-	matrix.translate(static_cast<float>(std::round(origin.x() * dpr) / dpr - origin.x()),
-		static_cast<float>(std::round(origin.y() * dpr) / dpr - origin.y()));
-	matrix.scale(static_cast<float>(m_zoom));
+	const QMatrix4x4 matrix = MapItemSupport::snappedOrigin(this, dpr, m_zoom);
 	if (matrix != root->matrix())
 		root->setMatrix(matrix);
 	for (QSGOpacityNode* layer : root->layers)
@@ -754,7 +731,6 @@ QSGNode* MapLayerView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 
 	// the layers drawn: the grid has one
 	std::array<bool, 2> drawn = {gridMode() || (m_layers & Lower), !gridMode() && (m_layers & Upper)};
-	m_builtChunks = 0;
 	size_t moving_cells = 0;
 	for (int layer = 0; layer < 2; layer++) {
 		auto& chunks = root->chunks[static_cast<size_t>(layer)];
@@ -781,14 +757,10 @@ QSGNode* MapLayerView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData*)
 				if (make)
 					chunk.ids = std::move(ids);
 			}
-			if (make) {
+			if (make)
 				build(chunk, layer, cx, cy);
-				m_rebuilt.append(QPoint(cx, cy));
-			}
-			if (chunk.node) {
-				m_builtChunks++;
+			if (chunk.node)
 				moving_cells += chunk.moving.size();
-			}
 		}
 		m_changed[layer].clear();
 	}

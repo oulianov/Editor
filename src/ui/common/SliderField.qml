@@ -74,7 +74,6 @@ GridLayout {
     Ez.Label {
         objectName: "label" + root.name
         text: root.valueText(slider.value)
-        font: Ez.Metrics.font
         horizontalAlignment: Text.AlignRight
         // the slider does not move with the value
         Layout.preferredWidth: root.valueWidth
@@ -113,7 +112,6 @@ GridLayout {
                 required property string modelData
                 required property int index
                 text: modelData
-                font: Ez.Metrics.font
                 horizontalAlignment: index === 0 ? Text.AlignLeft
                                    : index === root.marks.length - 1 ? Text.AlignRight : Text.AlignHCenter
                 Layout.fillWidth: true

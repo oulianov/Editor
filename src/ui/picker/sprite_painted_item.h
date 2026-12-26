@@ -18,6 +18,7 @@
 #pragma once
 
 #include <QPixmap>
+#include <QSizeF>
 #include <QQuickPaintedItem>
 #include "project_data_gadget.h"
 
@@ -131,6 +132,7 @@ protected:
 	virtual QRectF sourceRect() const;
 
 	void mousePressEvent(QMouseEvent *event) override;
+	void componentComplete() override;
 
 	virtual void reload();
 	/** The picture, from path or from the project (null: none) */
@@ -158,5 +160,18 @@ protected:
 	int m_skipCellsX = 0;
 	int m_skipCellsY = 0;
 	int m_gridColumns = 4;
+
+private:
+	/** The cells a picker shows side by side, without those skipped: their
+	 *  distance in the sheet, how many across and down */
+	struct PackedCells {
+		int pitchX;
+		int pitchY;
+		int cols;
+		int rows;
+	};
+	PackedCells packedCells() const;
+	/** A cell of a picker as large as the item shows it */
+	QSizeF packedCellSize() const;
 };
 

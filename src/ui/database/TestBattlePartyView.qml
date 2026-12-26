@@ -55,20 +55,18 @@ ColumnLayout {
         title: qsTr("Character Parameters")
         Layout.fillHeight: true
 
-        Controls.TabBar {
+        Ez.TabBar {
             id: tabs
             objectName: "tabPartyMembers"
-            font: Ez.Metrics.font
             enabled: root.party.size > 0 && root.party.heroes.length > 0
             Layout.fillWidth: true
 
             Repeater {
                 model: 4
-                delegate: Controls.TabButton {
+                delegate: Ez.TabButton {
                     required property int index
 
                     text: qsTr("Hero %1").arg(index + 1)
-                    width: implicitWidth
                     enabled: index < root.party.size
                 }
             }
@@ -226,7 +224,6 @@ ColumnLayout {
                                     required property int index
                                     objectName: "labelParameter" + index + "_" + member.suffix
                                     text: member.parameters[index] ?? ""
-                                    font: Ez.Metrics.font
                                     horizontalAlignment: Text.AlignRight
                                     Layout.minimumWidth: 40
                                     Layout.fillWidth: true

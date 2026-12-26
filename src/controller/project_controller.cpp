@@ -21,7 +21,6 @@
 #include <QImage>
 #include <QTimer>
 #include <algorithm>
-#include <cassert>
 #include <tuple>
 #include <vector>
 #include "core.h"
@@ -30,6 +29,7 @@
 #include "edit_locks.h"
 #include "common/dbstring.h"
 #include "common/editor_settings.h"
+#include "common/image_loader.h"
 #include "common/logging.h"
 #include "model/database_list_data.h"
 #include "model/game_runner.h"
@@ -55,7 +55,7 @@ void recurseAddDir(QDir d, QStringList& list)
 		QFileInfo finfo(QString("%1/%2").arg(d.path()).arg(file));
 
 		if (finfo.isSymLink())
-			return;
+			continue;
 
 		if (finfo.isDir()) {
 
@@ -327,28 +327,7 @@ ProjectController::ImportResult ProjectController::importProject(const QDir& src
 
 bool ProjectController::convertXYZtoPNG(QFile& xyz_file, const QString& out_path)
 {
-	QByteArray compressed_data(xyz_file.readAll());
-	assert(!compressed_data.isEmpty());
-	uint16_t width = static_cast<uint16_t>(static_cast<uint8_t>(compressed_data[0]) + (static_cast<uint8_t>(compressed_data[1]) << 8));
-	uint16_t height = static_cast<uint16_t>(static_cast<uint8_t>(compressed_data[2]) + (static_cast<uint8_t>(compressed_data[3]) << 8));
-	uint32_t size = width * height;
-	// Put the total size in the first 4 bytes to make it valid for qUncompress
-	for (int i = 0; i < 4; ++i)
-		compressed_data[i] = static_cast<char>((reinterpret_cast<uint8_t*>(&size))[3-i]);
-
-	QByteArray xyz_data(qUncompress(compressed_data));
-
-	if (xyz_data.isEmpty())
-		return false;
-
-	// the rows are "width" bytes apart, not aligned on 4 bytes like a QImage's
-	const auto* pixels = reinterpret_cast<const uchar*>(xyz_data.constData());
-	QImage image(pixels + 768, width, height, width, QImage::Format_Indexed8);
-	image = image.copy();
-	// Add color table (unsigned bytes: colors above 127)
-	for (int i = 0; i < 256; ++i)
-		image.setColor(i, qRgb(pixels[i * 3], pixels[i * 3 + 1], pixels[i * 3 + 2]));
-
+	const QImage image = ImageLoader::loadImage(xyz_file.fileName());
 	return image.save(out_path, "PNG");
 }
 
@@ -415,11 +394,6 @@ StaleChoice ProjectController::askDeletedMap(int id)
 MapDocument* ProjectController::document(int id) const
 {
 	return m_documents.value(id);
-}
-
-QList<int> ProjectController::documentIds() const
-{
-	return m_documents.keys();
 }
 
 void ProjectController::closeDocument(int id)

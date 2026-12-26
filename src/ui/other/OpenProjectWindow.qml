@@ -137,7 +137,6 @@ Ez.DialogWindow {
         Ez.ContextMenu {
             id: projectMenu
             objectName: "projectMenu"
-            font: Ez.Metrics.font
             Controls.MenuItem {
                 objectName: "actionOpen"
                 text: qsTr("Open")

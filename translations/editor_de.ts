@@ -46,11 +46,6 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>Helmet</source>
-        <translation>Helm</translation>
-    </message>
-    <message>
-        <location line="+8"/>
         <source>Other:</source>
         <translation>Anderes:</translation>
     </message>
@@ -264,6 +259,10 @@
         <location line="+3"/>
         <source>Default (90%)</source>
         <translation>Standard (90%)</translation>
+    </message>
+    <message>
+        <source>Helmet:</source>
+        <translation>Helm:</translation>
     </message>
 </context>
 <context>

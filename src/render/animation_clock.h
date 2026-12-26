@@ -23,7 +23,7 @@
 
 /**
  * The clock of the water and of the animated tiles: a tick every tenth of
- * a second, as Core's timer. Every view reads its frames from it, so the
+ * a second. Every view reads its frames from it, so the
  * water of all maps moves together. A stopped clock is at its first tick:
  * the tiles show their first frame.
  */

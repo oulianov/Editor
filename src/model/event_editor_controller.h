@@ -18,6 +18,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
@@ -28,6 +29,8 @@
 #include <lcf/rpg/fwd.h>
 #include <lcf/rpg/trooppagecondition.h>
 #include "controller/edit_locks.h"
+
+class MapDocument;
 
 /**
  * The settings of an event page, left of its commands in the event window:
@@ -295,6 +298,12 @@ public:
 
 	int mapId() const;
 	void setMapId(int map_id);
+	/** The map open the event belongs to: its commands name the events of
+	 *  this map, whatever map is shown */
+	void setMapDocument(const MapDocument* document);
+	/** The events of that map as they are now (they move when the map
+	 *  changes: not to keep), null without a map */
+	const std::vector<lcf::rpg::Event>* mapEvents() const;
 	bool rpg2k3() const;
 	/** The event edited: a copy, its pages numbered from 1 in order (as
 	 *  RPG Maker saves them); the result starts over. is_new: not on the
@@ -350,7 +359,6 @@ public:
 	Q_INVOKABLE int deletePage();
 	/** The page shown starts over (keeping its number) */
 	Q_INVOKABLE int clearPage();
-	static bool hasPageClipboard();
 
 	/*
 	 * Apply, OK and Cancel
@@ -414,6 +422,7 @@ private:
 	void updatePageSettings();
 
 	int m_mapId = 0;
+	QPointer<const MapDocument> m_mapDocument;
 	lcf::rpg::Event m_event;
 	/** What modified() compares to: as shown, or as last applied */
 	lcf::rpg::Event m_reference;

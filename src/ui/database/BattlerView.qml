@@ -99,7 +99,6 @@ Rectangle {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font: Ez.Metrics.font
     }
     Ez.Label {
         anchors.fill: parent
@@ -109,6 +108,5 @@ Rectangle {
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        font: Ez.Metrics.font
     }
 }

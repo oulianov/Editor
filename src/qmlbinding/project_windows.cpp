@@ -61,21 +61,21 @@ std::optional<ProjectWindows::NewProject> ProjectWindows::newProject(QWindow* ov
 			 {QStringLiteral("rtpMissing"), !rtp}, 			 // none found, and easyrpg.org has one for this computer
 			 {QStringLiteral("playerMissing"), GameRunner::findPlayer().isEmpty() && Launchers::hostUnavailable().isEmpty()}},
 			[&chosen](QQuickWindow* window) {
-		if (window->property("result").toInt() != 1) {
+		if (QmlHost::result(window, "result").toInt() != 1) {
 			return;
 		}
 		NewProject project;
-		project.folder = window->property("gameFolder").toString();
-		project.title = window->property("gameTitle").toString();
+		project.folder = QmlHost::result(window, "gameFolder").toString();
+		project.title = QmlHost::result(window, "gameTitle").toString();
 		if (project.title.isEmpty()) {
 			project.title = QCoreApplication::translate("NewProjectDialog", "Untitled");
 		}
-		project.format = window->property("format").toInt();
-		project.tileSize = window->property("tileSize").toInt();
-		project.defDir = window->property("defDir").toString();
-		project.patches = window->property("patches").toStringList();
-		project.downloadRtp = window->property("downloadRtp").toBool();
-		project.downloadPlayer = window->property("downloadPlayer").toBool();
+		project.format = QmlHost::result(window, "format").toInt();
+		project.tileSize = QmlHost::result(window, "tileSize").toInt();
+		project.defDir = QmlHost::result(window, "defDir").toString();
+		project.patches = QmlHost::result(window, "patches").toStringList();
+		project.downloadRtp = QmlHost::result(window, "downloadRtp").toBool();
+		project.downloadPlayer = QmlHost::result(window, "downloadPlayer").toBool();
 		chosen = project;
 	});
 	return chosen;
@@ -118,11 +118,11 @@ ProjectWindows::ImportProject ProjectWindows::importProject(QWindow* over, const
 	chosen.defDir = withSlash(def_dir);
 	QmlHost::exec(QStringLiteral("ImportProjectWindow"), over, {{QStringLiteral("defDir"), chosen.defDir}},
 			[&chosen](QQuickWindow* window) {
-		chosen.accepted = window->property("result").toInt() == 1;
-		chosen.defDir = window->property("defDir").toString();
-		chosen.folder = window->property("gameFolder").toString();
-		chosen.sourceFolder = window->property("sourceFolder").toString();
-		chosen.convertXyz = window->property("convertXyz").toBool();
+		chosen.accepted = QmlHost::result(window, "result").toInt() == 1;
+		chosen.defDir = QmlHost::result(window, "defDir").toString();
+		chosen.folder = QmlHost::result(window, "gameFolder").toString();
+		chosen.sourceFolder = QmlHost::result(window, "sourceFolder").toString();
+		chosen.convertXyz = QmlHost::result(window, "convertXyz").toBool();
 	});
 	return chosen;
 }
@@ -139,12 +139,12 @@ std::optional<ProjectConvert::Options> ProjectWindows::convertProject(QWindow* o
 		{QStringLiteral("maps"), maps},
 		{QStringLiteral("backupPath"), QDir::toNativeSeparators(backup)},
 	}, [&options](QQuickWindow* window) {
-		if (window->property("result").toInt() != 1) {
+		if (QmlHost::result(window, "result").toInt() != 1) {
 			return;
 		}
 		ProjectConvert::Options chosen;
-		chosen.keep2kBattleSystem = window->property("keepBattle").toBool();
-		chosen.keep2kExperience = window->property("keepExperience").toBool();
+		chosen.keep2kBattleSystem = QmlHost::result(window, "keepBattle").toBool();
+		chosen.keep2kExperience = QmlHost::result(window, "keepExperience").toBool();
 		options = chosen;
 	});
 	return options;

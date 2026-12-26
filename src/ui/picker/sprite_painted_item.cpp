@@ -17,8 +17,11 @@
 
 #include "sprite_painted_item.h"
 #include "project_image_provider.h"
+#include <QDateTime>
+#include <QFileInfo>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPixmapCache>
 
 SpritePaintedItem::SpritePaintedItem(QQuickItem *parent) : QQuickPaintedItem(parent) {
 	setAcceptedMouseButtons(Qt::LeftButton);
@@ -71,6 +74,9 @@ void SpritePaintedItem::setPath(const QString& path) {
 ProjectDataGadget* SpritePaintedItem::projectData() const { return m_projectData; }
 
 void SpritePaintedItem::setProjectData(ProjectDataGadget* projectData) {
+	if (m_projectData == projectData) {
+		return;
+	}
 	m_projectData = projectData;
 	m_image = {};
 	emit projectDataChanged();
@@ -252,6 +258,21 @@ QRectF SpritePaintedItem::sourceRect() const {
 	return QRectF(col * pitchX + m_cellOffsetX, row * pitchY + m_cellOffsetY, m_cellWidth, m_cellHeight);
 }
 
+SpritePaintedItem::PackedCells SpritePaintedItem::packedCells() const {
+	const int pitchX = m_cellWidth * (m_skipCellsX + 1);
+	const int pitchY = m_cellHeight * (m_skipCellsY + 1);
+	return {pitchX, pitchY, qMax(1, m_image.width() / pitchX), qMax(1, m_image.height() / pitchY)};
+}
+
+QSizeF SpritePaintedItem::packedCellSize() const {
+	const PackedCells cells = packedCells();
+	const QSize packed(cells.cols * m_cellWidth, cells.rows * m_cellHeight);
+	const QSize target(qMax(1, int(width())), qMax(1, int(height())));
+	const QSize scaled = packed.scaled(target, Qt::KeepAspectRatio);
+	return QSizeF(m_cellWidth * (static_cast<qreal>(scaled.width()) / packed.width()),
+		m_cellHeight * (static_cast<qreal>(scaled.height()) / packed.height()));
+}
+
 void SpritePaintedItem::paint(QPainter* painter) {
 	if (m_image.isNull()) {
 		return;
@@ -268,23 +289,13 @@ void SpritePaintedItem::paint(QPainter* painter) {
 			painter->drawPixmap(QRectF(0, 0, scaled.width(), scaled.height()), scaled, scaled.rect());
 		} else {
 			// Picker mode: draw only the non-skipped cells sequentially
-			const int pitchX = m_cellWidth * (m_skipCellsX + 1);
-			const int pitchY = m_cellHeight * (m_skipCellsY + 1);
-			const int cols = qMax(1, m_image.width() / pitchX);
-			const int rows = qMax(1, m_image.height() / pitchY);
-			const int packedWidth = cols * m_cellWidth;
-			const int packedHeight = rows * m_cellHeight;
-
-			const QSize targetSize(qMax(1, int(width())), qMax(1, int(height())));
-			const QSize scaledSize = QSize(packedWidth, packedHeight).scaled(targetSize, Qt::KeepAspectRatio);
-
-			const qreal scaleX = static_cast<qreal>(scaledSize.width()) / packedWidth;
-			const qreal scaleY = static_cast<qreal>(scaledSize.height()) / packedHeight;
+			const auto [pitchX, pitchY, cols, rows] = packedCells();
+			const QSizeF cell = packedCellSize();
 
 			for (int row = 0; row < rows; ++row) {
 				for (int col = 0; col < cols; ++col) {
 					const QRectF srcRect(col * pitchX + m_cellOffsetX, row * pitchY + m_cellOffsetY, m_cellWidth, m_cellHeight);
-					const QRectF destRect(col * m_cellWidth * scaleX, row * m_cellHeight * scaleY, m_cellWidth * scaleX, m_cellHeight * scaleY);
+					const QRectF destRect(col * cell.width(), row * cell.height(), cell.width(), cell.height());
 					painter->drawPixmap(destRect, m_image, srcRect);
 				}
 			}
@@ -292,12 +303,7 @@ void SpritePaintedItem::paint(QPainter* painter) {
 			// Draw selection rectangle
 			const int selCol = m_cellIndex % m_gridColumns;
 			const int selRow = m_cellIndex / m_gridColumns;
-			const QRectF selRect(
-				selCol * m_cellWidth * scaleX,
-				selRow * m_cellHeight * scaleY,
-				m_cellWidth * scaleX,
-				m_cellHeight * scaleY
-			);
+			const QRectF selRect(selCol * cell.width(), selRow * cell.height(), cell.width(), cell.height());
 
 			if (m_transparent) {
 				painter->setOpacity(1.0);
@@ -324,21 +330,10 @@ void SpritePaintedItem::mousePressEvent(QMouseEvent* event) {
 		return;
 	}
 
-	const int pitchX = m_cellWidth * (m_skipCellsX + 1);
-	const int pitchY = m_cellHeight * (m_skipCellsY + 1);
-	const int cols = qMax(1, m_image.width() / pitchX);
-	const int rows = qMax(1, m_image.height() / pitchY);
-	const int packedWidth = cols * m_cellWidth;
-	const int packedHeight = rows * m_cellHeight;
-
-	const QSize targetSize(qMax(1, int(width())), qMax(1, int(height())));
-	const QSize scaledSize = QSize(packedWidth, packedHeight).scaled(targetSize, Qt::KeepAspectRatio);
-
-	const qreal scaleX = static_cast<qreal>(scaledSize.width()) / packedWidth;
-	const qreal scaleY = static_cast<qreal>(scaledSize.height()) / packedHeight;
-
-	const int col = static_cast<int>(event->pos().x() / (m_cellWidth * scaleX));
-	const int row = static_cast<int>(event->pos().y() / (m_cellHeight * scaleY));
+	const auto [pitchX, pitchY, cols, rows] = packedCells();
+	const QSizeF cell = packedCellSize();
+	const int col = static_cast<int>(event->pos().x() / cell.width());
+	const int row = static_cast<int>(event->pos().y() / cell.height());
 
 	if (col >= 0 && col < cols && row >= 0 && row < rows) {
 		const int index = row * m_gridColumns + col;
@@ -362,10 +357,35 @@ bool SpritePaintedItem::loaded() const {
 
 QPixmap SpritePaintedItem::loadImage() const {
 	const bool transparent = !m_pickerMode && !m_opaque && ProjectImageProvider::isTransparentFolder(m_directory);
-	return QPixmap::fromImage(ProjectImageProvider::load(imagePath(), transparent));
+	const QString path = imagePath();
+	if (path.isEmpty()) {
+		return {};
+	}
+	// decoded once for all the items showing it (the rows of a list); a
+	// file replaced on disk has another date or size: read again
+	const QFileInfo file(path);
+	const QString key = QStringLiteral("sprite/%1/%2/%3/%4").arg(transparent ? 1 : 0)
+		.arg(file.lastModified().toMSecsSinceEpoch()).arg(file.size()).arg(path);
+	QPixmap pixmap;
+	if (!QPixmapCache::find(key, &pixmap)) {
+		pixmap = QPixmap::fromImage(ProjectImageProvider::load(path, transparent));
+		if (!pixmap.isNull()) {
+			QPixmapCache::insert(key, pixmap);
+		}
+	}
+	return pixmap;
+}
+
+void SpritePaintedItem::componentComplete() {
+	QQuickPaintedItem::componentComplete();
+	reload();
 }
 
 void SpritePaintedItem::reload() {
+	// once its properties are set, not at each of them
+	if (!isComponentComplete()) {
+		return;
+	}
 	if (!projectData() && m_path.isEmpty()) {
 		return;
 	}
@@ -377,10 +397,7 @@ void SpritePaintedItem::reload() {
 	if (!m_image.isNull()) {
 		if (pickerMode()) {
 			if (m_cellWidth > 0 && m_cellHeight > 0) {
-				const int pitchX = m_cellWidth * (m_skipCellsX + 1);
-				const int pitchY = m_cellHeight * (m_skipCellsY + 1);
-				const int cols = qMax(1, m_image.width() / pitchX);
-				const int rows = qMax(1, m_image.height() / pitchY);
+				const auto [pitchX, pitchY, cols, rows] = packedCells();
 				setImplicitSize(cols * m_cellWidth, rows * m_cellHeight);
 			} else {
 				setImplicitSize(m_image.width(), m_image.height());

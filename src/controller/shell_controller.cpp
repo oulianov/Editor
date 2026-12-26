@@ -17,6 +17,7 @@
 
 #include "shell_controller.h"
 #include <QCoreApplication>
+#include <QFileInfo>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QStandardPaths>
@@ -59,6 +60,33 @@ QString maniacCheckKey(const QString& folder)
 {
 	return QStringLiteral("maniac_checks/%1")
 		.arg(QString::fromLatin1(QCryptographicHash::hash(folder.toUtf8(), QCryptographicHash::Sha1).toHex()));
+}
+
+/** Where the check keeps the state of the game's files it last read */
+QString maniacScanKey(const QString& folder)
+{
+	return QStringLiteral("maniac_scans/%1")
+		.arg(QString::fromLatin1(QCryptographicHash::hash(folder.toUtf8(), QCryptographicHash::Sha1).toHex()));
+}
+
+/** The files of the game's folder the check reads (the database, the maps,
+ *  the settings: not the saves), by name, size and date, and the version of
+ *  the Editor: the same text means the same findings */
+QString maniacScanStamp(const QString& folder)
+{
+	QCryptographicHash hash(QCryptographicHash::Sha1);
+	hash.addData(QCoreApplication::applicationVersion().toUtf8());
+	const auto files = QDir(folder).entryInfoList(QDir::Files | QDir::Hidden, QDir::Name);
+	for (const QFileInfo& file : files) {
+		const QString suffix = file.suffix().toLower();
+		if (suffix == QLatin1String("lsd") || suffix == QLatin1String("esd") || suffix == QLatin1String("dyn")) {
+			continue;
+		}
+		hash.addData(file.fileName().toUtf8());
+		hash.addData(QByteArray::number(file.size()));
+		hash.addData(QByteArray::number(file.lastModified().toMSecsSinceEpoch()));
+	}
+	return QString::fromLatin1(hash.result().toHex());
 }
 
 }
@@ -157,7 +185,7 @@ bool ShellController::eventFilter(QObject* watched, QEvent* event)
 
 int ShellController::selectedMap() const
 {
-	return m_selectionSource ? m_selectionSource() : m_selectedMap;
+	return m_selectedMap;
 }
 
 void ShellController::setSelectedMap(int id)
@@ -166,11 +194,6 @@ void ShellController::setSelectedMap(int id)
 		return;
 	m_selectedMap = id;
 	emit selectedMapChanged(id);
-}
-
-void ShellController::setSelectionSource(std::function<int()> source)
-{
-	m_selectionSource = std::move(source);
 }
 
 QString ShellController::nodeName(int id) const
@@ -415,12 +438,24 @@ void ShellController::checkManiac(ManiacCheck why)
 	if (!m_dialogs || !project)
 		return;
 	const QString path = project->projectDir().absolutePath();
+	// at the opening the game is as its files are: nothing to read again
+	// while they are those of the last check, whose findings were shown
+	const QString stamp = why == ManiacCheck::Opened ? maniacScanStamp(path) : QString();
+	if (why == ManiacCheck::Opened) {
+		if (QSettings().value(maniacScanKey(path)).toString() == stamp) {
+			qCInfo(lcProject) << "Maniac check: the files of the game are those of the last check";
+			return;
+		}
+	}
 	// the open maps as they are edited
 	const auto report = ManiacCompat::check(*project, [this](int id) -> const lcf::rpg::Map* {
 		const MapDocument* doc = m_project->document(id);
 		return doc && doc->hasMap() ? &doc->map() : nullptr;
 	});
 	project.reset();
+	if (why == ManiacCheck::Opened) {
+		QSettings().setValue(maniacScanKey(path), stamp);
+	}
 	qCInfo(lcProject).noquote() << "Maniac check:" << report.convertible() << "to convert," << report.remaining() << "staying";
 	for (const auto& finding : report.findings)
 		qCInfo(lcProject).noquote() << "  " << ManiacCompat::groupName(finding.group) << "|" << finding.what << "|"
@@ -906,7 +941,6 @@ QString ShellController::mapText() const
 void ShellController::applySettings()
 {
 	const EditorSettings& settings = EditorSettings::instance();
-	core().setAnimationEnabled(settings.animateTiles());
 	m_project->updateWatcher();
 	// a new language at once: every window shows its texts again (the one
 	// the Editor started in can come from --language, not from the settings)

@@ -77,20 +77,17 @@ Ez.DialogWindow {
         parameters.endBatch()
     }
 
-    Controls.TabBar {
+    Ez.TabBar {
         id: tabs
         objectName: "tabParameters"
         Layout.fillWidth: true
-        font: Ez.Metrics.font
 
         Repeater {
             model: [qsTr("Maximum HP"), qsTr("Maximum MP"), qsTr("Attack"), qsTr("Defense"),
                     qsTr("Intelligence"), qsTr("Agility")]
-            Controls.TabButton {
+            Ez.TabButton {
                 required property string modelData
                 text: modelData
-                width: implicitWidth
-                font: Ez.Metrics.font
             }
         }
     }
@@ -133,7 +130,9 @@ Ez.DialogWindow {
         ColumnLayout {
             spacing: Ez.Metrics.sectionSpacing
             Layout.fillHeight: true
-            Layout.preferredWidth: 200
+            // never narrower than the texts of its buttons (longer in other languages)
+            Layout.minimumWidth: implicitWidth
+            Layout.preferredWidth: Math.max(200, implicitWidth)
 
             Ez.Section {
                 title: qsTr("Level")
@@ -242,7 +241,6 @@ Ez.DialogWindow {
         modal: true
         title: qsTr("Specify Endpoints")
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-        font: Ez.Metrics.font
         padding: Ez.Metrics.dialogMargin
 
         onOpened: first.forceActiveFocus()
@@ -289,18 +287,15 @@ Ez.DialogWindow {
                     Layout.fillWidth: true
                     Ez.Label {
                         text: qsTr("Early")
-                        font: Ez.Metrics.font
                         Layout.fillWidth: true
                     }
                     Ez.Label {
                         text: qsTr("Equal")
-                        font: Ez.Metrics.font
                         horizontalAlignment: Text.AlignHCenter
                         Layout.fillWidth: true
                     }
                     Ez.Label {
                         text: qsTr("Late")
-                        font: Ez.Metrics.font
                         horizontalAlignment: Text.AlignRight
                         Layout.fillWidth: true
                     }

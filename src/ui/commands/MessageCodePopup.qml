@@ -188,67 +188,82 @@ Item {
         focus: true
         font: Ez.Metrics.font
 
-        contentItem: ColumnLayout {
-            spacing: 2
+        // one grid for every block of codes (a block starts a row): their
+        // columns line up
+        contentItem: GridLayout {
+            id: grid
+
+            readonly property int perRow: 4
+            /** The codes with their cell: {entry, row, column} */
+            readonly property var cells: {
+                const list = []
+                let row = 0
+                for (let s = 0; s < root.sections.length; ++s) {
+                    const entries = root.sections[s]
+                    for (let i = 0; i < entries.length; ++i) {
+                        list.push({ entry: entries[i], row: row + Math.floor(i / perRow), column: i % perRow })
+                    }
+                    // the symbols come after the codes of the first block
+                    row += Math.ceil((entries.length + (s === 0 ? 1 : 0)) / perRow)
+                }
+                return list
+            }
+            /** The place of the symbols: after the codes of the first block */
+            readonly property int symbolIndex: root.sections[0].length
+
+            columns: perRow
+            rowSpacing: 2
+            columnSpacing: 2
+
             Repeater {
-                model: root.sections
-                GridLayout {
-                    id: block
+                model: grid.cells
+                CodeButton {
                     required property var modelData
-                    required property int index
-                    // one block of buttons per kind of code, without a title
-                    columns: 4
-                    rowSpacing: 2
-                    columnSpacing: 2
-                    Layout.fillWidth: true
-                    Repeater {
-                        model: block.modelData
-                        CodeButton {
-                            required property var modelData
-                            objectName: "code " + modelData.code
-                            text: modelData.code + "\n" + qsTr(modelData.name)
-                            tip: "<b>%1</b> %2".arg(root.escaped(modelData.code)).arg(root.escaped(qsTr(modelData.tip)))
-                            onClicked: {
-                                codes.close()
-                                if (modelData.pick) {
-                                    root.pick(modelData.pick)
-                                } else {
-                                    root.message.typeCode(modelData.code, true)
-                                }
-                            }
+                    readonly property var entry: modelData.entry
+                    objectName: "code " + entry.code
+                    Layout.row: modelData.row
+                    Layout.column: modelData.column
+                    text: entry.code + "\n" + qsTr(entry.name)
+                    tip: "<b>%1</b> %2".arg(root.escaped(entry.code)).arg(root.escaped(qsTr(entry.tip)))
+                    onClicked: {
+                        codes.close()
+                        if (entry.pick) {
+                            root.pick(entry.pick)
+                        } else {
+                            root.message.typeCode(entry.code, true)
                         }
                     }
-                    // the symbols of the game, chosen in a second pop-up
-                    CodeButton {
-                        objectName: "codeSymbol"
-                        visible: block.index === 0
+                }
+            }
+            // the symbols of the game, chosen in a second pop-up
+            CodeButton {
+                objectName: "codeSymbol"
+                Layout.row: Math.floor(grid.symbolIndex / grid.perRow)
+                Layout.column: grid.symbolIndex % grid.perRow
+                text: qsTr("Symbol…")
+                tip: qsTr("A symbol of the game's font, $A to $z (the list of them)")
+                display: Controls.AbstractButton.TextUnderIcon
+                // the glyph as large as in the game: the button no taller than the others
+                contentItem: Column {
+                    spacing: 0
+                    Loader {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        // the font of the game is read once shown
+                        active: codes.shown
+                        sourceComponent: Ez.PreviewImage {
+                            ratio: 1
+                            image: root.session.symbolImage(0, codes.palette.buttonText, 1)
+                        }
+                    }
+                    Ez.Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
                         text: qsTr("Symbol…")
-                        tip: qsTr("A symbol of the game's font, $A to $z (the list of them)")
-                        display: Controls.AbstractButton.TextUnderIcon
-                        // the glyph as large as in the game: the button no taller than the others
-                        contentItem: Column {
-                            spacing: 0
-                            Loader {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                // the font of the game is read once shown
-                                active: codes.shown
-                                sourceComponent: Ez.PreviewImage {
-                                    ratio: 1
-                                    image: root.session.symbolImage(0, codes.palette.buttonText, 1)
-                                }
-                            }
-                            Ez.Label {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: qsTr("Symbol…")
-                                font: Ez.Metrics.font
-                            }
-                        }
-                        onClicked: {
-                            codes.close()
-                            root.openings++
-                            symbols.open()
-                        }
                     }
+                }
+                onClicked: {
+                    codes.close()
+                    root.openings++
+                    symbols.open()
                 }
             }
         }

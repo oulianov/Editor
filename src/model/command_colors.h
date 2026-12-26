@@ -61,6 +61,3 @@ QColor color(Kind kind, const QPalette& palette);
 QColor stripeColor(const QPalette& palette);
 
 }
-
-/** The color of the line of a command for this palette */
-QColor commandColor(int code, const QPalette& palette);

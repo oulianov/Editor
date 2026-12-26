@@ -19,6 +19,7 @@
 
 #include <QAbstractListModel>
 #include <QString>
+#include <functional>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -26,6 +27,11 @@
 
 namespace lcf::rpg {
 	class Database;
+	class Event;
+}
+
+namespace Stringizer {
+	class Scope;
 }
 
 class QUndoStack;
@@ -121,6 +127,13 @@ public:
 	/** The database the lines name entries from (a database window's copy);
 	 *  null: the project's */
 	void setDatabase(const lcf::rpg::Database* database);
+	/** The events of the map of the commands, asked each time the lines name
+	 *  one (they move in memory when the map changes); none, or null when
+	 *  asked: those of the map shown */
+	using Events = std::function<const std::vector<lcf::rpg::Event>*()>;
+	void setEvents(Events events);
+	/** While it lives, names are read as the lines read them */
+	Stringizer::Scope nameScope() const;
 	/** OriginsRole of the line */
 	QVariantList origins(int index) const;
 	/** A line has tags */
@@ -186,6 +199,7 @@ private:
 
 	Commands* m_commands = nullptr;
 	const lcf::rpg::Database* m_database = nullptr;
+	Events m_events;
 	QUndoStack* m_undoStack = nullptr;
 	/** The list as last recorded, to know what a change replaced */
 	std::optional<Commands> m_recorded;

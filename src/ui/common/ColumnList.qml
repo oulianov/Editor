@@ -54,6 +54,8 @@ Rectangle {
 
     signal picked(int row)
     signal activated(int row)
+    /** A click on a row (picked first), for a list whose rows open something */
+    signal rowClicked(int row)
     /** A click on the title of a column with a sort key (another one, or the one sorted to reverse it) */
     signal sortClicked(string column)
     /** Delete or Backspace on the list */
@@ -115,7 +117,9 @@ Rectangle {
     border.color: Ez.Metrics.sectionBorderColor
     radius: 2
     implicitWidth: (columnWidths.includes(-1) ? 120 : fixedWidth) + bar.implicitWidth + 2
-    implicitHeight: visibleLines * lineMetrics.height + (hasTitles ? lineMetrics.height : 0) + 2
+    implicitHeight: visibleLines * lineMetrics.height + titlesHeight + 2
+    /** The height of the titles of the columns (0: none) */
+    readonly property real titlesHeight: hasTitles ? lineMetrics.height + 2 : 0
 
     FontMetrics {
         id: metrics
@@ -129,8 +133,18 @@ Rectangle {
 
     ListView {
         id: list
-        anchors.fill: parent
-        anchors.margins: 1
+
+        /** The height the frame leaves it */
+        readonly property real room: root.height - 2
+        readonly property int fullLines: Math.floor((room - root.titlesHeight) / lineMetrics.height)
+
+        x: 1
+        y: 1
+        width: root.width - 2
+        // whole lines, when it scrolls: the last one shown is not cut (with
+        // sections, their titles are between the lines)
+        height: root.sectionRole === "" && count > fullLines && fullLines > 0
+            ? root.titlesHeight + fullLines * lineMetrics.height : room
         clip: true
         focus: true
         activeFocusOnTab: true
@@ -188,7 +202,7 @@ Rectangle {
             visible: root.hasTitles
             z: 2
             width: ListView.view.width
-            height: visible ? lineMetrics.height + 2 : 0
+            height: root.titlesHeight
             color: Kirigami.Theme.alternateBackgroundColor
             Kirigami.Theme.colorSet: Kirigami.Theme.Button
             Kirigami.Theme.inherit: false
@@ -346,6 +360,7 @@ Rectangle {
             onClicked: {
                 list.forceActiveFocus()
                 root.picked(index)
+                root.rowClicked(index)
             }
             onDoubleClicked: root.activated(index)
         }

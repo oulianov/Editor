@@ -68,20 +68,15 @@ DatabaseEntryPage {
             Layout.fillHeight: true
             Layout.preferredWidth: Math.max(frame.implicitWidth, Math.min(room, canvas.implicitWidth + scroll.effectiveScrollBarWidth + 2))
 
-            Controls.TabBar {
+            Ez.TabBar {
                 id: layer
                 objectName: "tabLayer"
-                font: Ez.Metrics.font
                 Layout.fillWidth: true
-                Controls.TabButton {
+                Ez.TabButton {
                     text: qsTr("Lower Layer")
-                    width: implicitWidth
-                    font: Ez.Metrics.font
                 }
-                Controls.TabButton {
+                Ez.TabButton {
                     text: qsTr("Upper Layer")
-                    width: implicitWidth
-                    font: Ez.Metrics.font
                 }
             }
             Rectangle {

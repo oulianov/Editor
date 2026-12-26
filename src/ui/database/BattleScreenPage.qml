@@ -174,7 +174,6 @@ DatabaseEntryPage {
                         Ez.Label {
                             objectName: "labelTroopShown"
                             text: qsTr("Monster Group Shown")
-                            font: Ez.Metrics.font
                         }
                         Ez.ComboBox {
                             id: troopShown
@@ -267,7 +266,6 @@ DatabaseEntryPage {
                                 Ez.Label {
                                     objectName: "labelHeroRowCommand"
                                     text: qsTr("Row")
-                                    font: Ez.Metrics.font
                                     Controls.ToolTip.visible: rowHover.hovered
                                     Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                                     Controls.ToolTip.text: qsTr("The last command is always Row")

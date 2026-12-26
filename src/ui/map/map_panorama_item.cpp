@@ -31,6 +31,7 @@
 #include <limits>
 #include "core.h"
 #include "defines.h"
+#include "map_item_support.h"
 #include "map_layer_item.h"
 #include "map_texture_cache.h"
 #include "common/dbstring.h"
@@ -250,7 +251,7 @@ void MapPanoramaView::reload()
 		step = QPoint(map.parallax_loop_x && map.parallax_auto_loop_x ? scrollStep(map.parallax_sx) : 0,
 			map.parallax_loop_y && map.parallax_auto_loop_y ? scrollStep(map.parallax_sy) : 0);
 	}
-	// as Core::panorama: in the project, not in the RTP
+	// in the project, not in the RTP
 	std::shared_ptr<const QImage> picture;
 	if (!name.isEmpty() && core().project())
 		picture = PictureCache::load(core().project()->findFile(PANORAMA, name, FileFinder::FileType::Image));
@@ -280,11 +281,6 @@ void MapPanoramaView::reload()
 		emit pictureChanged();
 }
 
-int MapPanoramaView::builtCopyCount() const
-{
-	return m_builtCopies;
-}
-
 QSize MapPanoramaView::mapPixels() const
 {
 	if (!m_doc || !m_doc->hasMap())
@@ -300,14 +296,7 @@ void MapPanoramaView::updateSize()
 
 void MapPanoramaView::watchViewport()
 {
-	for (const auto& connection : m_viewportConnections)
-		disconnect(connection);
-	m_viewportConnections.clear();
-	// a parent moving moves the part in sight, and the item on the pixels
-	// of the screen
-	for (QQuickItem* item = parentItem(); item; item = item->parentItem())
-		for (auto signal : {&QQuickItem::xChanged, &QQuickItem::yChanged, &QQuickItem::widthChanged, &QQuickItem::heightChanged})
-			m_viewportConnections << connect(item, signal, this, &QQuickItem::update);
+	MapItemSupport::watchViewport(this, m_viewportConnections, [this] { update(); });
 }
 
 void MapPanoramaView::scroll()
@@ -371,7 +360,6 @@ QSGNode* MapPanoramaView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData
 	const QSize map = mapPixels();
 	if (map.isEmpty() || !found()) {
 		delete root;
-		m_builtCopies = 0;
 		return nullptr;
 	}
 	if (!root) {
@@ -381,11 +369,7 @@ QSGNode* MapPanoramaView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData
 
 	// the zoom, the top-left corner of the map on a pixel of the screen
 	const qreal dpr = window()->effectiveDevicePixelRatio();
-	const QPointF origin = mapToScene(QPointF(0, 0));
-	QMatrix4x4 matrix;
-	matrix.translate(static_cast<float>(std::round(origin.x() * dpr) / dpr - origin.x()),
-		static_cast<float>(std::round(origin.y() * dpr) / dpr - origin.y()));
-	matrix.scale(static_cast<float>(m_zoom));
+	const QMatrix4x4 matrix = MapItemSupport::snappedOrigin(this, dpr, m_zoom);
 	if (matrix != root->matrix())
 		root->setMatrix(matrix);
 
@@ -401,7 +385,6 @@ QSGNode* MapPanoramaView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData
 			root->appendChildNode(root->none);
 		}
 		root->none->setRect(QRectF(QPoint(0, 0), map));
-		m_builtCopies = 0;
 		m_changed = false;
 		return root;
 	}
@@ -470,7 +453,6 @@ QSGNode* MapPanoramaView::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData
 		if (move != root->scroll->matrix())
 			root->scroll->setMatrix(move);
 	}
-	m_builtCopies = static_cast<int>(root->copies.size());
 	m_changed = false;
 	return root;
 }

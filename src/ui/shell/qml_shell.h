@@ -30,6 +30,7 @@
 #include <QtQmlIntegration>
 #include <lcf/rpg/event.h>
 #include <memory>
+#include "model/maniac_compat.h"
 #include "controller/workspace_store.h"
 #include "editor_window.h"
 
@@ -205,7 +206,12 @@ private:
 	 *  yet), over the window (modal), on a page (from 1; 0: the one shown
 	 *  last) and a line of it (from 1); what it applies goes to the map,
 	 *  with undo */
-	void editEvent(int map, const lcf::rpg::Event& event, int page = 0, int line = 0);
+	/** over: the window it opens over, the main window when null */
+	void editEvent(int map, const lcf::rpg::Event& event, int page = 0, int line = 0, QWindow* over = nullptr);
+	/** openEvent over a window (a list of places), the main window left under it */
+	bool openEventOver(QWindow* over, int map, int event, int page, int line);
+	/** A place listed by a check (ManiacCompat), shown over the window of the list */
+	void showPlace(QWindow* over, const ManiacCompat::Target& place);
 	/** Place Teleport Event on a cell of a map: RPG Maker's Select Location,
 	 *  then the event */
 	void placeTeleport(int map, const QPoint& cell);

@@ -139,7 +139,7 @@ Item {
         icon.source: root.icons + "place-teleport"
         onTriggered: root.editor.placeTeleport()
     }
-    // the start positions, by Core::StartMarker
+    // the start positions, by TilePainter::StartMarker
     MapAction {
         id: placeParty
         menu: root

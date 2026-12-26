@@ -39,7 +39,7 @@ bool TestPlay::launch(QWindow* over, const QStringList& options, bool use_settin
 	QString player;
 	if (result == GameRunner::Result::PlayerMissing) {
 		const int accepted = QmlHost::exec(QStringLiteral("PlayerMissingWindow"), over, {}, [&player](QQuickWindow* window) {
-			player = window->property("player").toString();
+			player = QmlHost::result(window, "player").toString();
 		});
 		if (!accepted || player.isEmpty()) {
 			return false;

@@ -226,7 +226,6 @@ DatabaseEntryPage {
                 // (when the Editor Settings hide what the game does not run)
                 Ez.Label {
                     text: qsTr("Quit Game")
-                    font: Ez.Metrics.font
                     leftPadding: Ez.Metrics.columnSpacing
                     visible: !root.quitGameShown
                     Layout.row: 4

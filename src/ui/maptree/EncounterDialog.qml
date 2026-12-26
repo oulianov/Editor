@@ -25,7 +25,6 @@ Ez.Dialog {
     title: qsTr("Define Encounter")
     anchors.centerIn: Controls.Overlay.overlay
     standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-    font: Ez.Metrics.font
     padding: Ez.Metrics.dialogMargin
 
     onAboutToShow: troop.currentIndex = Math.max(0, Math.min(troopId - 1, troop.count - 1))

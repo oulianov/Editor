@@ -19,7 +19,6 @@
 #include "common/image_loader.h"
 #include "model/project.h"
 #include "model/project_data.h"
-#include <QPixmap>
 
 QImage GameGraphic::load(const ProjectData& project, const QString& dir, const QString& name)
 {
@@ -30,15 +29,6 @@ QImage GameGraphic::load(const ProjectData& project, const QString& dir, const Q
 	if (path.isEmpty()) {
 		return QImage();
 	}
-	QImage image(path);
-	if (image.isNull()) {
-		// XYZ pictures: the loader keeps no palette
-		return ImageLoader::Load(path).toImage();
-	}
-	if (image.colorCount() > 0) {
-		auto table = image.colorTable();
-		table[0] &= 0x00FFFFFF;
-		image.setColorTable(table);
-	}
-	return image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+	return ImageLoader::transparentIndex0(ImageLoader::loadImage(path))
+		.convertToFormat(QImage::Format_ARGB32_Premultiplied);
 }

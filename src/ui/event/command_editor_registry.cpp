@@ -39,6 +39,7 @@
 #include <QScopeGuard>
 #include <QPointer>
 #include <algorithm>
+#include <memory>
 #include <span>
 #include <utility>
 
@@ -94,13 +95,16 @@ Code nextLineOf(Code code) {
 	}
 }
 
-QVariantList eventsOf(const QMap<int, lcf::rpg::Event*>* events) {
+QVariantList eventsOf(const CommandEditorRegistry::Context& context) {
 	QVariantList list;
-	if (!events) {
-		return list;
-	}
-	for (auto it = events->cbegin(); it != events->cend(); ++it) {
-		list.append(CommandEditSession::eventChoice(*it.value()));
+	if (context.mapEvents) {
+		for (const auto& event : *context.mapEvents) {
+			list.append(CommandEditSession::eventChoice(event));
+		}
+	} else if (context.events) {
+		for (auto it = context.events->cbegin(); it != context.events->cend(); ++it) {
+			list.append(CommandEditSession::eventChoice(*it.value()));
+		}
 	}
 	return list;
 }
@@ -448,6 +452,39 @@ bool pickTeleport(QWindow* over, ProjectData& /* project */, Command& command) {
 	return true;
 }
 
+/**
+ * The session of the editor of commands[index]: its command, the lines and
+ * the branches it owns (alone: no other line), where it is
+ *
+ * @param result What OK gives, a copy of commands changed; nullptr: no OK
+ */
+std::unique_ptr<CommandEditSession> makeSession(QWindow* over, ProjectData& project, const std::vector<Command>& commands,
+	int index, const CommandEditorRegistry::Context& context, bool alone, std::vector<Command>* result)
+{
+	const Command& command = commands[static_cast<size_t>(index)];
+	auto session = std::make_unique<CommandEditSession>(command);
+	session->setProject(&project);
+	session->setContext(context.battle, context.isNew, context.mapId, eventsOf(context));
+	if (context.troopMembers >= 0) {
+		session->setExtra(QStringLiteral("troopMembers"), context.troopMembers);
+	}
+	if (const Code next = nextLineOf(static_cast<Code>(command.code)); next != Code::END) {
+		QStringList lines = {ToQString(command.string)};
+		for (size_t i = static_cast<size_t>(index) + 1; !alone && i < commands.size() && commands[i].code == static_cast<int>(next); ++i) {
+			lines << ToQString(commands[i].string);
+		}
+		session->setLines(lines);
+	}
+	readBranches(*session, commands, index, alone);
+	if (result) {
+		session->setAcceptor([over, &commands, index, alone, result](CommandEditSession& edited) {
+			*result = commands;
+			return applyEdit(over, *result, index, edited, alone);
+		});
+	}
+	return session;
+}
+
 bool run(QWindow* over, ProjectData& project, std::vector<Command>& commands, int index,
 	const CommandEditorRegistry::Context& context, bool alone)
 {
@@ -461,27 +498,10 @@ bool run(QWindow* over, ProjectData& project, std::vector<Command>& commands, in
 	if (code == Code::Teleport) {
 		return pickTeleport(over, project, commands[index]);
 	}
-	// deleted after the window (the bindings of its editor read it until then)
-	auto* session = new CommandEditSession(command);
-	const auto cleanup = qScopeGuard([session] { session->deleteLater(); });
-	session->setProject(&project);
-	session->setContext(context.battle, context.isNew, context.mapId, eventsOf(context.events));
-	if (context.troopMembers >= 0) {
-		session->setExtra(QStringLiteral("troopMembers"), context.troopMembers);
-	}
-	if (const Code next = nextLineOf(code); next != Code::END) {
-		QStringList lines = {ToQString(command.string)};
-		for (size_t i = static_cast<size_t>(index) + 1; !alone && i < commands.size() && commands[i].code == static_cast<int>(next); ++i) {
-			lines << ToQString(commands[i].string);
-		}
-		session->setLines(lines);
-	}
-	readBranches(*session, commands, index, alone);
 	std::vector<Command> result;
-	session->setAcceptor([&](CommandEditSession& edited) {
-		result = commands;
-		return applyEdit(over, result, index, edited, alone);
-	});
+	// deleted after the window (the bindings of its editor read it until then)
+	auto* session = makeSession(over, project, commands, index, context, alone, &result).release();
+	const auto cleanup = qScopeGuard([session] { session->deleteLater(); });
 	const int accepted = QmlHost::exec(QStringLiteral("CommandEditorWindow"), over, {
 		{QStringLiteral("session"), QVariant::fromValue(session)},
 		{QStringLiteral("editorType"), type},
@@ -501,14 +521,6 @@ QString CommandEditorRegistry::handWrittenEditorOf(Code code) {
 		}
 	}
 	return {};
-}
-
-QList<CommandEditorRegistry::Code> CommandEditorRegistry::handWritten() {
-	QList<Code> codes;
-	for (const auto& one : editors()) {
-		codes.append(one.first);
-	}
-	return codes;
 }
 
 QString CommandEditorRegistry::editorOf(Code code) {
@@ -582,17 +594,14 @@ QStringList CommandEditorRegistry::checkEditors(ProjectData& project) {
 			problems << current + QStringLiteral(": no hand-written editor");
 		}
 		const std::vector<Command> commands = EventCommandDefaults::make(code);
-		CommandEditSession session(commands.front());
-		session.setProject(&project);
+		CommandEditorRegistry::Context context;
 		// the battle versions in a battle
-		session.setContext(QString::fromLatin1(tag.name).endsWith(QLatin1String("_B")), true, 0, {});
-		if (const Code next = nextLineOf(code); next != Code::END) {
-			session.setLines({ToQString(commands.front().string)});
-		}
-		readBranches(session, commands, 0, false);
+		context.battle = QString::fromLatin1(tag.name).endsWith(QLatin1String("_B"));
+		context.isNew = true;
+		const auto session = makeSession(nullptr, project, commands, 0, context, false, nullptr);
 		// deleted once hidden
 		QPointer<QQuickWindow> window = QmlHost::open(QStringLiteral("CommandEditorWindow"), nullptr, {
-			{QStringLiteral("session"), QVariant::fromValue(&session)},
+			{QStringLiteral("session"), QVariant::fromValue(session.get())},
 			{QStringLiteral("editorType"), type},
 		});
 		if (!window || !window->property("editor").value<QObject*>()) {
@@ -645,25 +654,8 @@ QStringList CommandEditorRegistry::checkRoundTrip(ProjectData& project, const st
 	const auto disconnect = qScopeGuard([warnings] { QObject::disconnect(warnings); });
 
 	// the session of run(), on the window OK would close
-	auto* session = new CommandEditSession(command);
-	session->setProject(&project);
-	session->setContext(context.battle, false, context.mapId, eventsOf(context.events));
-	if (context.troopMembers >= 0) {
-		session->setExtra(QStringLiteral("troopMembers"), context.troopMembers);
-	}
-	if (const Code next = nextLineOf(code); next != Code::END) {
-		QStringList lines = {ToQString(command.string)};
-		for (size_t i = static_cast<size_t>(index) + 1; i < commands.size() && commands[i].code == static_cast<int>(next); ++i) {
-			lines << ToQString(commands[i].string);
-		}
-		session->setLines(lines);
-	}
-	readBranches(*session, commands, index, false);
 	std::vector<Command> result;
-	session->setAcceptor([&](CommandEditSession& edited) {
-		result = commands;
-		return applyEdit(nullptr, result, index, edited, false);
-	});
+	auto* session = makeSession(nullptr, project, commands, index, context, false, &result).release();
 	// the editor as CommandEditorWindow makes it, in an item of its own (a
 	// window per command takes far longer)
 	static QHash<QString, QQmlComponent*> components;

@@ -86,6 +86,8 @@ Ez.DialogWindow {
     title: customTitle !== "" ? customTitle : (titles[listName] ?? qsTranslate("DatabaseDialog", "Database"))
     standardButtons: Controls.DialogButtonBox.Ok | Controls.DialogButtonBox.Cancel
                      | Controls.DialogButtonBox.Apply | Controls.DialogButtonBox.Help
+    helpTopic: listName === "switches" || listName === "variables" || listName === "maniac_string_variables"
+               ? "database-switches" : "database"
     preferredWidth: 360
     height: Math.max(minimumHeight, 480)
 
@@ -104,10 +106,6 @@ Ez.DialogWindow {
             if (root.relay) {
                 root.relay.apply(root.chosenId)
             }
-        }
-        function onHelpRequested() {
-            Ez.Editor.help(root.listName === "switches" || root.listName === "variables"
-                           || root.listName === "maniac_string_variables" ? "database-switches" : "database", root.contentItem)
         }
     }
 

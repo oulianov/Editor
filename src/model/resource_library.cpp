@@ -311,11 +311,6 @@ ResourceFolderModel* ResourceLibraryModel::folders() const
 	return m_folders;
 }
 
-int ResourceLibraryModel::folderCount()
-{
-	return FolderCount;
-}
-
 QString ResourceLibraryModel::folderName(int folder)
 {
 	const Folder* found = folderAt(folder);
@@ -559,16 +554,6 @@ int ResourceLibraryModel::entryOf(const QString& name) const
 		}
 	}
 	return -1;
-}
-
-bool ResourceLibraryModel::selectName(const QString& name)
-{
-	const int found = entryOf(name);
-	if (found >= 0 && found != m_current) {
-		m_current = found;
-		updateCurrent();
-	}
-	return found >= 0;
 }
 
 QString ResourceLibraryModel::currentName() const

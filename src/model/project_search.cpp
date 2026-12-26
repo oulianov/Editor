@@ -20,6 +20,8 @@
 #include "stringizer.h"
 #include "common/dbstring.h"
 #include "common/filefinder.h"
+#include "model/command_references.h"
+#include "model/game_setup.h"
 #include "model/move_route_codec.h"
 #include "model/project.h"
 #include "model/project_data.h"
@@ -47,6 +49,8 @@ QString typeName(Kind kind)
 		return QCoreApplication::translate("SearchDialog", "Switch");
 	case Kind::Item:
 		return QCoreApplication::translate("SearchDialog", "Item");
+	case Kind::String:
+		return QCoreApplication::translate("SearchDialog", "String variable");
 	case Kind::Text:
 		return QCoreApplication::translate("SearchDialog", "Event text");
 	case Kind::Name:
@@ -156,6 +160,9 @@ void ProjectSearch::updateSuggestions()
 	const auto& database = m_project.database();
 	append(database.variables, Variables, QCoreApplication::translate("SearchDialog", "Variable"), QStringLiteral("variable"));
 	append(database.switches, Switches, QCoreApplication::translate("SearchDialog", "Switch"), QStringLiteral("switch"));
+	if (GameSetup::instance().maniac()) {
+		append(database.maniac_string_variables, StringVariables, QCoreApplication::translate("SearchDialog", "String variable"), QStringLiteral("variable"));
+	}
 	append(database.items, Items, QCoreApplication::translate("SearchDialog", "Item"), QStringLiteral("resources"));
 	append(database.commonevents, EventNames, QCoreApplication::translate("SearchDialog", "Common event"), QStringLiteral("code"));
 	m_suggestions->setEntries(std::move(entries));
@@ -186,14 +193,19 @@ void ProjectSearch::open(int row)
 
 QVariantList ProjectSearch::typeChoices() const
 {
-	return {
+	QVariantList choices{
 		choice(AllTypes, QCoreApplication::translate("SearchDialog", "All types")),
 		choice(Variables, QCoreApplication::translate("SearchDialog", "Variables")),
 		choice(Switches, QCoreApplication::translate("SearchDialog", "Switches")),
-		choice(Items, QCoreApplication::translate("SearchDialog", "Items")),
-		choice(EventNames, QCoreApplication::translate("SearchDialog", "Event names")),
-		choice(EventText, QCoreApplication::translate("SearchDialog", "Event text")),
 	};
+	// the string variables of the Maniac Patch: for a game that runs it
+	if (GameSetup::instance().maniac()) {
+		choices.append(choice(StringVariables, QCoreApplication::translate("SearchDialog", "String variables")));
+	}
+	choices.append(choice(Items, QCoreApplication::translate("SearchDialog", "Items")));
+	choices.append(choice(EventNames, QCoreApplication::translate("SearchDialog", "Event names")));
+	choices.append(choice(EventText, QCoreApplication::translate("SearchDialog", "Event text")));
+	return choices;
 }
 
 QVariantList ProjectSearch::scopeChoices() const
@@ -281,7 +293,12 @@ int ProjectSearch::search()
 	const auto switches = matchingIds(database.switches, Switches);
 	const auto items = matchingIds(database.items, Items);
 	static const QRegularExpression message_variable(QStringLiteral("\\\\[vV]\\[\\s*(\\d+)\\s*\\]"));
+	// \\T[n] of the Maniac Patch: string variable n in a text
+	static const QRegularExpression message_string(QStringLiteral("\\\\[tT]\\[\\s*(\\d+)\\s*\\]"));
 	using Cmd = lcf::rpg::EventCommand::Code;
+	const bool maniac = GameSetup::instance().maniac();
+	// the string variables of the Maniac Patch: none in another game
+	const auto strings = maniac ? matchingIds(database.maniac_string_variables, StringVariables) : QSet<int>();
 	const std::string encoding = m_project.project().encoding().toStdString();
 
 	// the switches turned on or off by the moves of a route
@@ -295,115 +312,57 @@ int ProjectSearch::search()
 	Kinds matched;
 	auto matchesCommand = [&](const lcf::rpg::EventCommand& command) {
 		matched.clear();
-		auto p = [&](size_t i) { return i < command.parameters.size() ? command.parameters[i] : -1; };
-		auto reference = [&](const QSet<int>& ids, int candidate, Kind kind) {
-			if (!ids.contains(candidate)) {
-				return false;
-			}
-			if (!matched.contains(kind)) {
-				matched.append(kind);
-			}
-			return true;
-		};
-		auto variable = [&](size_t i) { return reference(variables, p(i), Kind::Variable); };
-		auto range = [&](const QSet<int>& ids, Kind kind) {
-			const bool found = std::any_of(ids.begin(), ids.end(), [&](int candidate) {
-				return p(0) == 0 ? candidate == p(1) : p(0) == 1 && candidate >= p(1) && candidate <= p(2);
-			});
+		auto reference = [&](const QSet<int>& ids, int first, int last, Kind kind) {
+			const bool found = first == last ? ids.contains(first)
+				: std::any_of(ids.begin(), ids.end(), [&](int id) { return id >= first && id <= last; });
 			if (found && !matched.contains(kind)) {
 				matched.append(kind);
 			}
-			return found;
 		};
-		bool match = false;
+		CommandReferences::forEach(command, maniac, [&](const CommandReferences::Reference& found) {
+			if (found.viaVariable) {
+				// its variable is a reference of its own
+				return;
+			}
+			switch (found.kind) {
+			case CommandSchema::Kind::Variable: reference(variables, found.value, found.last, Kind::Variable); break;
+			case CommandSchema::Kind::Switch: reference(switches, found.value, found.last, Kind::Switch); break;
+			case CommandSchema::Kind::StringId: reference(strings, found.value, found.last, Kind::String); break;
+			case CommandSchema::Kind::Item: reference(items, found.value, found.last, Kind::Item); break;
+			default: break;
+			}
+		});
+		// what is in texts and moves
 		switch (static_cast<Cmd>(command.code)) {
 		case Cmd::ShowMessage:
 		case Cmd::ShowMessage_2:
-		case Cmd::ShowChoiceOption: {
+		case Cmd::ShowChoiceOption:
+		case Cmd::Maniac_ShowStringPicture: {
 			auto references = message_variable.globalMatch(ToQString(command.string));
 			while (references.hasNext()) {
-				if (reference(variables, references.next().captured(1).toInt(), Kind::Variable)) {
-					match = true;
-					break;
+				const int id = references.next().captured(1).toInt();
+				reference(variables, id, id, Kind::Variable);
+			}
+			if (!strings.isEmpty()) {
+				auto names = message_string.globalMatch(ToQString(command.string));
+				while (names.hasNext()) {
+					const int id = names.next().captured(1).toInt();
+					reference(strings, id, id, Kind::String);
 				}
 			}
 			break;
 		}
-		case Cmd::InputNumber:
-			match = variable(1); break;
-		case Cmd::ControlSwitches:
-			match = range(switches, Kind::Switch) || (p(0) == 2 && variable(1)); break;
-		case Cmd::ControlVars:
-			match = range(variables, Kind::Variable) || (p(0) == 2 && variable(1)) ||
-				((p(4) == 1 || p(4) == 2) && variable(5)) || (p(4) == 4 && reference(items, p(5), Kind::Item)); break;
-		case Cmd::TimerOperation:
-			match = p(0) == 0 && p(1) == 1 && variable(2); break;
-		case Cmd::ChangeGold:
-		case Cmd::ChangePartyMembers:
-			match = p(1) == 1 && variable(2); break;
-		case Cmd::ChangeItems:
-			match = (p(1) == 1 && variable(2)) || (p(3) == 1 && variable(4)) ||
-				(p(1) == 0 && reference(items, p(2), Kind::Item)); break;
-		case Cmd::EnemyEncounter:
-			match = p(0) == 1 && variable(1); break;
-		case Cmd::ChangeExp:
-		case Cmd::ChangeLevel:
-		case Cmd::ChangeSkills:
-		case Cmd::ChangeEquipment:
-		case Cmd::ChangeHP:
-		case Cmd::ChangeSP:
-			match = (p(0) == 2 && variable(1)) || (p(3) == 1 && variable(4)) ||
-				(command.code == static_cast<int>(Cmd::ChangeEquipment) && p(2) == 0 && p(3) == 0 && reference(items, p(4), Kind::Item)); break;
-		case Cmd::ChangeParameters:
-			match = (p(0) == 2 && variable(1)) || (p(4) == 1 && variable(5)); break;
-		case Cmd::ChangeCondition:
-		case Cmd::FullHeal:
-			match = p(0) == 2 && variable(1); break;
-		case Cmd::SimulatedAttack:
-			match = (p(0) == 2 && variable(1)) || (p(6) == 1 && variable(7)); break;
-		case Cmd::MemorizeLocation:
-		case Cmd::RecallToLocation:
-			match = variable(0) || variable(1) || variable(2); break;
-		case Cmd::SetVehicleLocation:
-			match = p(1) == 1 && (variable(2) || variable(3) || variable(4)); break;
-		case Cmd::ChangeEventLocation:
-		case Cmd::ShowPicture:
-		case Cmd::MovePicture:
-			match = (p(1) == 1 && (variable(2) || variable(3))); break;
-		case Cmd::StoreTerrainID:
-		case Cmd::StoreEventID:
-			match = variable(3) || (p(0) == 1 && (variable(1) || variable(2))); break;
-		case Cmd::KeyInputProc:
-			match = variable(0) || (p(8) == 1 && variable(7)); break;
-		case Cmd::ConditionalBranch:
-			match = (p(0) == 0 && reference(switches, p(1), Kind::Switch)) ||
-				(p(0) == 1 && (variable(1) || (p(2) == 1 && variable(3)))) ||
-				(p(0) == 4 && reference(items, p(1), Kind::Item)); break;
-		case Cmd::ConditionalBranch_B:
-			match = (p(0) == 0 && reference(switches, p(1), Kind::Switch)) ||
-				(p(0) == 1 && (variable(1) || (p(2) == 1 && variable(3)))); break;
-		case Cmd::TeleportTargets:
-			// a switch only when a target is added
-			match = p(0) == 0 && p(4) != 0 && reference(switches, p(5), Kind::Switch); break;
-		case Cmd::EscapeTarget:
-			match = p(3) != 0 && reference(switches, p(4), Kind::Switch); break;
 		case Cmd::MoveEvent:
 			if (!switches.isEmpty() && routeUsesSwitch(MoveRouteCodec::decode(command, encoding).route)) {
 				matched.append(Kind::Switch);
-				match = true;
 			}
 			break;
-		case Cmd::CallEvent:
-			match = p(0) == 2 && (variable(1) || variable(2)); break;
-		case Cmd::PlayMovie:
-			match = p(0) == 1 && (variable(1) || variable(2)); break;
 		default: break;
 		}
 		if ((type == AllTypes || type == EventText) && !command.string.empty() && ToQString(command.string).contains(text, Qt::CaseInsensitive)) {
 			matched.append(Kind::Text);
-			match = true;
 		}
-		return match;
+		return !matched.isEmpty();
 	};
 
 	std::vector<SearchResult> found;
@@ -476,6 +435,8 @@ int ProjectSearch::search()
 		if (!map) {
 			return;
 		}
+		// the lines name the events of this map, not of the one shown
+		const Stringizer::Scope names(nullptr, &map->events);
 		for (const auto& event : map->events) {
 			if ((type == AllTypes || type == EventNames) && nameMatches(event.ID, event.name)) {
 				addResult(map_id, event.ID, 0, 0, ToQString(event.name), typeName(Kind::Name), Kind::Name, &event);

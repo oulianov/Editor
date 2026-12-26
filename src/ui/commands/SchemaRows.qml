@@ -39,27 +39,10 @@ GridLayout {
      */
     property bool tagged: true
     /** The add-on every field comes from: "" for none, or several */
-    readonly property string origin: {
-        const origins = []
-        for (const row of fieldRows) {
-            for (const field of row.fields) {
-                origins.push(field.origin ?? "")
-            }
-        }
-        return origins.length > 0 && origins.every(one => one === origins[0]) ? origins[0] : ""
-    }
+    readonly property string origin: Ez.SchemaTools.commonOrigin([].concat(...fieldRows.map(row => row.fields)))
     /** The command has a value of that add-on, and the game does not run it (a warning tag) */
     readonly property bool warns: origin !== "" && session.revision >= 0 && !Ez.Origins.available(origin)
                                   && fieldRows.some(row => row.fields.some(field => session.isSet(field.id)))
-
-    /** A text of the schema in the language of the interface */
-    function tr(text) {
-        if (!text || !text.text) {
-            return ""
-        }
-        const shown = text.context === "" ? text.text : qsTranslate(text.context, text.text)
-        return text.number >= 0 ? shown.arg(text.number) : shown
-    }
 
     readonly property var fieldRows: {
         const list = []
@@ -84,18 +67,9 @@ GridLayout {
     columnSpacing: Ez.Metrics.columnSpacing
     Layout.fillWidth: true
 
-    component RowRules: QtObject {
-        required property var row
-        readonly property int revision: root.session.revision
-        readonly property bool visible: {
-            if (revision < 0) {
-                return false
-            }
-            // of an add-on the game does not run: hidden unless the command has it (Editor Settings)
-            return (!root.hides || root.session.isVisible(row.field.id)) && (!root.showRow || root.showRow(row.field.id))
-                   && root.session.originShown(row.field.id)
-        }
-        readonly property bool enabled: revision < 0 ? false : root.session.isVisible(row.field.id) && root.session.isEnabled(row.field.id)
+    /** Rows whose rules hold, as showRow says, of an add-on offered */
+    function rowShown(rules: FieldRules): bool {
+        return (!hides || rules.applies) && (!showRow || showRow(rules.fieldId)) && rules.originShown
     }
 
     Repeater {
@@ -104,36 +78,20 @@ GridLayout {
             id: label
             required property var modelData
             required property int index
-            readonly property RowRules rowState: RowRules { row: label.modelData }
-            /** The add-on of the field, else of its item chosen (a list) */
-            readonly property string origin: {
-                const field = modelData.field
-                if (field.origin || rowState.revision < 0) {
-                    return field.origin ?? ""
-                }
-                const value = root.session.read(field.id)
-                const item = (field.items ?? []).find(one => one.value === value)
-                return item ? item.origin ?? "" : ""
+            readonly property FieldRules rules: FieldRules {
+                session: root.session
+                fieldId: label.modelData.field.id
             }
-            text: root.tr(modelData.field.label)
-            visible: modelData.labelled && rowState.visible
-            enabled: rowState.enabled
+            text: Ez.SchemaTools.tr(modelData.field.label)
+            visible: modelData.labelled && root.rowShown(rules)
+            enabled: rules.enabled
             Layout.row: index
             Layout.column: 0
             // its tag after the text
-            rightPadding: labelTag.width > 0 ? labelTag.width + Ez.Metrics.columnSpacing : 0
-            Ez.OriginTag {
-                id: labelTag
-                objectName: (root.names[label.modelData.field.id] ?? label.modelData.field.id) + "Tag"
-                origin: root.tagged || label.origin !== root.origin ? label.origin : ""
-                warning: !Ez.Origins.available(origin) && label.rowState.revision >= 0
-                         && (!label.modelData.field.origin || root.session.isSet(label.modelData.field.id))
-                x: label.leftPadding + label.contentWidth + Ez.Metrics.columnSpacing
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            Ez.OriginTip {
-                origin: label.origin
-            }
+            origin: Ez.SchemaTools.originOf(root.session, modelData.field)
+            originWarning: Ez.SchemaTools.warns(root.session, modelData.field, origin)
+            originTagged: root.tagged || origin !== root.origin
+            originTagName: (root.names[modelData.field.id] ?? modelData.field.id) + "Tag"
         }
     }
     Repeater {
@@ -142,9 +100,12 @@ GridLayout {
             id: controls
             required property var modelData
             required property int index
-            readonly property RowRules rowState: RowRules { row: controls.modelData }
+            readonly property FieldRules rules: FieldRules {
+                session: root.session
+                fieldId: controls.modelData.field.id
+            }
             spacing: Ez.Metrics.columnSpacing
-            visible: rowState.visible
+            visible: root.rowShown(rules)
             Layout.row: index
             Layout.column: modelData.labelled ? 1 : 0
             Layout.columnSpan: modelData.labelled ? 1 : 2
@@ -152,24 +113,21 @@ GridLayout {
 
             Repeater {
                 model: controls.modelData.fields
-                SchemaField {
+                CommandField {
                     required property var modelData
                     required property int index
-                    readonly property bool fieldVisible: controls.rowState.revision < 0 ? false : root.session.isVisible(modelData.id)
                     session: root.session
+                    fieldId: modelData.id
                     field: modelData
                     name: root.names[modelData.id] ?? modelData.id
-                    bound: fieldVisible
                     tagShown: root.tagged || (modelData.origin ?? "") !== root.origin
                     // the first is the row's; the next ones: hidden when their rules fail
-                    visible: (index === 0 || fieldVisible) && (controls.rowState.revision < 0 || root.session.originShown(modelData.id))
-                    enabled: controls.rowState.revision < 0 ? false : fieldVisible && root.session.isEnabled(modelData.id)
+                    hides: index > 0
                 }
             }
             Item {
                 // the controls keep their width, the row reaches the end of the cell
-                Layout.fillWidth: !controls.modelData.fields.some(one => one.list !== ""
-                    || ["File", "String", "Map", "Character", "Choice", "Tile", "Note"].includes(one.kind))
+                Layout.fillWidth: !controls.modelData.fields.some(one => one.wide)
             }
         }
     }

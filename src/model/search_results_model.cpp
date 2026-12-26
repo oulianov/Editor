@@ -33,6 +33,8 @@ QString typeIcon(SearchResult::Kind kind)
 		return QStringLiteral("variable");
 	case SearchResult::Kind::Switch:
 		return QStringLiteral("switch");
+	case SearchResult::Kind::String:
+		return QStringLiteral("variable");
 	case SearchResult::Kind::Item:
 		return QStringLiteral("resources");
 	default:

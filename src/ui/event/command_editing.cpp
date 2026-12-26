@@ -40,16 +40,21 @@ using Code = CommandEditing::Code;
 bool execRoute(QWindow* over, MoveRouteModel& moves)
 {
 	return QmlHost::exec(QStringLiteral("MoveRouteEditor"), over,
-		{{QStringLiteral("moves"), QVariant::fromValue(&moves)}, {QStringLiteral("moveEvent"), false}}) == 1;
+		{{QStringLiteral("moves"), QVariant::fromValue(&moves)}}) == 1;
 }
 
-CommandEditorRegistry::Context registryContext(bool battle, bool is_new, int troop_members = -1)
+CommandEditorRegistry::Context registryContext(const CommandEditing::Context& from)
 {
 	CommandEditorRegistry::Context context;
-	context.battle = battle;
-	context.isNew = is_new;
-	context.events = core().currentMapEvents();
-	context.troopMembers = troop_members;
+	context.battle = from.battle;
+	context.isNew = from.isNew;
+	// the map of the event edited; a common event or a battle page has
+	// none: the map shown, as RPG Maker
+	context.mapEvents = from.events;
+	if (!from.events) {
+		context.events = core().currentMapEvents();
+	}
+	context.troopMembers = from.troopMembers;
 	return context;
 }
 
@@ -101,7 +106,7 @@ bool CommandEditing::edit(QWindow* over, ProjectData& project, lcf::rpg::EventCo
 	}
 	// the QML editors (CommandEditorRegistry): hand-written, made from the
 	// schema, or the raw one; those of several lines change the list
-	const auto registry = registryContext(context.battle, context.isNew, context.troopMembers);
+	const auto registry = registryContext(context);
 	const bool in_list = context.commands && context.index >= 0 && context.index < static_cast<int>(context.commands->size());
 	return in_list ? CommandEditorRegistry::edit(over, project, *context.commands, context.index, registry)
 		: CommandEditorRegistry::edit(over, project, command, registry);
@@ -130,8 +135,8 @@ std::optional<Code> CommandEditing::pickCommand(QWindow* over, ProjectData& /* p
 			{QStringLiteral("battlePages"), battle_pages}, {QStringLiteral("battle"), battle},
 			{QStringLiteral("startPage"), settings.value(pageKey, 0).toInt()}},
 		[&code, &settings, &pageKey](QQuickWindow* window) {
-			code = window->property("code").toInt();
-			settings.setValue(pageKey, window->property("page").toInt());
+			code = QmlHost::result(window, "code").toInt();
+			settings.setValue(pageKey, QmlHost::result(window, "page").toInt());
 		});
 	if (result != 1 || code <= 0) {
 		return std::nullopt;
@@ -148,12 +153,6 @@ bool CommandEditing::editRoute(QWindow* over, lcf::rpg::MoveRoute& route)
 	}
 	route = moves.route();
 	return true;
-}
-
-bool CommandEditing::editMoveEvent(QWindow* over, ProjectData& project, lcf::rpg::EventCommand& command)
-{
-	// its QML editor (MoveEventEditor), through the registry
-	return CommandEditorRegistry::edit(over, project, command, registryContext(false, false));
 }
 
 bool CommandEditing::editBattleTrigger(QWindow* over, ProjectData& project, const lcf::rpg::Troop& troop,

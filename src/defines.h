@@ -48,10 +48,6 @@
 /****************************
  *	   PROJECT SETTINGS		*
  * **************************/
-#define LAYER "Layer"
-#define MAPS "ActiveMaps"
-#define SCALES "ActiveMapScales"
-#define TILESIZE "TileSize"
 #define GAMETITLE "GameTitle"
 
 /****************************

@@ -27,10 +27,7 @@ ColumnLayout {
     id: root
 
     required property Ez.CommandEditSession session
-    readonly property string title: {
-        const text = session.schema.title
-        return qsTranslate(text.context, text.text)
-    }
+    readonly property string title: Ez.SchemaTools.tr(session.schema.title)
     readonly property bool battle: session.code === 13310
     readonly property int revision: session.revision
     readonly property int type: revision < 0 ? 0 : session.read("type")
@@ -96,28 +93,15 @@ ColumnLayout {
 
     /** The radio button of a type of condition: an add-on's greyed while the game does not run it, its tag after it */
     component TypeRadio: Ez.RadioButton {
-        id: typeRadio
         readonly property var item: (root.typeField.items ?? []).find(one => one.value === value) ?? null
-        readonly property string origin: item ? item.origin ?? "" : ""
+        origin: item?.origin ?? ""
         objectName: "conditionType" + value
-        text: item ? qsTranslate(item.text.context, item.text.text) : ""
+        text: Ez.SchemaTools.tr(item?.text)
         enabled: Ez.Origins.available(origin)
         visible: root.typeShown(value)
         jsonData: root.session
         key: "/parameters/0"
         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-        rightPadding: horizontalPadding + (typeTag.width > 0 ? typeTag.width + Ez.Metrics.columnSpacing : 0)
-        Ez.OriginTag {
-            id: typeTag
-            objectName: typeRadio.objectName + "Tag"
-            origin: typeRadio.origin
-            warning: typeRadio.checked && !Ez.Origins.available(origin)
-            x: typeRadio.leftPadding + typeRadio.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Ez.OriginTip {
-            origin: typeRadio.origin
-        }
     }
 
     /** The control of a field, greyed with its default unless its type is chosen */
@@ -128,37 +112,25 @@ ColumnLayout {
         name: root.names[fieldId] ?? fieldId
         // the fields of the other version (map, battle): none
         active: !!field.id
-        bound: ruleVisible && (forType < 0 || root.type === forType)
-        enabled: revision < 0 ? false : bound && session.isEnabled(fieldId)
+        bound: rules.applies && (forType < 0 || root.type === forType)
+        enabled: bound && rules.enabled
     }
 
     /** A radio button of a choice of a type's settings, greyed with its default; an add-on's tagged */
     component OptionRadio: Ez.RadioButton {
-        id: optionRadio
         required property string fieldId
         readonly property var field: root.session.schema.field(fieldId)
         readonly property var item: (field.items ?? []).find(one => one.value === value) ?? null
-        readonly property string origin: item ? item.origin ?? "" : ""
+        origin: item?.origin ?? ""
+        originWarning: checked && bound && !Ez.Origins.available(origin)
         readonly property bool bound: root.revision < 0 ? false : root.session.isVisible(fieldId)
         objectName: (root.names[fieldId] ?? fieldId) + value
-        text: item ? qsTranslate(item.text.context, item.text.text) : ""
+        text: Ez.SchemaTools.tr(item?.text)
         enabled: bound && root.session.isEnabled(fieldId) && Ez.Origins.available(origin)
         // not offered (Editor Settings) unless it is the command's
         visible: Ez.Origins.shown(origin) || checked
         jsonData: root.session
         key: bound ? field.path : "/defaults/" + fieldId
-        rightPadding: horizontalPadding + (optionTag.width > 0 ? optionTag.width + Ez.Metrics.columnSpacing : 0)
-        Ez.OriginTag {
-            id: optionTag
-            objectName: optionRadio.objectName + "Tag"
-            origin: optionRadio.origin
-            warning: optionRadio.checked && optionRadio.bound && !Ez.Origins.available(origin)
-            x: optionRadio.leftPadding + optionRadio.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Ez.OriginTip {
-            origin: optionRadio.origin
-        }
     }
 
     /** The words between the settings of a type ("is"), greyed with them */
@@ -483,7 +455,6 @@ ColumnLayout {
                                 required property string modelData
                                 fieldId: modelData
                                 visible: root.shownOf(modelData, 5, false)
-                                Layout.fillWidth: wide
                             }
                         }
                     }

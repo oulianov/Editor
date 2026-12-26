@@ -17,6 +17,7 @@
 
 #include "command_origin.h"
 #include "common/editor_settings.h"
+#include "model/command_registry.h"
 #include "model/game_setup.h"
 #include <string_view>
 
@@ -57,29 +58,27 @@ QString CommandOrigin::ofFlags(CommandSchema::Flags flags) {
 }
 
 QString CommandOrigin::ofCode(Code code) {
-	switch (code) {
-		// RPG Maker 2003's commands (its battles, its classes): EasyRPG
-		// Player runs them in a 2000 game with RPG2k3Commands
-		case Code::CallCommonEvent:
-		case Code::ForceFlee:
-		case Code::EnableCombo:
-		case Code::ChangeClass:
-		case Code::ChangeBattleCommands:
-			return QStringLiteral("rpg2003");
-		// those of its versions 1.10 and later, without settings
-		// (Player::IsRPG2k3ECommands)
-		case Code::OpenLoadMenu:
-		case Code::ExitGame:
-		case Code::ToggleAtbMode:
-		case Code::ToggleFullscreen:
-		case Code::OpenVideoOptions:
-			return QStringLiteral("rpg2003e");
-		default:
-			break;
+	using CommandRegistry::Origin;
+	// (A schema of a command of RPG Maker marked Maniac has settings only with
+	// the Maniac Patch: Loop, Erase Event... RPG Maker's commands, the
+	// settings the patch's)
+	if (const auto* row = CommandRegistry::find(code)) {
+		switch (row->origin) {
+			// EasyRPG Player runs them in a 2000 game with RPG2k3Commands
+			case Origin::Rpg2003:
+				return QStringLiteral("rpg2003");
+			// without settings (Player::IsRPG2k3ECommands)
+			case Origin::Rpg2003E:
+				return QStringLiteral("rpg2003e");
+			case Origin::Maniac:
+				return QStringLiteral("maniac");
+			case Origin::EasyRpg:
+				return QStringLiteral("easyrpg");
+			case Origin::Rpg2000:
+				return QString();
+		}
 	}
-	// the commands of the extensions, by their codes. (A schema of a command
-	// of RPG Maker marked Maniac has settings only with the Maniac Patch:
-	// Loop, Erase Event... RPG Maker's commands, the settings the patch's)
+	// a command the Editor does not know: the codes of the extensions
 	const int number = static_cast<int>(code);
 	if (number >= 3000 && number < 4000)
 		return QStringLiteral("maniac");
@@ -175,12 +174,4 @@ bool CommandOrigin::runs(const QString& origin, const lcf::rpg::EventCommand& co
 	// DynRPG runs EasyRPG Player's plugin too, from the first line of a comment
 	return origin == QLatin1String("easyrpg") && static_cast<Code>(command.code) == Code::Comment
 		&& callsEasyRpg(command) && available(QStringLiteral("dynrpg"));
-}
-
-QStringList CommandOrigin::notRun(const lcf::rpg::EventCommand& command) {
-	QStringList origins;
-	for (const QString& origin : uses(command))
-		if (!runs(origin, command))
-			origins.append(origin);
-	return origins;
 }

@@ -20,7 +20,6 @@
 #include <QHash>
 #include <QImage>
 #include <QList>
-#include <QMap>
 #include <QMetaObject>
 #include <QPoint>
 #include <QPointer>
@@ -97,13 +96,6 @@ public:
 	/** Read the charsets and the chipset again (the database or a file changed) */
 	Q_INVOKABLE void reload();
 
-	/** The events drawn and their cells, by id */
-	QMap<int, QPoint> eventCells() const;
-	/** The start positions drawn on this map and their cells, by kind */
-	QMap<int, QPoint> markerCells() const;
-	/** The events with nodes (tests) */
-	int builtEventCount() const;
-
 signals:
 	void documentChanged();
 	void zoomChanged();
@@ -121,7 +113,6 @@ private:
 	// an event as drawn: its cell and its graphic
 	struct Event
 	{
-		int id = 0;
 		QPoint cell;
 		// a frame of a charset: its picture, the part drawn
 		std::shared_ptr<const QImage> charset;
@@ -164,8 +155,6 @@ private:
 	std::vector<Event> m_events;
 	std::vector<Marker> m_markers;
 	bool m_changed = true;
-	// Set by updatePaintNode
-	int m_builtEvents = 0;
 
 	QList<QMetaObject::Connection> m_viewportConnections;
 };

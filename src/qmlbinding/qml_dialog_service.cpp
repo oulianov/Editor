@@ -50,7 +50,7 @@ QString QmlDialogService::ask(const QString& kind, const QString& title, const Q
 		{QStringLiteral("standardButtons"), standard},
 		{QStringLiteral("extraButtons"), extra},
 	}, [&answer](QQuickWindow* window) {
-		answer = window->property("answer").toString();
+		answer = QmlHost::result(window, "answer").toString();
 	});
 	return answer;
 }

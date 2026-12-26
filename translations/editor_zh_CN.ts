@@ -73,11 +73,6 @@
     </message>
     <message>
         <location line="+8"/>
-        <source>Helmet</source>
-        <translation>头盔</translation>
-    </message>
-    <message>
-        <location line="+8"/>
         <source>Other:</source>
         <translation>其他：</translation>
     </message>
@@ -308,6 +303,10 @@
     <message>
         <source>The chance to inflict each condition checked below</source>
         <translation>附加下方所勾选各状态的概率</translation>
+    </message>
+    <message>
+        <source>Helmet:</source>
+        <translation>头盔：</translation>
     </message>
 </context>
 <context>
@@ -19897,6 +19896,14 @@ Put it next to the Editor or in the PATH, or locate its program.</source>
     <message>
         <source>Reset</source>
         <translation>重置</translation>
+    </message>
+    <message>
+        <source>String variables</source>
+        <translation>字符串变量</translation>
+    </message>
+    <message>
+        <source>String variable</source>
+        <translation>字符串变量</translation>
     </message>
 </context>
 <context>

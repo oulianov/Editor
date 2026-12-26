@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**
@@ -80,19 +79,16 @@ Item {
         anchors.fill: parent
         spacing: 0
 
-        Controls.TabBar {
+        Ez.TabBar {
             id: tabs
             objectName: "tabVocabulary"
             Layout.fillWidth: true
-            font: Ez.Metrics.font
 
             Repeater {
                 model: table.pages
-                Controls.TabButton {
+                Ez.TabButton {
                     required property var modelData
                     text: qsTranslate("VocabularyWidget", modelData.title)
-                    width: implicitWidth
-                    font: Ez.Metrics.font
                 }
             }
         }
@@ -201,7 +197,6 @@ Item {
                     Ez.Label {
                         text: root.labelText(cell.row)
                         visible: text !== "" || group.beside
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         Layout.fillWidth: !group.beside
                         Layout.preferredWidth: group.beside ? group.labelWidth : -1
@@ -271,7 +266,6 @@ Item {
                                             id: hintPart
                                             Ez.Label {
                                                 text: qsTranslate("VocabularyWidget", part.modelData.hint)
-                                                font: Ez.Metrics.font
                                                 wrapMode: Text.Wrap
                                             }
                                         }

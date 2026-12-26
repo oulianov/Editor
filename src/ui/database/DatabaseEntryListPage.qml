@@ -309,7 +309,6 @@ Controls.SplitView {
                             anchors.verticalCenter: parent.verticalCenter
                             text: line.text
                             elide: Text.ElideRight
-                            font: Ez.Metrics.font
                             color: line.current && (view.activeFocus || menu.opened) ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                         }
                         MouseArea {
@@ -354,14 +353,11 @@ Controls.SplitView {
             onActivated: root.step(1)
         }
 
-        // the icons drawn for the colors of the menus
-        readonly property string iconFolder: Kirigami.Theme.backgroundColor.hslLightness < 0.5 ? "qrc:/dark/" : "qrc:/bright/"
-
         Controls.Action {
             id: copyAction
             objectName: "actionDataCopy"
             text: qsTranslate("EditActions", "Copy")
-            icon.source: pane.iconFolder + "edit-copy"
+            icon.source: menu.iconFolder + "edit-copy"
             onTriggered: {
                 if (root.currentRow >= 0) {
                     root.jsonData.copy(root.currentRow, 1)
@@ -372,7 +368,7 @@ Controls.SplitView {
             id: pasteAction
             objectName: "actionDataPaste"
             text: qsTranslate("EditActions", "Paste")
-            icon.source: pane.iconFolder + "edit-paste"
+            icon.source: menu.iconFolder + "edit-paste"
             enabled: !menu.opened || menu.clipboard > 0
             onTriggered: {
                 // over the entries from the one shown on, keeping their IDs
@@ -385,7 +381,7 @@ Controls.SplitView {
             id: clearAction
             objectName: "actionDataClear"
             text: qsTranslate("EditActions", "Clear")
-            icon.source: pane.iconFolder + "edit-clear"
+            icon.source: menu.iconFolder + "edit-clear"
             enabled: !menu.opened || menu.clearable
             onTriggered: {
                 if (root.currentRow >= 0 && root.jsonData.canClear(root.currentRow)) {
@@ -397,7 +393,7 @@ Controls.SplitView {
             id: cutAction
             objectName: "actionDataCut"
             text: qsTranslate("EditActions", "Cut")
-            icon.source: pane.iconFolder + "edit-cut"
+            icon.source: menu.iconFolder + "edit-cut"
             enabled: !menu.opened || menu.clearable
             onTriggered: {
                 if (root.currentRow >= 0 && root.jsonData.canClear(root.currentRow)) {
@@ -426,8 +422,6 @@ Controls.SplitView {
 
             property int clipboard: 0
             property bool clearable: false
-
-            font: Ez.Metrics.font
 
             Controls.MenuItem {
                 action: copyAction

@@ -53,7 +53,8 @@ class QWindow;
  * slider, inline, inverted, hidden, extension, rpg2003, maniac, equipment,
  * off, folder, link, limit, list (the database list of an ID: "switches"...),
  * none (the items before the list's entries: {text, value}, or null),
- * origin}. The origin of a field or an item is the add-on it comes from
+ * origin, wide (its control takes the width of its row: the lists, the
+ * texts)}. The origin of a field or an item is the add-on it comes from
  * (CommandOrigin::ofFlags: "maniac", "rpg2003"...; "" for none): the
  * editors grey it while the game does not run it, and tag it (Ez.Origins).
  *
@@ -299,6 +300,8 @@ public:
 	Q_INVOKABLE bool originShown(const QString& fieldId) const;
 	/** The rules of a field showing it, except the ones on another field */
 	Q_INVOKABLE bool holdsExcept(const QString& fieldId, const QString& otherId) const;
+	/** The field shown in place of a field with a mode (replaces): the one whose rules hold, "" for none */
+	Q_INVOKABLE QString replacementOf(const QString& fieldId) const;
 	/** The engine has what the field needs (RPG Maker 2003, its commands, the Maniac Patch) */
 	Q_INVOKABLE bool engineHas(const QString& fieldId) const;
 	/** The engine has what the command needs */

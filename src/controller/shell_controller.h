@@ -22,7 +22,6 @@
 #include <QObject>
 #include <QRect>
 #include <QString>
-#include <functional>
 #include "model/editor_state.h"
 
 class ActionCatalog;
@@ -69,9 +68,6 @@ public:
 	int selectedMap() const;
 	/** Set by the view of the tree (QML: its current row) */
 	void setSelectedMap(int id);
-	/** The view of the tree tells its selection when asked instead (a view
-	 *  that keeps its own) */
-	void setSelectionSource(std::function<int()> source);
 
 	/*
 	 * The project
@@ -251,7 +247,6 @@ private:
 	ActionCatalog* m_actions;
 	ShellDialogs* m_dialogs = nullptr;
 	int m_selectedMap = -1;
-	std::function<int()> m_selectionSource;
 	double m_zoomRatio = 0;
 	/** The language seen last: a change switches it */
 	QString m_language;

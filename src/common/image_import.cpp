@@ -83,49 +83,6 @@ void ImageImport::swapIndexes(QImage& image, int a, int b)
 	}
 }
 
-QImage ImageImport::loadImage(const QString& path)
-{
-	QFile file(path);
-	if (!file.open(QFile::ReadOnly)) {
-		return QImage();
-	}
-	const QByteArray data = file.readAll();
-	if (!data.startsWith("XYZ1")) {
-		QImage image = QImage::fromData(data);
-		if (image.format() == QImage::Format_Mono || image.format() == QImage::Format_MonoLSB) {
-			image = image.convertToFormat(QImage::Format_Indexed8);
-		}
-		return image;
-	}
-
-	// XYZ: "XYZ1", width and height (16 bits, little endian), then zlib
-	// compressed 256 RGB palette entries and one byte per pixel
-	if (data.size() <= 8) {
-		return QImage();
-	}
-	const int w = qFromLittleEndian<quint16>(data.constData() + 4);
-	const int h = qFromLittleEndian<quint16>(data.constData() + 6);
-	if (w == 0 || h == 0) {
-		return QImage();
-	}
-	uLongf size = 768 + static_cast<uLongf>(w) * h;
-	std::vector<Bytef> raw(size);
-	if (uncompress(raw.data(), &size, reinterpret_cast<const Bytef*>(data.constData() + 8),
-			static_cast<uLong>(data.size() - 8)) != Z_OK || size != raw.size()) {
-		return QImage();
-	}
-	QImage image(w, h, QImage::Format_Indexed8);
-	QVector<QRgb> table(256);
-	for (int i = 0; i < 256; ++i) {
-		table[i] = qRgb(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]);
-	}
-	image.setColorTable(table);
-	for (int y = 0; y < h; ++y) {
-		memcpy(image.scanLine(y), raw.data() + 768 + y * w, w);
-	}
-	return image;
-}
-
 bool ImageImport::saveXyz(const QImage& image, const QString& path)
 {
 	if (image.format() != QImage::Format_Indexed8 || image.width() > 0xffff || image.height() > 0xffff) {
@@ -282,13 +239,6 @@ QImage ImageImport::withTransparentIndex0(const QImage& image)
 	if (image.format() != QImage::Format_Indexed8) {
 		return image;
 	}
-	QImage shown = image.convertToFormat(QImage::Format_ARGB32);
-	for (int y = 0; y < image.height(); ++y) {
-		const uchar* src = image.constScanLine(y);
-		auto* dst = reinterpret_cast<QRgb*>(shown.scanLine(y));
-		for (int x = 0; x < image.width(); ++x) {
-			dst[x] = src[x] == 0 ? 0 : (dst[x] | 0xff000000u);
-		}
-	}
-	return shown;
+	// premultiplied: no color left in the transparent pixels
+	return ImageLoader::transparentIndex0(opaquePalette(image)).convertToFormat(QImage::Format_ARGB32_Premultiplied);
 }

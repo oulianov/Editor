@@ -86,7 +86,6 @@ Ez.Section {
         Ez.Label {
             objectName: "labelRow"
             text: qsTranslate("ClassWidget", "Row")
-            font: Ez.Metrics.font
             leftPadding: Ez.Metrics.columnSpacing
         }
     }

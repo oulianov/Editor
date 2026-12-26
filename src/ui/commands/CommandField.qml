@@ -19,11 +19,13 @@ SchemaField {
     required property string fieldId
     /** Hidden when its rules fail, else greyed */
     property bool hides: false
-    readonly property int revision: session.revision
-    readonly property bool ruleVisible: revision < 0 ? false : session.isVisible(fieldId)
+    readonly property FieldRules rules: FieldRules {
+        session: root.session
+        fieldId: root.fieldId
+    }
 
     field: session.schema.field(fieldId)
-    bound: ruleVisible
-    visible: (!hides || ruleVisible) && (revision < 0 || session.originShown(fieldId))
-    enabled: revision < 0 ? false : ruleVisible && session.isEnabled(fieldId)
+    bound: rules.applies
+    visible: (!hides || rules.applies) && rules.originShown
+    enabled: rules.enabled
 }

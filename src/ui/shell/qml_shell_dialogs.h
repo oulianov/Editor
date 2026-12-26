@@ -58,6 +58,9 @@ class QmlShellDialogs : public ShellDialogs
 public:
 	/** window: the main window, the QML windows go over it */
 	explicit QmlShellDialogs(std::function<QWindow*()> window);
+	/** What shows a place listed by the Maniac Patch check and the check of
+	 *  add-ons turned off (a click on it), over the window of the list */
+	void setPlaceShower(std::function<void(QWindow* over, const ManiacCompat::Target& place)> show) { m_showPlace = std::move(show); }
 
 	std::optional<NewProject> newProject(const QString& def_dir) override;
 	OpenProject openProject(const QString& def_dir) override;
@@ -80,4 +83,5 @@ public:
 
 private:
 	std::function<QWindow*()> m_window;
+	std::function<void(QWindow* over, const ManiacCompat::Target& place)> m_showPlace;
 };

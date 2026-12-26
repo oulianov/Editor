@@ -92,7 +92,8 @@ std::optional<int> pickEntryIn(QObject* from, ProjectData& project, const Picker
 	auto* session = new DatabaseSession();
 	auto* relay = new PickerRelay(session);
 	const auto cleanup = qScopeGuard([session] { session->deleteLater(); });
-	session->open(&project);
+	// the copy goes into the project below, not with apply()
+	session->open(&project, false);
 	auto write = [&] {
 		if (session->modified()) {
 			// the other windows showing these lists follow
@@ -120,7 +121,7 @@ std::optional<int> pickEntryIn(QObject* from, ProjectData& project, const Picker
 		{QStringLiteral("none"), request.none},
 		{QStringLiteral("customTitle"), request.title},
 	}, [&chosen](QQuickWindow* window) {
-		chosen = window->property("chosenId").toInt();
+		chosen = QmlHost::result(window, "chosenId").toInt();
 	});
 	if (result != 1) {
 		return std::nullopt;

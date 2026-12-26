@@ -74,6 +74,7 @@ Ez.DialogWindow {
     title: customTitle !== "" ? customTitle : qsTr("Select from %1").arg(picker.folder)
     standardButtons: Controls.DialogButtonBox.Ok | Controls.DialogButtonBox.Cancel
                      | Controls.DialogButtonBox.Apply | Controls.DialogButtonBox.Help
+    helpTopic: "resource-picker"
     preferredWidth: 720 + (picker.hasSubfolders ? folders.implicitWidth : 0)
     height: Math.max(minimumHeight, 540)
 
@@ -169,9 +170,6 @@ Ez.DialogWindow {
         target: root.buttonBox
         function onApplied() {
             root.picker.apply()
-        }
-        function onHelpRequested() {
-            Ez.Editor.help("resource-picker", root.contentItem)
         }
     }
 
@@ -298,7 +296,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         objectName: "labelInfo"
                         text: root.picker.info
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
                         Layout.fillWidth: true

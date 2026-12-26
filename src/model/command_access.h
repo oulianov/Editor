@@ -17,23 +17,19 @@
 
 #pragma once
 
-#include <lcf/rpg/database.h>
-#include <lcf/rpg/class.h>
-#include "rpg_base.h"
+#include <cstddef>
+#include <cstdint>
+#include <lcf/rpg/eventcommand.h>
 
-/**
- * A thin wrapper around lcf::rpg::Class
- */
-class ClassModel : public RpgBase
-{
-public:
-	ClassModel(ProjectData& project, lcf::rpg::Class& data);
+/** The parameters of an event command, whatever their count */
+namespace CommandAccess {
+	/** The parameter at index, fallback when the command has less */
+	inline int32_t param(const lcf::rpg::EventCommand& command, std::size_t index, int32_t fallback = 0) {
+		return index < command.parameters.size() ? command.parameters[index] : fallback;
+	}
 
-	lcf::rpg::Class& data();
-
-	QPixmap preview() override;
-
-private:
-	lcf::rpg::Class& m_data;
-};
-
+	/** The 4 bits of slot, from the lowest: a mode of the Maniac Patch */
+	constexpr int nibble(int32_t bits, int slot) {
+		return static_cast<int>((static_cast<uint32_t>(bits) >> (slot * 4)) & 15u);
+	}
+}

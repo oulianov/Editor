@@ -21,12 +21,12 @@
 #include "common/ini_file.h"
 #include "defines.h"
 #include "common/filefinder.h"
-#include "common/scope_guard.h"
 #include "core.h"
 #include "data_merge.h"
 #include "common/logging.h"
 #include <lcf/inireader.h>
 #include <lcf/reader_util.h>
+#include <lcf/ldb/chunks.h>
 #include <lcf/ldb/reader.h>
 #include <lcf/lmu/reader.h>
 #include <lcf/lmt/reader.h>
@@ -71,6 +71,44 @@ lcf::INIReader readIni(const QString& path) {
 	auto in = readFile(path);
 	std::istringstream none;
 	return lcf::INIReader(in ? *in : none);
+}
+
+/** The encoding of a database (RPG_RT.ldb), empty when it is not found.
+ *  liblcf guesses it from the texts of the system and of the terms: only
+ *  their chunks are read, not the whole database */
+std::string encodingOfDatabase(const QString& path) {
+	using lcf::LDB_Reader::ChunkDatabase;
+	auto in = readFile(path);
+	if (!in) {
+		return {};
+	}
+	const std::string_view bytes = in->view();
+	lcf::LcfReader reader(*in);
+	reader.Seek(static_cast<size_t>(std::max(reader.ReadInt(), 0)), lcf::LcfReader::FromCurrent);
+	std::string texts(bytes.substr(0, reader.Tell()));
+	while (!reader.Eof()) {
+		const size_t start = reader.Tell();
+		const int id = reader.ReadInt();
+		if (id == 0) {
+			break;
+		}
+		const int length = reader.ReadInt();
+		const size_t end = reader.Tell() + static_cast<size_t>(std::max(length, 0));
+		if (id == ChunkDatabase::terms || id == ChunkDatabase::system) {
+			texts += bytes.substr(start, end - start);
+		}
+		if (length < 0 || end >= bytes.size()) {
+			break;
+		}
+		reader.Seek(end);
+	}
+	std::istringstream stream(texts);
+	const auto db = lcf::LDB_Reader::Load(stream);
+	if (!db) {
+		return {};
+	}
+	const std::string encoding = lcf::ReaderUtil::DetectEncoding(*db);
+	return lcf::Encoder(encoding).IsOk() ? encoding : std::string();
 }
 
 /** Writes what write makes into path at once: a file written next to it
@@ -276,9 +314,9 @@ bool Project::loadDatabaseAndMapTree() {
 	if (!reloadTreeMap(treemap.get())) {
 		return false;
 	}
-	m_data = { *this, *db, *treemap };
 	m_savedDatabase = *db;
 	m_savedTreeMap = *treemap;
+	m_data = { *this, std::move(*db), std::move(*treemap) };
 	return true;
 }
 
@@ -433,17 +471,7 @@ QString Project::detectEncoding() {
 	}
 
 	if (enc.empty()) {
-		auto i = readFile(findFile(RM_DB));
-		if (i) {
-			auto db = lcf::LDB_Reader::Load(*i);
-			if (db) {
-				std::string dbenc = lcf::ReaderUtil::DetectEncoding(*db);
-				lcf::Encoder encoder(dbenc);
-				if (encoder.IsOk()) {
-					enc = dbenc;
-				}
-			}
-		}
+		enc = encodingOfDatabase(findFile(RM_DB));
 	}
 
 	setEncoding(QString::fromStdString(enc));

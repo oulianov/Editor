@@ -49,7 +49,7 @@ int EventTools::pickUpperTile(int chipsetId, int current, QQuickItem* from)
 	int tile = -1;
 	const int result = QmlHost::exec(QStringLiteral("UpperTileDialog"), Pickers::windowOf(from),
 		{{QStringLiteral("chipsetId"), chipsetId}, {QStringLiteral("tile"), current}},
-		[&tile](QQuickWindow* window) { tile = window->property("tile").toInt(); });
+		[&tile](QQuickWindow* window) { tile = QmlHost::result(window, "tile").toInt(); });
 	return result == 1 ? tile : -1;
 }
 

@@ -130,7 +130,7 @@ ColumnLayout {
                         id: ignoreRadio
                         required property var modelData
                         // the pointer: read with the Maniac Patch only (greyed, tagged without it)
-                        readonly property string origin: modelData.mode === 2 ? "maniac" : ""
+                        origin: modelData.mode === 2 ? "maniac" : ""
                         objectName: "ignoreMode" + modelData.mode
                         text: modelData.text + ":"
                         enabled: Ez.Origins.available(origin)
@@ -140,18 +140,6 @@ ColumnLayout {
                         onToggled: if (checked) root.setIgnoreMode(modelData.mode)
                         Layout.row: modelData.mode
                         Layout.column: 0
-                        rightPadding: horizontalPadding + (ignoreTag.width > 0 ? ignoreTag.width + Ez.Metrics.columnSpacing : 0)
-                        Ez.OriginTag {
-                            id: ignoreTag
-                            objectName: ignoreRadio.objectName + "Tag"
-                            origin: ignoreRadio.origin
-                            warning: ignoreRadio.checked && !Ez.Origins.available(origin)
-                            x: ignoreRadio.leftPadding + ignoreRadio.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Ez.OriginTip {
-                            origin: ignoreRadio.origin
-                        }
                     }
                 }
                 Repeater {
@@ -244,7 +232,7 @@ ColumnLayout {
                         id: frequencyRadio
                         required property var modelData
                         // the pointer: read with the Maniac Patch only (greyed, tagged without it)
-                        readonly property string origin: modelData.value === 2 ? "maniac" : ""
+                        origin: modelData.value === 2 ? "maniac" : ""
                         objectName: "frequencyMode" + modelData.value
                         text: modelData.text + ":"
                         enabled: Ez.Origins.available(origin)
@@ -254,18 +242,6 @@ ColumnLayout {
                         onToggled: if (checked) root.setFrequency(modelData.value, modelData.value === 0 ? 3 : Math.max(1, root.frequency))
                         Layout.row: modelData.value
                         Layout.column: 0
-                        rightPadding: horizontalPadding + (frequencyTag.width > 0 ? frequencyTag.width + Ez.Metrics.columnSpacing : 0)
-                        Ez.OriginTag {
-                            id: frequencyTag
-                            objectName: frequencyRadio.objectName + "Tag"
-                            origin: frequencyRadio.origin
-                            warning: frequencyRadio.checked && !Ez.Origins.available(origin)
-                            x: frequencyRadio.leftPadding + frequencyRadio.contentItem.implicitWidth + Ez.Metrics.columnSpacing
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Ez.OriginTip {
-                            origin: frequencyRadio.origin
-                        }
                     }
                 }
                 Ez.SpinBox {

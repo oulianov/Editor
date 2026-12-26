@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**
@@ -32,8 +31,6 @@ Item {
     readonly property Ez.JsonView jsonData: session.database
     readonly property alias database: root.jsonData
     property alias currentIndex: tabs.currentIndex
-    /** The width the tabs of all the pages need side by side (the window's first width) */
-    readonly property int tabsWidth: Math.ceil(tabs.implicitWidth)
     /** The topic of the guide for the page shown */
     readonly property string topic: list !== "" ? (singleTopics[list] ?? "database")
                                                 : (pages[tabs.currentIndex] ? pages[tabs.currentIndex].topic : "database")
@@ -263,19 +260,16 @@ Item {
         spacing: 0
         visible: root.list === ""
 
-        Controls.TabBar {
+        Ez.TabBar {
             id: tabs
             objectName: "tabOld_Pages"
             Layout.fillWidth: true
-            font: Ez.Metrics.font
 
             Repeater {
                 model: root.pages
-                Controls.TabButton {
+                Ez.TabButton {
                     required property var modelData
                     text: modelData.name
-                    width: implicitWidth
-                    font: Ez.Metrics.font
                 }
             }
         }

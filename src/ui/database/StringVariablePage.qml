@@ -21,7 +21,6 @@ DatabaseEntryPage {
 
         Ez.Label {
             text: qsTr("Name:")
-            font: Ez.Metrics.font
         }
         Ez.TextField {
             objectName: "lineName"

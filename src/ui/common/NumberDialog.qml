@@ -26,7 +26,6 @@ Ez.Dialog {
 
     anchors.centerIn: Controls.Overlay.overlay
     standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-    font: Ez.Metrics.font
     padding: Ez.Metrics.dialogMargin
 
     onOpened: {

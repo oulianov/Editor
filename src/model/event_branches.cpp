@@ -17,6 +17,8 @@
 
 #include "event_branches.h"
 #include "controller/dialog_service.h"
+#include "model/command_access.h"
+#include "model/command_registry.h"
 #include "model/event_command_defaults.h"
 #include <QCoreApplication>
 #include <algorithm>
@@ -120,11 +122,12 @@ bool EventBranches::apply(std::vector<Command>& list, int index, const Command& 
 }
 
 std::vector<EventBranches::Code> EventBranches::handlers(const Command& cmd) {
+	using CommandAccess::param;
 	using Cmd = Code;
 	switch (static_cast<Cmd>(cmd.code)) {
 		case Cmd::EnemyEncounter: {
-			const bool escape = cmd.parameters.size() > 3 && cmd.parameters[3] == 2;
-			const bool defeat = cmd.parameters.size() > 4 && cmd.parameters[4] == 1;
+			const bool escape = param(cmd, 3) == 2;
+			const bool defeat = param(cmd, 4) == 1;
 			std::vector<Cmd> result;
 			if (escape || defeat) {
 				result.push_back(Cmd::VictoryHandler);
@@ -138,12 +141,12 @@ std::vector<EventBranches::Code> EventBranches::handlers(const Command& cmd) {
 			return result;
 		}
 		case Cmd::OpenShop:
-			if (cmd.parameters.size() > 2 && cmd.parameters[2] != 0) {
+			if (param(cmd, 2) != 0) {
 				return {Cmd::Transaction, Cmd::NoTransaction};
 			}
 			return {};
 		case Cmd::ShowInn:
-			if (cmd.parameters.size() > 2 && cmd.parameters[2] != 0) {
+			if (param(cmd, 2) != 0) {
 				return {Cmd::Stay, Cmd::NoStay};
 			}
 			return {};
@@ -153,14 +156,6 @@ std::vector<EventBranches::Code> EventBranches::handlers(const Command& cmd) {
 }
 
 EventBranches::Code EventBranches::closingOf(Code code) {
-	switch (code) {
-		case Code::EnemyEncounter:
-			return Code::EndBattle;
-		case Code::OpenShop:
-			return Code::EndShop;
-		case Code::ShowInn:
-			return Code::EndInn;
-		default:
-			return Code::END;
-	}
+	const auto* row = CommandRegistry::find(code);
+	return row && row->shape == CommandRegistry::Shape::HandlerBlock ? row->partner : Code::END;
 }

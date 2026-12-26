@@ -151,11 +151,6 @@ public:
 	Q_INVOKABLE QPoint cellAt(const QPointF& pos) const;
 	Q_INVOKABLE QRectF cellRect(const QPoint& cell) const;
 
-	/** The chunks (x, y in chunks) whose nodes were made again since the
-	 *  last call, and how many chunks have nodes; for the tests */
-	QList<QPoint> takeRebuiltChunks();
-	int builtChunkCount() const;
-
 signals:
 	void documentChanged();
 	void layersChanged();
@@ -223,8 +218,6 @@ private:
 	// Set by updatePaintNode: what the nodes show
 	bool m_showsWater = false;
 	bool m_showsAnimated = false;
-	QList<QPoint> m_rebuilt;
-	int m_builtChunks = 0;
 
 	QList<QMetaObject::Connection> m_viewportConnections;
 };

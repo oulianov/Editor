@@ -449,7 +449,6 @@ DatabaseEntryPage {
                         id: actionMenu
                         readonly property bool onAction: !!root.actions && actionTable.currentIndex >= 0
                                                          && actionTable.currentIndex < root.actions.count
-                        font: Ez.Metrics.font
                         Controls.MenuItem {
                             objectName: "actionEdit"
                             text: qsTranslate("EditActions", "Edit...")
@@ -457,31 +456,27 @@ DatabaseEntryPage {
                             onTriggered: root.editAction(actionTable.currentIndex < 0 ? root.actions.count : actionTable.currentIndex)
                         }
                         Controls.MenuSeparator {}
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionCut"
-                            text: qsTranslate("EditActions", "Cut")
-                            icon.source: actionMenu.iconFolder + "edit-cut"
+                            kind: "cut"
                             enabled: actionMenu.onAction
                             onTriggered: root.copyAction(true)
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionCopy"
-                            text: qsTranslate("EditActions", "Copy")
-                            icon.source: actionMenu.iconFolder + "edit-copy"
+                            kind: "copy"
                             enabled: actionMenu.onAction
                             onTriggered: root.copyAction(false)
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionPaste"
-                            text: qsTranslate("EditActions", "Paste")
-                            icon.source: actionMenu.iconFolder + "edit-paste"
+                            kind: "paste"
                             enabled: !!root.clipboard
                             onTriggered: root.pasteAction()
                         }
-                        Controls.MenuItem {
+                        Ez.EditMenuItem {
                             objectName: "actionDelete"
-                            text: qsTranslate("EditActions", "Delete")
-                            icon.source: actionMenu.iconFolder + "edit-delete"
+                            kind: "delete"
                             enabled: actionMenu.onAction
                             onTriggered: root.deleteAction()
                         }

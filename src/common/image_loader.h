@@ -17,9 +17,19 @@
 
 #pragma once
 
+#include <QImage>
 #include <QPixmap>
 #include <QString>
 
 namespace ImageLoader {
+	/** A PNG, BMP or XYZ file; palette images (and XYZ) as Format_Indexed8.
+	 *  Null when there is no file or it cannot be read. */
+	QImage loadImage(const QString& path);
+
+	/** As the Player draws it: palette index 0 transparent. An image without
+	 *  a palette stays as it is. */
+	QImage transparentIndex0(QImage image);
+
+	/** The picture of a PNG, BMP or XYZ file, opaque palette index 0 included */
 	QPixmap Load(const QString& path);
 }

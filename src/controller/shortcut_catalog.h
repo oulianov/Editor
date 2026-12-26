@@ -46,8 +46,5 @@ QKeySequence::StandardKey standardKey(const QString& action);
 Context context(const QString& action);
 /** The actions that have keys */
 QStringList actions();
-/** Both actions have a key in common because they are never enabled
- *  together: Delete Map on a map, Delete Area on an area */
-bool sharesKeys(const QString& action, const QString& other);
 
 }

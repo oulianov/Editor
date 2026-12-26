@@ -76,9 +76,6 @@ public:
 	/** Read the picture again (its file or the map's panorama changed) */
 	Q_INVOKABLE void reload();
 
-	/** The copies of the picture with nodes (tests) */
-	int builtCopyCount() const;
-
 signals:
 	void documentChanged();
 	void zoomChanged();
@@ -111,7 +108,6 @@ private:
 	qint64 m_darkKey = 0;
 	// read by updatePaintNode: what to draw changed
 	bool m_changed = true;
-	int m_builtCopies = 0;
 	QList<QMetaObject::Connection> m_viewportConnections;
 	// the autoscroll of each axis, as Game_Map::Parallax::Update: 32nds
 	// of a pixel a frame, positive leftwards and upwards (0: none)

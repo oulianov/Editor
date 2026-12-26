@@ -186,20 +186,15 @@ DatabaseEntryPage {
             }
         }
 
-        Controls.TabBar {
+        Ez.TabBar {
             id: tabs
             objectName: "tabBattlerAnimation"
-            font: Ez.Metrics.font
             Layout.fillWidth: true
-            Controls.TabButton {
+            Ez.TabButton {
                 text: qsTr("Poses")
-                width: implicitWidth
-                font: Ez.Metrics.font
             }
-            Controls.TabButton {
+            Ez.TabButton {
                 text: qsTr("Weapons")
-                width: implicitWidth
-                font: Ez.Metrics.font
             }
         }
 

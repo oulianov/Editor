@@ -180,26 +180,21 @@ Ez.DialogWindow {
         window: root
     }
 
-    Controls.TabBar {
+    Ez.TabBar {
         id: tabs
         objectName: "tabs"
-        font: Ez.Metrics.font
         Layout.fillWidth: true
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("General")
-            width: implicitWidth
         }
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("Engine")
-            width: implicitWidth
         }
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("EasyRPG Player")
-            width: implicitWidth
         }
-        Controls.TabButton {
+        Ez.TabButton {
             text: qsTr("On This Computer")
-            width: implicitWidth
         }
     }
 
@@ -245,7 +240,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         visible: !root.settings.encodingEditable
                         text: "UTF-8"
-                        font: Ez.Metrics.font
                     }
                     Ez.ComboBox {
                         id: encoding
@@ -300,13 +294,11 @@ Ez.DialogWindow {
                                 spacing: Ez.Metrics.columnSpacing / 2
                                 Ez.Label {
                                     text: runtime.modelData.available ? "✓" : "✗"
-                                    font: Ez.Metrics.font
                                     color: runtime.modelData.available ? Kirigami.Theme.positiveTextColor : Ez.Metrics.mutedTextColor
                                 }
                                 Ez.Label {
                                     objectName: ({ rpgrt: "runsWithRpgRt", maniac: "runsWithManiac", easyrpg: "runsWithPlayer" })[runtime.modelData.key]
                                     text: runtime.modelData.name
-                                    font: Ez.Metrics.font
                                     enabled: runtime.modelData.available
                                 }
                                 HoverHandler {
@@ -332,7 +324,6 @@ Ez.DialogWindow {
                         Ez.Label {
                             objectName: "labelEngine"
                             text: root.settings.engineName
-                            font: Ez.Metrics.font
                             Layout.fillWidth: true
                         }
                         Ez.Button {
@@ -354,7 +345,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         objectName: "labelRuntime"
                         text: { root.iniRevision; return root.settings.runtime }
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
@@ -415,7 +405,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         objectName: "labelExeFonts"
                         text: { root.iniRevision; return root.settings.exeFonts }
-                        font: Ez.Metrics.font
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
@@ -593,7 +582,6 @@ Ez.DialogWindow {
 
                         Ez.Label {
                             text: qsTr("Point at a patch to see what it changes.")
-                            font: Ez.Metrics.font
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -603,7 +591,6 @@ Ez.DialogWindow {
                                 required property var modelData
                                 text: modelData.explanation
                                 textFormat: Text.RichText
-                                font: Ez.Metrics.font
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -667,7 +654,6 @@ Ez.DialogWindow {
                     }
                     Ez.Label {
                         text: "×"
-                        font: Ez.Metrics.font
                         enabled: screenPreset.sized
                     }
                     Ez.SpinBox {
@@ -717,7 +703,6 @@ Ez.DialogWindow {
                             Ez.Label {
                                 objectName: "labelPlayerFont" + (fontRow.index + 1)
                                 text: { root.fontRevision; return root.settings.playerFontText(fontRow.index) }
-                                font: Ez.Metrics.font
                                 elide: Text.ElideMiddle
                                 Layout.fillWidth: true
                                 HoverHandler {
@@ -756,7 +741,6 @@ Ez.DialogWindow {
                 Ez.Label {
                     objectName: "labelSoundfont"
                     text: root.soundfont.summary
-                    font: Ez.Metrics.font
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
@@ -853,7 +837,6 @@ Ez.DialogWindow {
 
                     Ez.Label {
                         text: qsTr("Copying the soundfont...")
-                        font: Ez.Metrics.font
                     }
                     Ez.ProgressBar {
                         objectName: "progressSoundfont"
@@ -887,9 +870,18 @@ Ez.DialogWindow {
                         textRole: "name"
                         valueRole: "value"
                         model: root.settings.rtpChoices()
-                        // as wide as the window, its paths elided
+                        // as wide as the window, whatever its paths: a long
+                        // one is elided in its middle
+                        implicitWidth: Ez.Metrics.comboWidth
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 1
+                        contentItem: Ez.Label {
+                            text: rtpFolder.displayText
+                            elide: Text.ElideMiddle
+                            verticalAlignment: Text.AlignVCenter
+                            topPadding: Ez.Metrics.fieldPadding
+                            bottomPadding: Ez.Metrics.fieldPadding
+                            leftPadding: Kirigami.Units.mediumSpacing
+                        }
                         Controls.ToolTip.visible: hovered && !popup.visible
                         Controls.ToolTip.text: qsTr("The files the game lacks are looked for in this folder first, then in "
                             + "the other RTP folders of the Editor Settings, from top to bottom. Engine's default: the "

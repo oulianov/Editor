@@ -548,16 +548,6 @@ void ProjectSettings::setPatchOn(const QString& key, bool on)
 	}
 }
 
-QString ProjectSettings::patchExplanation(const QString& key) const
-{
-	for (const auto& patch : GamePatches::list()) {
-		if (key == QLatin1String(patch.key)) {
-			return GamePatches::explain(patch);
-		}
-	}
-	return {};
-}
-
 QString ProjectSettings::patchText(const QString& key) const
 {
 	for (const auto& patch : GamePatches::list()) {

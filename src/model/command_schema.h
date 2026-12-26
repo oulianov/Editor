@@ -333,10 +333,21 @@ namespace CommandSchema {
 	 *  Maniac Patch's loops, which EasyRPG Player reads there too) */
 	void syncBlock(std::vector<lcf::rpg::EventCommand>& commands, int index);
 
-	/** All the conditions hold for the values of the command */
-	bool holds(const Schema& schema, const std::vector<Condition>& conditions, const lcf::rpg::EventCommand& command);
+	/** All the conditions hold for the values of the command. maniac false:
+	 *  a mode of the Maniac Patch reads 0, RPG Maker's value */
+	bool holds(const Schema& schema, const std::vector<Condition>& conditions, const lcf::rpg::EventCommand& command,
+		bool maniac = true);
 	bool isVisible(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command);
 	bool isEnabled(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command);
+
+	/** The fields that take the place of a field when their rules show them (Field::replaces) */
+	std::vector<const Field*> replacementsOf(const Schema& schema, const Field& field);
+	/** One of them has its place: its value is given in another mode */
+	bool isReplaced(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command, bool maniac = true);
+	/** The command uses the value of the field: its rules show and enable it
+	 *  (Flag::Hidden or not), no other field has its place. maniac false: the
+	 *  fields of the Maniac Patch are not in effect */
+	bool isInEffect(const Schema& schema, const Field& field, const lcf::rpg::EventCommand& command, bool maniac = true);
 }
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(CommandSchema::Flags)

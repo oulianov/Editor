@@ -21,21 +21,9 @@ FocusScope {
 
     required property Ez.Shell shell
     readonly property Ez.MapTabsController tabs: shell ? shell.tabs : null
-    readonly property alias tabBar: bar
     /** The view of the map shown, null for none */
     readonly property Ez.MapCanvas currentCanvas: canvases.count > 0 && tabs && tabs.currentIndex >= 0
         ? canvases.itemAt(tabs.currentIndex) as Ez.MapCanvas : null
-
-    /** The view of an open map, null for none */
-    function canvasOf(id) {
-        for (let i = 0; i < canvases.count; i++) {
-            const canvas = canvases.itemAt(i) as MapView
-            if (canvas && canvas.mapId === id) {
-                return canvas
-            }
-        }
-        return null
-    }
 
     /** The view of an open map (its tab's: the same index) */
     component MapView: Ez.MapCanvas {
@@ -138,7 +126,7 @@ FocusScope {
         }
     }
 
-    Controls.TabBar {
+    Ez.TabBar {
         id: bar
 
         // the tabs as text, for the scripts, the temporary ones marked
@@ -186,7 +174,6 @@ FocusScope {
         property int mapId: 0
 
         objectName: "menuMapTab"
-        font: Ez.Metrics.font
 
         Controls.MenuItem {
             objectName: "actionCloseOtherTabs"

@@ -268,7 +268,8 @@ OK with an add-on turned off that the game uses (`patchManiac off`,
 `patchPowerMode2003`) first opens `TurnedOffDialog` over Project Settings,
 before anything is written: `labelQuestion`, the uses by add-on in
 `listFindings` (`Found`, `Times`), the one selected in `labelFinding` and
-its places in `listPlaces`; `click Keep It Off` (`Keep Them Off` for
+its places in `listPlaces` (a click on one, or Return, opens its event over
+the window: `click-item listPlaces line 11`); `click Keep It Off` (`Keep Them Off` for
 several) writes the settings, `click Go Back` returns to Project Settings
 as it was. The log lists the uses (`add-ons turned off:`).
 

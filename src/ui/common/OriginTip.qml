@@ -19,6 +19,7 @@ import org.easyrpg.editor as Ez
  *         Ez.OriginTip { origin: "maniac" }
  *     }
  *
+ * (with its tag too: the origin of the control, Ez.OriginMark.)
  * Several origins (an option of two): the first the game does not run.
  */
 Item {

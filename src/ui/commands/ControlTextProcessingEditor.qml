@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
 import org.easyrpg.editor as Ez
 
 /**
@@ -56,21 +55,18 @@ ColumnLayout {
         Layout.fillHeight: false
     }
 
-    Controls.TabBar {
+    Ez.TabBar {
         id: tabs
         objectName: "textProcessingTabs"
         Layout.fillWidth: true
-        font: Ez.Metrics.font
         // the first call chosen
         Component.onCompleted: currentIndex = Math.max(0, ["onMarker", "onOpen", "onClose", "onCharacter"]
                                                           .findIndex(id => root.session.read(id) !== 0))
         Repeater {
             model: root.calls
-            Controls.TabButton {
+            Ez.TabButton {
                 required property var modelData
                 text: modelData.title
-                width: implicitWidth
-                font: Ez.Metrics.font
             }
         }
     }

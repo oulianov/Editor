@@ -32,7 +32,6 @@ Column {
         objectName: "pickHint"
         text: qsTr("Click to choose a picture")
         color: Ez.Metrics.mutedTextColor
-        font: Ez.Metrics.font
         width: Math.min(implicitWidth, root.availableWidth - 8)
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter

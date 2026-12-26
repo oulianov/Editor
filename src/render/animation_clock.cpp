@@ -58,7 +58,7 @@ void AnimationClock::setRunning(bool running)
 		m_timer.start();
 	} else {
 		m_timer.stop();
-		// the first frame, as Core shows when the option is turned off
+		// the first frame, shown when the option is turned off
 		setTick(0);
 	}
 	emit runningChanged(running);

@@ -43,7 +43,7 @@ std::shared_ptr<const QImage> PictureCache::load(const QString& path)
 	Entry& entry = entries[info.absoluteFilePath()];
 	if (auto picture = entry.picture.lock(); picture && entry.modified == info.lastModified() && entry.size == info.size())
 		return picture;
-	const QImage image = ImageLoader::Load(path).toImage();
+	const QImage image = ImageLoader::loadImage(path);
 	if (image.isNull()) {
 		entries.remove(info.absoluteFilePath());
 		return nullptr;

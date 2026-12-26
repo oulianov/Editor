@@ -52,6 +52,8 @@ namespace CommandEditorRegistry {
 		int mapId = 0;
 		/** The events of the map of the event, for the commands naming one */
 		const QMap<int, lcf::rpg::Event*>* events = nullptr;
+		/** The same from the map itself: used when set */
+		const std::vector<lcf::rpg::Event>* mapEvents = nullptr;
 		/** The monsters of the troop of a battle page, -1 for no troop (the
 		 *  editor's extra "troopMembers": RPG Maker 2003 counts them) */
 		int troopMembers = -1;
@@ -65,12 +67,11 @@ namespace CommandEditorRegistry {
 	QString editorOf(Code code);
 	/** The QML type of the hand-written editor of a command, "" for none */
 	QString handWrittenEditorOf(Code code);
-	/** The commands with a hand-written editor */
-	QList<Code> handWritten();
 
 	/**
 	 * Edits commands[index] (the first line of its command) and the lines it
 	 * owns: the next lines of a message or comment, the branches of a block.
+	 * The list must outlive the window: a copy when its owner can go meanwhile.
 	 *
 	 * @return Whether it was changed by OK (false: cancelled, nothing changed)
 	 */

@@ -72,7 +72,6 @@ Ez.DialogWindow {
         Ez.Label {
             objectName: "labelColor"
             text: root.choice ? root.choice.text : ""
-            font: Ez.Metrics.font
             wrapMode: Text.Wrap
             Layout.fillWidth: true
             Layout.preferredWidth: 1

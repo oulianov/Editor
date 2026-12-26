@@ -149,7 +149,6 @@ Ez.DialogWindow {
                     readonly property string number: String(root.form.mapId).padStart(4, "0")
                     text: qsTr("ID %1 · %2").arg(number).arg("Map" + number + ".lmu")
                     color: Ez.Metrics.mutedTextColor
-                    font: Ez.Metrics.font
                 }
             }
             Ez.Section {
@@ -243,7 +242,6 @@ Ez.DialogWindow {
                     Ez.Label {
                         objectName: "labelEncounterRate"
                         text: qsTr("Rate")
-                        font: Ez.Metrics.font
                         Layout.fillWidth: true
                     }
                     Ez.SpinBox {
@@ -410,7 +408,6 @@ Ez.DialogWindow {
                             spacing: Ez.Metrics.columnSpacing
                             Ez.Label {
                                 text: qsTr("Speed")
-                                font: Ez.Metrics.font
                                 enabled: horizontalAutoscroll.checked
                                 Layout.fillWidth: true
                             }
@@ -445,7 +442,6 @@ Ez.DialogWindow {
                             spacing: Ez.Metrics.columnSpacing
                             Ez.Label {
                                 text: qsTr("Speed")
-                                font: Ez.Metrics.font
                                 enabled: verticalAutoscroll.checked
                                 Layout.fillWidth: true
                             }

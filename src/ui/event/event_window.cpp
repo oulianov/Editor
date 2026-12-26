@@ -86,7 +86,7 @@ void EventWindow::exec(QWindow* over, ProjectData& project, EventEditorControlle
 		QSettings settings;
 		settings.setValue(key, shown.toMap());
 		settings.setValue(SIZE_KEY, window->size());
-		const int width = window->property("settingsWidth").toInt();
+		const int width = QmlHost::result(window, "settingsWidth").toInt();
 		if (width > 0) {
 			settings.setValue(SETTINGS_WIDTH_KEY, width);
 		}

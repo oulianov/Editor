@@ -94,37 +94,40 @@ EditorState* MapEditor::state() const
 
 QString MapEditor::mapName() const
 {
-	return m_doc->name();
+	return m_doc ? m_doc->name() : QString();
 }
 
 QSize MapEditor::mapSize() const
 {
-	return m_doc->hasMap() ? m_doc->bounds().size() : QSize();
+	return m_doc && m_doc->hasMap() ? m_doc->bounds().size() : QSize();
 }
 
 int MapEditor::chipsetId() const
 {
-	return m_doc->hasMap() ? m_doc->map().chipset_id : -1;
+	return m_doc && m_doc->hasMap() ? m_doc->map().chipset_id : -1;
 }
 
 QPoint MapEditor::scrollPosition() const
 {
+	if (!m_doc)
+		return QPoint();
 	return QPoint(m_doc->mapInfo().scrollbar_x, m_doc->mapInfo().scrollbar_y);
 }
 
 void MapEditor::setScrollPosition(const QPoint& pixels)
 {
-	m_doc->setScrollPosition(pixels.x(), pixels.y());
+	if (m_doc)
+		m_doc->setScrollPosition(pixels.x(), pixels.y());
 }
 
 bool MapEditor::isFloating() const
 {
-	return m_doc->isFloating();
+	return m_doc && m_doc->isFloating();
 }
 
 QRect MapEditor::floatingRect() const
 {
-	if (!m_doc->isFloating())
+	if (!isFloating())
 		return QRect();
 	const auto& tiles = m_doc->floatingTiles();
 	return QRect(m_doc->floatingPos(), QSize(tiles.width, tiles.height));
@@ -132,7 +135,7 @@ QRect MapEditor::floatingRect() const
 
 QList<int> MapEditor::floatingLower() const
 {
-	if (!m_doc->isFloating())
+	if (!isFloating())
 		return {};
 	const auto& tiles = m_doc->floatingTiles().lower;
 	return QList<int>(tiles.begin(), tiles.end());
@@ -140,7 +143,7 @@ QList<int> MapEditor::floatingLower() const
 
 QList<int> MapEditor::floatingUpper() const
 {
-	if (!m_doc->isFloating())
+	if (!isFloating())
 		return {};
 	const auto& tiles = m_doc->floatingTiles().upper;
 	return QList<int>(tiles.begin(), tiles.end());
@@ -148,12 +151,12 @@ QList<int> MapEditor::floatingUpper() const
 
 bool MapEditor::canUndo() const
 {
-	return m_doc->canUndo();
+	return m_doc && m_doc->canUndo();
 }
 
 bool MapEditor::canRedo() const
 {
-	return m_doc->canRedo();
+	return m_doc && m_doc->canRedo();
 }
 
 QPoint MapEditor::pointerCell() const
@@ -202,6 +205,8 @@ QList<int> MapEditor::selectedStarts() const
 QList<QPoint> MapEditor::itemCells() const
 {
 	QList<QPoint> cells;
+	if (!m_doc)
+		return cells;
 	for (int ev_id : m_selEvents)
 		if (const auto* ev = m_doc->findEvent(ev_id))
 			cells.append(QPoint(ev->x, ev->y) + m_itemsOffset);
