@@ -39,6 +39,7 @@ namespace {
 	constexpr const char* ORIGIN_BADGES_KEY = "origin_badges";
 	constexpr const char* UNAVAILABLE_SHOWN_KEY = "unavailable_add_ons_shown";
 	constexpr const char* DATABASE_PLAYER_OPTIONS_KEY = "database_player_options_shown";
+	constexpr const char* FONT_SIZE_KEY = "font_size";
 	constexpr const char* SEARCH_CACHE_KEY = "search_cache";
 	constexpr const char* CHECK_UPDATES_KEY = "check_for_updates";
 	// the Maniac mode of the Editors before: a game is a Maniac Patch game by its own patches
@@ -170,6 +171,12 @@ QPalette kdePalette(const QString& path, bool dark) {
 }
 
 }
+
+int EditorSettings::fontSize() const { return std::clamp(value(FONT_SIZE_KEY, 0).toInt(), 0, 24); }
+void EditorSettings::setFontSize(int points) { setValue(FONT_SIZE_KEY, points); }
+
+int EditorSettings::interfaceScale() const { return std::clamp(value(INTERFACE_SCALE_KEY, 100).toInt(), 50, 300); }
+void EditorSettings::setInterfaceScale(int percent) { setValue(INTERFACE_SCALE_KEY, percent); }
 
 QString EditorSettings::colorScheme() const { return value(COLOR_SCHEME_KEY, QStringLiteral("system")).toString(); }
 void EditorSettings::setColorScheme(const QString& scheme) {

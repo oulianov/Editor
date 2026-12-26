@@ -43,6 +43,8 @@
 #define RTP_KEY "rtp_path"
 #define RELOAD_EXTERNAL_KEY "reload_external_changes"
 #define LANGUAGE_KEY "language"
+/** The scale of every window, in percent (100 by default): read before the application is made (main) */
+#define INTERFACE_SCALE_KEY "interface_scale"
 #define COLOR_SCHEME_KEY "color_scheme"
 // Settings of the test play
 #define PLAYER_PATH_KEY "player_path"

@@ -21,7 +21,7 @@ import org.easyrpg.editor as Ez
  * Its items show the Editor's icons, the same for an action in every menu
  * (resources/icons): icon.source: menu.iconFolder + "properties". Cut, Copy,
  * Paste, Delete (removed): Ez.EditMenuItem;
- * Clear (emptied): edit-clear; Edit... and Properties: properties; Insert,
+ * Clear (emptied): edit-clear (edit-clear-red: marked destructive); Edit... and Properties: properties; Insert,
  * New: new; Select All: select-all; Undo, Redo: edit-undo, edit-redo.
  */
 Controls.Menu {

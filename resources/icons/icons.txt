@@ -65,6 +65,8 @@ help-contents
 variable
 switch
 edit-clear (Clear: an entry, a frame, an area emptied; Delete removes it)
+edit-clear-red: edit-clear in the red of edit-delete (Clear marked destructive)
+list-add: a plus, drawn for the Editor (New Page, the "+" after the tabs)
 
 The icon themes ezbright and ezdark (QIcon::fromTheme, the QML windows):
 dialog-information, dialog-question, dialog-warning, dialog-error: drawn for the

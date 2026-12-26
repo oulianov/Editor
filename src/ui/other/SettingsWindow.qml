@@ -11,11 +11,13 @@ import org.kde.kirigami as Kirigami
 import org.easyrpg.editor as Ez
 
 /**
- * The options of the Editor (Ez.Editor), written on OK: saved on this
- * computer, for every game, never in a game (what a game's folder holds is
- * in Project Settings). The controls are given the options once, not bound
- * to them: writing one option tells all the bindings to Ez.Editor to read
- * them again, which would undo the choices not written yet.
+ * The options of the Editor (Ez.Editor): saved on this computer, for every
+ * game, never in a game (what a game's folder holds is in Project
+ * Settings). Each is written as it is changed, the windows open following
+ * at once: there is nothing to confirm, only Close. The controls are given
+ * the options when the window opens (load()), not bound to them: writing
+ * one option tells all the bindings to Ez.Editor to read them again, and a
+ * language chosen makes the lists of choices again.
  */
 Ez.DialogWindow {
     id: root
@@ -24,14 +26,18 @@ Ez.DialogWindow {
     title: qsTr("Editor Settings")
     // the table of the RTP folders: a path beside its marks
     preferredWidth: 470
-    // not closed while the Player or the RTP is downloaded for it
-    acceptable: !download.busy && !rtpDownload.busy && soundfontRefusal === ""
+    standardButtons: Controls.DialogButtonBox.Close
+
+    /** The controls are given the options (load()): nothing is written meanwhile */
+    property bool loading: false
+    /** The scales to choose from: with the one of the settings, when it is another */
+    property var scaleChoices: [80, 90, 100, 110, 125, 150, 175, 200]
 
     /** Why the MIDI soundfont typed or chosen is refused, empty when it is none or an SF2 */
     readonly property string soundfontRefusal: Ez.Soundfonts.refusal(soundfontPath.text.trim())
 
     /**
-     * The RTP folders as edited, written on OK: {path, exists, engine,
+     * The RTP folders as edited, written at each change (writeRtp): {path, exists, engine,
      * translation, easyrpg} in their order, and the folder marked for each
      * engine (the one a game chooses is in its Project Settings)
      */
@@ -76,6 +82,7 @@ Ez.DialogWindow {
         }
         rtpTable.currentIndex = known >= 0 ? known : rtpRows.length - 1
         rtpTable.revision++
+        writeRtp()
     }
     /** The mark of a folder taken out goes to the next folder of the same engine */
     function removeRtpFolder(index) {
@@ -93,6 +100,7 @@ Ez.DialogWindow {
         }
         rtpTable.currentIndex = Math.min(index, rtpRows.length - 1)
         rtpTable.revision++
+        writeRtp()
     }
     function moveRtpFolder(index, delta) {
         const to = index + delta
@@ -104,6 +112,28 @@ Ez.DialogWindow {
         rtpRows = rows
         rtpTable.currentIndex = to
         rtpTable.revision++
+        writeRtp()
+    }
+    /** The folders and the one of each engine, as the table shows them */
+    function writeRtp() {
+        if (loading) {
+            return
+        }
+        const folders = rtpRows.map(row => row.path)
+        const rtp2000 = rtpDefault2000
+        const rtp2003 = rtpDefault2003
+        // the folders first: the games' choices of folders taken out go with them
+        Ez.Editor.rtpFolders = folders
+        Ez.Editor.setRtpDefault(2000, rtp2000)
+        Ez.Editor.setRtpDefault(2003, rtp2003)
+    }
+    /** The soundfont typed or chosen, unless it is refused (the note says why) */
+    function writeSoundfont() {
+        const soundfont = soundfontPath.text.trim()
+        if (loading || Ez.Soundfonts.refusal(soundfont) !== "" || soundfont === Ez.Soundfonts.editorDefaultSetting()) {
+            return
+        }
+        Ez.Soundfonts.setEditorDefault(soundfont)
     }
     function rtpTranslationText(code) {
         switch (code) {
@@ -137,9 +167,17 @@ Ez.DialogWindow {
                                   : qsTr("%1: RTP of RPG Maker %2, %3.").arg(row.path).arg(row.engine).arg(translation)
     }
 
-    Component.onCompleted: {
+    /** The options as they are saved, in every control */
+    function load() {
+        loading = true
+        const scale = Ez.Editor.interfaceScale
+        if (scaleChoices.indexOf(scale) < 0) {
+            scaleChoices = scaleChoices.concat([scale]).sort((a, b) => a - b)
+        }
         language.currentIndex = Math.max(0, language.indexOfValue(Ez.Editor.language))
         colorScheme.currentIndex = Math.max(0, colorScheme.indexOfValue(Ez.Editor.colorScheme))
+        fontSize.currentIndex = Math.max(0, fontSize.indexOfValue(Ez.Editor.fontSize))
+        interfaceScale.currentIndex = Math.max(0, interfaceScale.indexOfValue(Ez.Editor.interfaceScale))
         reloadExternal.checked = Ez.Editor.reloadExternalChanges
         searchCache.checked = Ez.Editor.searchCache
         rtpDefault2000 = Ez.Editor.rtpDefault(2000)
@@ -157,51 +195,10 @@ Ez.DialogWindow {
         unavailableShown.checked = Ez.Editor.unavailableShown
         databasePlayerOptions.checked = Ez.Editor.databasePlayerOptions
         checkUpdates.checked = Ez.Editor.checkForUpdates
+        loading = false
     }
 
-    onAccepted: {
-        // all read before the first is written; the language last, the
-        // windows show it at once
-        const rtpFolders = rtpRows.map(row => row.path)
-        const rtp2000 = rtpDefault2000
-        const rtp2003 = rtpDefault2003
-        const reload = reloadExternal.checked
-        const cache = searchCache.checked
-        const player = playerPath.text.trim()
-        const editor = scriptEditor.text.trim()
-        const soundfont = soundfontPath.text.trim()
-        const animate = animateTiles.checked
-        const colors = commandColors.checked
-        const stripes = commandStripes.checked
-        const byTopic = commandOrder.currentValue
-        const badges = originBadges.checked
-        const unavailable = unavailableShown.checked
-        const playerOptions = databasePlayerOptions.checked
-        const updates = checkUpdates.checked
-        const scheme = colorScheme.currentValue
-        const code = language.currentValue
-        Ez.Editor.reloadExternalChanges = reload
-        Ez.Editor.searchCache = cache
-        // the folders first: the games' choices of folders taken out go with them
-        Ez.Editor.rtpFolders = rtpFolders
-        Ez.Editor.setRtpDefault(2000, rtp2000)
-        Ez.Editor.setRtpDefault(2003, rtp2003)
-        Ez.Editor.playerPath = player
-        Ez.Editor.scriptEditor = editor
-        if (soundfont !== Ez.Soundfonts.editorDefaultSetting()) {
-            Ez.Soundfonts.setEditorDefault(soundfont)
-        }
-        Ez.Editor.animateTiles = animate
-        Ez.Editor.commandColors = colors
-        Ez.Editor.commandStripes = stripes
-        Ez.Editor.commandsByTopic = byTopic
-        Ez.Editor.originBadges = badges
-        Ez.Editor.unavailableShown = unavailable
-        Ez.Editor.databasePlayerOptions = playerOptions
-        Ez.Editor.checkForUpdates = updates
-        Ez.Editor.colorScheme = scheme
-        Ez.Editor.language = code
-    }
+    Component.onCompleted: load()
 
     Ez.TabBar {
         id: tabs
@@ -238,8 +235,14 @@ Ez.DialogWindow {
                         valueRole: "code"
                         model: [{ code: "", name: qsTr("System Language") }].concat(Ez.Editor.languages)
                         Layout.fillWidth: true
+                        // every window in the language at once: the lists
+                        // of choices are made again, each back at its option
+                        onActivated: {
+                            Ez.Editor.language = currentValue
+                            Qt.callLater(root.load)
+                        }
                     }
-                    // every window light or dark at once on OK, title bars and
+                    // every window light or dark at once, title bars and
                     // menus too where the system can
                     Ez.FormLabel {
                         text: qsTr("Color scheme")
@@ -253,12 +256,40 @@ Ez.DialogWindow {
                             { value: "dark", text: qsTr("Dark") }
                         ]
                         Layout.fillWidth: true
+                        onActivated: Ez.Editor.colorScheme = currentValue
+                    }
+                    // the texts of every window, at once: the size of the
+                    // system by default (EditorBridge::formFont)
+                    Ez.FormLabel {
+                        text: qsTr("Font size")
+                    }
+                    Ez.ComboBox {
+                        id: fontSize
+                        objectName: "comboFontSize"
+                        model: [{ value: 0, text: qsTr("Default (%1 pt)").arg(Ez.Editor.defaultFontSize) }]
+                            .concat([9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24].map(points => ({ value: points, text: qsTr("%1 pt").arg(points) })))
+                        Layout.fillWidth: true
+                        onActivated: Ez.Editor.fontSize = currentValue
+                    }
+                    // texts, icons and controls together, at once
+                    // (EditorBridge::applyInterfaceScale), and when the
+                    // Editor starts (main)
+                    Ez.FormLabel {
+                        text: qsTr("Interface scale")
+                    }
+                    Ez.ComboBox {
+                        id: interfaceScale
+                        objectName: "comboInterfaceScale"
+                        model: root.scaleChoices.map(percent => ({ value: percent, text: qsTr("%1%").arg(percent) }))
+                        Layout.fillWidth: true
+                        onActivated: Ez.Editor.interfaceScale = currentValue
                     }
                 }
                 // none without a place to look for them (Ez.Updater)
                 Ez.CheckBox {
                     id: checkUpdates
                     objectName: "checkCheckUpdates"
+                    onToggled: Ez.Editor.checkForUpdates = checked
                     visible: Ez.Updater.enabled
                     text: qsTr("Check for updates automatically")
                     Controls.ToolTip.visible: hovered
@@ -267,6 +298,7 @@ Ez.DialogWindow {
                 Ez.CheckBox {
                     id: searchCache
                     objectName: "checkSearchCache"
+                    onToggled: Ez.Editor.searchCache = checked
                     text: qsTr("Keep search results between searches")
                 }
             }
@@ -276,16 +308,19 @@ Ez.DialogWindow {
                 Ez.CheckBox {
                     id: animateTiles
                     objectName: "checkAnimateTiles"
+                    onToggled: Ez.Editor.animateTiles = checked
                     text: qsTr("Animate water and animated tiles in the map")
                 }
                 Ez.CheckBox {
                     id: commandColors
                     objectName: "checkCommandColors"
+                    onToggled: Ez.Editor.commandColors = checked
                     text: qsTr("Color the event commands by kind")
                 }
                 Ez.CheckBox {
                     id: commandStripes
                     objectName: "checkCommandStripes"
+                    onToggled: Ez.Editor.commandStripes = checked
                     text: qsTr("Stripe the lines of the event commands")
                 }
                 // where Control Switches, Control Variables and Timer
@@ -303,6 +338,7 @@ Ez.DialogWindow {
                             { value: true, text: qsTr("By topic") }
                         ]
                         Layout.fillWidth: true
+                        onActivated: Ez.Editor.commandsByTopic = currentValue
                         Controls.ToolTip.visible: hovered
                         Controls.ToolTip.text: qsTr("RPG Maker 2003's order: Control Switches, Control Variables and Timer Operations "
                                                     + "are on the Messages & Party tab, as in RPG Maker 2003. By topic: on the Flow & System tab.")
@@ -316,6 +352,7 @@ Ez.DialogWindow {
                 Ez.CheckBox {
                     id: originBadges
                     objectName: "checkOriginBadges"
+                    onToggled: Ez.Editor.originBadges = checked
                     text: qsTr("Show the badges of the add-ons (M, E, P)")
                     Controls.ToolTip.visible: hovered
                     Controls.ToolTip.text: qsTr("M: the Maniac Patch, E: EasyRPG Player, P: another patch, beside the commands and "
@@ -324,6 +361,7 @@ Ez.DialogWindow {
                 Ez.CheckBox {
                     id: unavailableShown
                     objectName: "checkUnavailableShown"
+                    onToggled: Ez.Editor.unavailableShown = checked
                     text: qsTr("Show add-on commands even when the game does not use the add-on")
                     Controls.ToolTip.visible: hovered
                     Controls.ToolTip.text: qsTr("Shown greyed, their tooltip saying what they need. Off: hidden, except those the game "
@@ -332,6 +370,7 @@ Ez.DialogWindow {
                 Ez.CheckBox {
                     id: databasePlayerOptions
                     objectName: "checkDatabasePlayerOptions"
+                    onToggled: Ez.Editor.databasePlayerOptions = checked
                     text: qsTr("Show the EasyRPG Player options in the Database")
                     Controls.ToolTip.visible: hovered
                     Controls.ToolTip.text: qsTr("The sections of what only EasyRPG Player reads, on the pages of the Database. "
@@ -345,6 +384,7 @@ Ez.DialogWindow {
                 Ez.CheckBox {
                     id: reloadExternal
                     objectName: "checkReloadExternal"
+                    onToggled: Ez.Editor.reloadExternalChanges = checked
                     text: qsTr("Reload the files other programs change (rpgsync)")
                     Controls.ToolTip.visible: hovered
                     Controls.ToolTip.text: qsTr("For rpgsync and other programs that edit the game while the Editor is open: "
@@ -411,6 +451,7 @@ Ez.DialogWindow {
                                   root.rtpDefault2000 = root.rtpAt(row).path
                               }
                               rtpTable.revision++
+                              root.writeRtp()
                           } },
                         { title: "2003", width: rtpTable.markWidth, name: "radioRtp2003_", exclusive: true,
                           alignment: Text.AlignHCenter, toolTip: qsTr("The folder of the games of RPG Maker 2003, unless one chose another in its Project Settings"),
@@ -420,6 +461,7 @@ Ez.DialogWindow {
                                   root.rtpDefault2003 = root.rtpAt(row).path
                               }
                               rtpTable.revision++
+                              root.writeRtp()
                           } }
                     ]
                     onRemoveRequested: row => root.removeRtpFolder(row)
@@ -509,6 +551,11 @@ Ez.DialogWindow {
                     Ez.PathField {
                         id: playerPath
                         fieldName: "linePlayerPath"
+                        onTextChanged: {
+                            if (!root.loading) {
+                                Ez.Editor.playerPath = text.trim()
+                            }
+                        }
                         placeholderText: qsTr("Searched next to the Editor and in the PATH")
                         menu: Controls.Menu {
                             Controls.MenuItem {
@@ -531,6 +578,11 @@ Ez.DialogWindow {
                     Ez.PathField {
                         id: scriptEditor
                         fieldName: "lineScriptEditor"
+                        onTextChanged: {
+                            if (!root.loading) {
+                                Ez.Editor.scriptEditor = text.trim()
+                            }
+                        }
                         placeholderText: qsTr("The program of the system, at the start of the file")
                         toolTip: qsTr("For games edited with rpgsync: Open in Script Editor opens the script at the line "
                             + "of the command. A URL or a command, with {file} and {line}.")
@@ -558,6 +610,7 @@ Ez.DialogWindow {
                     Ez.PathField {
                         id: soundfontPath
                         fieldName: "lineSoundfont"
+                        onTextChanged: root.writeSoundfont()
                         placeholderText: qsTr("None")
                         toolTip: qsTr("An SF2 file the Editor plays MIDI music with when the game has no soundfont of its own "
                             + "(the game's soundfont is in Project Settings), and that test play then gives to the Player. "
@@ -577,7 +630,7 @@ Ez.DialogWindow {
                         }
                     }
                 }
-                // refused: OK waits for another file, or none
+                // refused: not written, the soundfont stays the one before
                 Ez.Note {
                     objectName: "labelSoundfontRefused"
                     visible: root.soundfontRefusal !== ""
@@ -598,7 +651,6 @@ Ez.DialogWindow {
     Ez.RtpDownload {
         id: rtpDownload
         window: root
-        // written on OK, as the other options
         onFinished: folder => {
             if (folder !== "") {
                 root.addRtpFolder(folder)
@@ -631,7 +683,6 @@ Ez.DialogWindow {
     Ez.PlayerDownload {
         id: download
         window: root
-        // written on OK, as the other options
         onFinished: program => {
             if (program !== "") {
                 playerPath.text = program

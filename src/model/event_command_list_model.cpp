@@ -561,6 +561,11 @@ void EventCommandListModel::commandsEdited()
 	finishChange();
 }
 
+void EventCommandListModel::setRecorder(Recorder recorder)
+{
+	m_recorder = std::move(recorder);
+}
+
 QUndoStack* EventCommandListModel::undoStack() const
 {
 	return m_undoStack;
@@ -599,8 +604,12 @@ void EventCommandListModel::finishChange()
 	updateIndents();
 	// Every change of the list ends here: remember the list as it was
 	if (m_recorded && *m_recorded != *m_commands) {
-		m_undoStack->push(new CommandListChange([this](const Commands& commands) { restore(commands); },
-			std::move(*m_recorded), *m_commands));
+		if (m_recorder) {
+			m_recorder(std::move(*m_recorded), *m_commands);
+		} else {
+			m_undoStack->push(new CommandListChange([this](const Commands& commands) { restore(commands); },
+				std::move(*m_recorded), *m_commands));
+		}
 	}
 	m_recorded = *m_commands;
 	updateTagged();

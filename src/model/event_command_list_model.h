@@ -151,6 +151,11 @@ public:
 	void replaceLines(Range range, const Commands& lines);
 	/** The editors changed lines in place: shows and records it */
 	void commandsEdited();
+	/** Where the changes are recorded instead of the undo stack (the history
+	 *  of the event window, which has other steps), none: the undo stack.
+	 *  Undone there, the list is given again (setCommands) */
+	using Recorder = std::function<void(Commands before, Commands after)>;
+	void setRecorder(Recorder recorder);
 	/** Undo and redo of the changes */
 	QUndoStack* undoStack() const;
 
@@ -201,6 +206,7 @@ private:
 	const lcf::rpg::Database* m_database = nullptr;
 	Events m_events;
 	QUndoStack* m_undoStack = nullptr;
+	Recorder m_recorder;
 	/** The list as last recorded, to know what a change replaced */
 	std::optional<Commands> m_recorded;
 	bool m_tagged = false;

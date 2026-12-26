@@ -42,6 +42,17 @@ public:
 	QString language() const;
 	void setLanguage(const QString& code);
 
+	/** The size of the font of the windows, in points; 0 (the default): the
+	 *  system's (EditorBridge::formFont). Shown at once */
+	int fontSize() const;
+	void setFontSize(int points);
+
+	/** The scale of every window (texts, icons, controls), in percent: 100
+	 *  by default. Shown at once (EditorBridge::applyInterfaceScale), and
+	 *  when the Editor starts (main: QT_SCALE_FACTOR) */
+	int interfaceScale() const;
+	void setInterfaceScale(int percent);
+
 	/** Light or dark windows: "system" (the default, followed when it
 	 *  changes), "light" or "dark"; shown at once (applyColorScheme) */
 	QString colorScheme() const;

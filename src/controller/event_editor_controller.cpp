@@ -17,8 +17,10 @@
 
 #include "event_editor_controller.h"
 #include <QCoreApplication>
+#include <QUndoStack>
 #include <QVariantMap>
 #include <algorithm>
+#include <utility>
 #include <lcf/rpg/database.h>
 #include "common/dbstring.h"
 #include "model/event_page_defaults.h"
@@ -369,12 +371,124 @@ QVariantList EventPageSettings::items(List list)
 
 std::optional<lcf::rpg::EventPage> EventEditorController::s_pageClipboard;
 
+/** A page operation. It keeps the page not in the event: the one removed or
+ *  replaced, or one inserted once undone (with what was edited in it since) */
+class EventEditorController::PageStep : public QUndoCommand {
+public:
+	enum Kind { Insert, Remove, Replace, Move };
+
+	/** index: the page it is about (Move: where it was); shown: the page
+	 *  shown once done (Move: where it goes) */
+	PageStep(EventEditorController& controller, Kind kind, int index, int shown, StoredPage stored = {}) :
+		m_controller(controller), m_kind(kind), m_index(index), m_shown(shown),
+		m_shownBefore(controller.m_currentPage), m_stored(std::move(stored)) {}
+
+	void redo() override
+	{
+		emit m_controller.pagesAboutToChange();
+		switch (m_kind) {
+			case Insert:
+				insert();
+				break;
+			case Remove:
+				take();
+				break;
+			case Replace:
+				replace();
+				break;
+			case Move:
+				m_controller.insertPage(m_shown, m_controller.takePage(m_index));
+				break;
+		}
+		m_controller.pagesEdited(m_shown);
+		emit m_controller.stepDone();
+	}
+
+	void undo() override
+	{
+		emit m_controller.pagesAboutToChange();
+		switch (m_kind) {
+			case Insert:
+				take();
+				break;
+			case Remove:
+				insert();
+				break;
+			case Replace:
+				replace();
+				break;
+			case Move:
+				m_controller.insertPage(m_index, m_controller.takePage(m_shown));
+				break;
+		}
+		m_controller.pagesEdited(m_shownBefore);
+		emit m_controller.stepDone();
+	}
+
+private:
+	void insert() { m_controller.insertPage(m_index, std::exchange(m_stored, {})); }
+	void take() { m_stored = m_controller.takePage(m_index); }
+	void replace()
+	{
+		StoredPage replaced = m_controller.takePage(m_index);
+		m_controller.insertPage(m_index, std::exchange(m_stored, std::move(replaced)));
+	}
+
+	EventEditorController& m_controller;
+	Kind m_kind;
+	int m_index;
+	int m_shown;
+	int m_shownBefore;
+	StoredPage m_stored;
+};
+
+/** A change of the commands of a page: the commands before and after it */
+class EventEditorController::CommandsStep : public QUndoCommand {
+public:
+	using Commands = std::vector<lcf::rpg::EventCommand>;
+
+	CommandsStep(EventEditorController& controller, int index, Commands before, Commands after) :
+		m_controller(controller), m_index(index), m_before(std::move(before)), m_after(std::move(after)) {}
+
+	void undo() override { show(m_before); }
+	void redo() override
+	{
+		// the change is already done when it is pushed
+		if (m_done) {
+			show(m_after);
+		}
+		m_done = true;
+	}
+
+private:
+	void show(const Commands& commands)
+	{
+		emit m_controller.pagesAboutToChange();
+		*m_controller.commands(m_index) = commands;
+		emit m_controller.commandsRestored(m_index);
+		m_controller.setCurrentPage(m_index);
+		emit m_controller.edited();
+		emit m_controller.stepDone();
+	}
+
+	EventEditorController& m_controller;
+	int m_index;
+	Commands m_before, m_after;
+	bool m_done = false;
+};
+
 EventEditorController::EventEditorController(int map_id, QObject* parent) :
-	QObject(parent), m_mapId(map_id), m_pageSettings(new EventPageSettings(this))
+	QObject(parent), m_mapId(map_id), m_history(new QUndoStack(this)), m_pageSettings(new EventPageSettings(this))
 {
+	m_history->setUndoLimit(200);
+	connect(m_history, &QUndoStack::canUndoChanged, this, &EventEditorController::historyChanged);
+	connect(m_history, &QUndoStack::canRedoChanged, this, &EventEditorController::historyChanged);
 	// the settings of the page shown are edits of the event
 	connect(m_pageSettings, &EventPageSettings::changed, this, &EventEditorController::edited);
 	connect(&GameSetup::instance(), &GameSetup::rpg2k3Changed, this, &EventEditorController::rpg2k3Changed);
+	// Clear Page follows the page shown, its commands and its settings
+	connect(this, &EventEditorController::edited, this, &EventEditorController::pageActionsChanged);
+	connect(this, &EventEditorController::currentPageChanged, this, &EventEditorController::pageActionsChanged);
 }
 
 EventEditorController::~EventEditorController() = default;
@@ -413,9 +527,13 @@ bool EventEditorController::rpg2k3() const
 
 void EventEditorController::setEvent(const lcf::rpg::Event& event, bool is_new)
 {
+	emit pagesAboutToChange();
 	m_pendingReload.reset();
 	m_new = is_new;
 	m_event = event;
+	// the steps are those of the pages it replaces
+	m_history->clear();
+	m_pageViews.resize(static_cast<qsizetype>(m_event.pages.size()));
 	for (size_t i = 0; i < m_event.pages.size(); ++i) {
 		m_event.pages[i].ID = static_cast<int>(i + 1);
 	}
@@ -556,17 +674,37 @@ bool EventEditorController::canDeletePage() const
 	return pageCount() >= 2;
 }
 
+bool EventEditorController::canClearPage() const
+{
+	if (m_currentPage < 0 || m_currentPage >= pageCount()) {
+		return false;
+	}
+	const auto& shown = m_event.pages[m_currentPage];
+	lcf::rpg::EventPage empty = EventPageDefaults::newPage();
+	empty.ID = shown.ID;
+	return shown != empty;
+}
+
 int EventEditorController::newPage()
+{
+	return insertNewPage(page(m_currentPage) ? m_currentPage + 1 : 0);
+}
+
+int EventEditorController::addPage()
+{
+	return insertNewPage(pageCount());
+}
+
+int EventEditorController::insertNewPage(int index)
 {
 	if (!canNewPage()) {
 		return -1;
 	}
-	const int shown = page(m_currentPage) ? m_currentPage : -1;
 	// as RPG Maker: the look and movement of the page shown, new conditions
-	m_event.pages.insert(m_event.pages.begin() + shown + 1,
-		shown >= 0 ? EventPageDefaults::nextPage(m_event.pages[shown]) : EventPageDefaults::newPage());
-	pagesEdited(shown + 1);
-	return shown + 1;
+	const auto* shown = page(m_currentPage);
+	m_history->push(new PageStep(*this, PageStep::Insert, index, index,
+		{shown ? EventPageDefaults::nextPage(*shown) : EventPageDefaults::newPage(), {}}));
+	return m_currentPage;
 }
 
 bool EventEditorController::copyPage()
@@ -586,9 +724,8 @@ int EventEditorController::pastePage()
 		return -1;
 	}
 	const int index = page(m_currentPage) ? m_currentPage + 1 : 0;
-	m_event.pages.insert(m_event.pages.begin() + index, *s_pageClipboard);
-	pagesEdited(index);
-	return index;
+	m_history->push(new PageStep(*this, PageStep::Insert, index, index, {*s_pageClipboard, {}}));
+	return m_currentPage;
 }
 
 int EventEditorController::deletePage()
@@ -596,24 +733,95 @@ int EventEditorController::deletePage()
 	if (!canDeletePage() || !page(m_currentPage)) {
 		return -1;
 	}
-	const int index = m_currentPage;
-	m_event.pages.erase(m_event.pages.begin() + index);
 	// the page that took its place, as RPG Maker (the last one at the end)
-	pagesEdited(std::min(index, pageCount() - 1));
+	m_history->push(new PageStep(*this, PageStep::Remove, m_currentPage, std::min(m_currentPage, pageCount() - 2)));
 	return m_currentPage;
 }
 
 int EventEditorController::clearPage()
 {
-	auto* shown = page(m_currentPage);
-	if (!shown) {
+	if (!canClearPage()) {
 		return -1;
 	}
-	lcf::rpg::EventPage empty = EventPageDefaults::newPage();
-	empty.ID = shown->ID;
-	*shown = empty;
-	pagesEdited(m_currentPage);
+	m_history->push(new PageStep(*this, PageStep::Replace, m_currentPage, m_currentPage, {EventPageDefaults::newPage(), {}}));
 	return m_currentPage;
+}
+
+int EventEditorController::movePage(int from, int to)
+{
+	if (!page(from) || !page(to) || from == to) {
+		return -1;
+	}
+	m_history->push(new PageStep(*this, PageStep::Move, from, to));
+	return m_currentPage;
+}
+
+void EventEditorController::insertPage(int index, StoredPage stored)
+{
+	m_event.pages.insert(m_event.pages.begin() + index, std::move(stored.page));
+	m_pageViews.insert(index, stored.view);
+}
+
+EventEditorController::StoredPage EventEditorController::takePage(int index)
+{
+	StoredPage stored{std::move(m_event.pages[index]), m_pageViews.takeAt(index).toMap()};
+	m_event.pages.erase(m_event.pages.begin() + index);
+	return stored;
+}
+
+QVariantMap EventEditorController::pageView(int index) const
+{
+	return m_pageViews.value(index).toMap();
+}
+
+void EventEditorController::setPageView(int index, const QVariantMap& view)
+{
+	if (index >= 0 && index < m_pageViews.size()) {
+		m_pageViews[index] = view;
+	}
+}
+
+QVariantList EventEditorController::pageViews() const
+{
+	QVariantList views;
+	for (int i = 0; i < m_pageViews.size(); ++i) {
+		views.append(pageView(i));
+	}
+	return views;
+}
+
+void EventEditorController::setPageViews(const QVariantList& views)
+{
+	for (int i = 0; i < m_pageViews.size(); ++i) {
+		m_pageViews[i] = views.value(i).toMap();
+	}
+}
+
+bool EventEditorController::canUndo() const
+{
+	return m_history->canUndo();
+}
+
+bool EventEditorController::canRedo() const
+{
+	return m_history->canRedo();
+}
+
+void EventEditorController::undo()
+{
+	m_history->undo();
+}
+
+void EventEditorController::redo()
+{
+	m_history->redo();
+}
+
+void EventEditorController::recordCommands(int index, std::vector<lcf::rpg::EventCommand> before, std::vector<lcf::rpg::EventCommand> after)
+{
+	if (page(index)) {
+		m_history->push(new CommandsStep(*this, index, std::move(before), std::move(after)));
+	}
 }
 
 void EventEditorController::pagesEdited(int current)

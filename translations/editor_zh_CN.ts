@@ -20237,6 +20237,26 @@ Put it next to the Editor or in the PATH, or locate its program.</source>
         <source>The sections of what only EasyRPG Player reads, on the pages of the Database. Off: hidden; what the game has set is kept.</source>
         <translation>数据库各页面中仅 EasyRPG Player 读取的选项分区。关闭：隐藏；游戏已设置的值会保留。</translation>
     </message>
+    <message>
+        <source>Font size</source>
+        <translation>字体大小</translation>
+    </message>
+    <message>
+        <source>Default (%1 pt)</source>
+        <translation>默认（%1 pt）</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>Interface scale</source>
+        <translation>界面缩放</translation>
+    </message>
 </context>
 <context>
     <name>ShakeScreenWidget</name>

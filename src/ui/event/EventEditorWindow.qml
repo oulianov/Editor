@@ -22,6 +22,11 @@ import org.easyrpg.editor as Ez
  * the commands from anywhere in the window (away from them, the first
  * press only goes back to them).
  *
+ * The tabs have a right-click menu (the buttons', on the page clicked), are
+ * dragged to move their page, and end with a "+" that adds a page. Undo and
+ * redo take back the steps of the window in order, those of the pages and
+ * those of the commands (EventEditorController).
+ *
  * The event changed by another program while it is open is shown again,
  * asking first when it was changed here; removed, the window closes.
  */
@@ -40,8 +45,6 @@ Ez.DialogWindow {
     /** The size the window had last time */
     property size savedSize: Qt.size(0, 0)
 
-    /** The view of each page: its line and scroll */
-    property var pageViews: []
     /** The page to show is known (Component.onCompleted): the pages load
      *  from then on, not while the tabs are made (they pass by every page) */
     property bool pagesReady: false
@@ -52,14 +55,12 @@ Ez.DialogWindow {
     /** What it shows, kept by EventWindow::exec for the next time */
     function saveViewState() {
         captureView()
-        return { page: controller.currentPage, views: pageViews }
+        return { page: controller.currentPage, views: controller.pageViews() }
     }
     function captureView() {
         const page = controller.currentPage
         if (currentEditor && page >= 0) {
-            const views = pageViews.slice()
-            views[page] = currentEditor.commandList.viewState()
-            pageViews = views
+            controller.setPageView(page, currentEditor.commandList.viewState())
         }
     }
     /** The previous (-1) or next (1) page */
@@ -80,40 +81,36 @@ Ez.DialogWindow {
         }
         commands.view.forceActiveFocus()
     }
-    // the pages change: the views follow them
-    function newPage() {
-        captureView()
-        const index = controller.newPage()
-        if (index >= 0) {
-            const views = pageViews.slice()
-            views.splice(index, 0, {})
-            pageViews = views
+    /** A page chosen in the tabs */
+    function showPage(index) {
+        if (index !== controller.currentPage) {
+            captureView()
+            controller.currentPage = index
         }
     }
-    function pastePage() {
-        captureView()
-        const index = controller.pastePage()
-        if (index >= 0) {
-            const views = pageViews.slice()
-            views.splice(index, 0, {})
-            pageViews = views
+    /** The line and the scroll of a page, in its editor (none: made when first shown) */
+    function showPageView(index) {
+        const page = (pageRepeater.itemAt(index) as Loader)?.item as EventPageEditor
+        page?.commandList.restoreViewState(controller.pageView(index))
+    }
+    /** After a step: the pages may be at another place, and their tabs made again */
+    function stepShown() {
+        for (let i = 0; i < pageRepeater.count; ++i) {
+            showPageView(i)
+        }
+        // to the commands from a field (it would keep Ctrl+Z for its text) or
+        // from an editor that is gone; a button or a tab keeps the focus
+        if (!(activeFocusItem instanceof Controls.AbstractButton)) {
+            currentEditor?.commandList.view.forceActiveFocus()
         }
     }
-    function deletePage() {
-        const shown = controller.currentPage
-        // the page that takes its place, as RPG Maker (the last one at the end)
-        if (controller.deletePage() >= 0) {
-            const views = pageViews.slice()
-            views.splice(shown, 1)
-            pageViews = views
+    Connections {
+        target: root.controller
+        function onPagesAboutToChange() {
+            root.captureView()
         }
-    }
-    function clearPage() {
-        const index = controller.clearPage()
-        if (index >= 0) {
-            const views = pageViews.slice()
-            views[index] = {}
-            pageViews = views
+        function onStepDone() {
+            Qt.callLater(root.stepShown)
         }
     }
 
@@ -159,13 +156,15 @@ Ez.DialogWindow {
     }
 
     Component.onCompleted: {
-        pageViews = viewState.views ?? []
+        controller.setPageViews(viewState.views ?? [])
         const page = Number(viewState.page ?? 0)
         controller.currentPage = Math.max(0, Math.min(page, controller.pageCount - 1))
         pagesReady = true
         Qt.callLater(() => root.lineName.forceActiveFocus())
     }
     readonly property alias lineName: name
+    /** The icons of the page buttons, those of the menu of the tabs */
+    readonly property string iconFolder: Ez.Metrics.palette.window.hslLightness < 0.5 ? "qrc:/dark/" : "qrc:/bright/"
 
     // Another program changed the event while it is open
     Connections {
@@ -229,6 +228,17 @@ Ez.DialogWindow {
         sequences: Qt.platform.os === "osx" ? [StandardKey.NextChild, "Meta+Tab"] : [StandardKey.NextChild]
         onActivated: root.switchPage(1)
     }
+    // a text field undoes what was typed in it first
+    Shortcut {
+        sequences: [StandardKey.Undo]
+        enabled: root.controller.canUndo && tabs.dragFrom < 0
+        onActivated: root.controller.undo()
+    }
+    Shortcut {
+        sequences: [StandardKey.Redo]
+        enabled: root.controller.canRedo && tabs.dragFrom < 0
+        onActivated: root.controller.redo()
+    }
 
     RowLayout {
         spacing: Ez.Metrics.columnSpacing * 2
@@ -254,6 +264,16 @@ Ez.DialogWindow {
                         restoreMode: Binding.RestoreNone
                     }
                     onTextEdited: root.controller.name = text
+                    // nothing typed to undo or redo: the window's steps
+                    Keys.onPressed: (event) => {
+                        if (event.matches(StandardKey.Undo) && !canUndo) {
+                            root.controller.undo()
+                            event.accepted = true
+                        } else if (event.matches(StandardKey.Redo) && !canRedo) {
+                            root.controller.redo()
+                            event.accepted = true
+                        }
+                    }
                 }
                 // where it is on the map, as RPG Maker writes cells
                 Ez.Label {
@@ -270,36 +290,83 @@ Ez.DialogWindow {
             Ez.Button {
                 objectName: "pushNewPage"
                 text: qsTr("New Page")
+                icon.source: root.iconFolder + "list-add"
                 enabled: root.controller.canNewPage
-                onClicked: root.newPage()
+                onClicked: root.controller.newPage()
             }
             Ez.Button {
                 objectName: "pushCopyPage"
                 text: qsTr("Copy Page")
+                icon.source: root.iconFolder + "edit-copy"
                 enabled: root.controller.pageCount > 0
                 onClicked: root.controller.copyPage()
             }
             Ez.Button {
                 objectName: "pushPastePage"
                 text: qsTr("Paste Page")
+                icon.source: root.iconFolder + "edit-paste"
                 enabled: root.controller.canPastePage
-                onClicked: root.pastePage()
+                onClicked: root.controller.pastePage()
             }
             Ez.Button {
                 objectName: "pushDeletePage"
                 text: qsTr("Delete Page")
+                icon.source: root.iconFolder + "edit-delete"
                 enabled: root.controller.canDeletePage
-                onClicked: root.deletePage()
+                onClicked: root.controller.deletePage()
             }
             Ez.Button {
                 objectName: "pushClearPage"
                 text: qsTr("Clear Page")
-                enabled: root.controller.pageCount > 0
-                onClicked: root.clearPage()
+                icon.source: root.iconFolder + "edit-clear-red"
+                enabled: root.controller.canClearPage
+                onClicked: root.controller.clearPage()
             }
         }
         Item {
             Layout.fillWidth: true
+        }
+    }
+
+    // The menu of the tabs: on the page shown, the one clicked
+    component PageItem: Ez.EditMenuItem {
+        // greyed as the buttons, its icon too (Breeze keeps the color of the text)
+        opacity: enabled ? 1 : Ez.Metrics.disabledOpacity
+    }
+    Ez.ContextMenu {
+        id: pageMenu
+        objectName: "menuEventPage"
+
+        PageItem {
+            objectName: "actionPageCopy"
+            kind: "copy"
+            text: qsTr("Copy Page")
+            enabled: root.controller.pageCount > 0
+            onTriggered: root.controller.copyPage()
+        }
+        PageItem {
+            objectName: "actionPagePaste"
+            kind: "paste"
+            text: qsTr("Paste Page")
+            enabled: root.controller.canPastePage
+            onTriggered: root.controller.pastePage()
+        }
+        Controls.MenuSeparator {}
+        PageItem {
+            objectName: "actionPageDelete"
+            kind: "delete"
+            text: qsTr("Delete Page")
+            destructive: true
+            enabled: root.controller.canDeletePage
+            onTriggered: root.controller.deletePage()
+        }
+        PageItem {
+            objectName: "actionPageClear"
+            kind: "clear"
+            text: qsTr("Clear Page")
+            destructive: true
+            enabled: root.controller.canClearPage
+            onTriggered: root.controller.clearPage()
         }
     }
 
@@ -313,6 +380,21 @@ Ez.DialogWindow {
             id: tabs
             objectName: "tabEventPages"
             Layout.fillWidth: true
+            // more tabs than fit scroll, they do not widen the window
+            Layout.preferredWidth: 0
+            addable: true
+            addEnabled: root.controller.canNewPage
+            addToolTip: qsTr("New Page")
+            onAddRequested: root.controller.addPage()
+            tabMenu: pageMenu
+            movable: true
+            onTabPicked: (index) => root.showPage(index)
+            onTabMoved: (from, to) => root.controller.movePage(from, to)
+            /** For the scripts (move-tab): as the tab dragged */
+            function moveTab(from, to) {
+                root.showPage(from)
+                root.controller.movePage(from, to)
+            }
             Binding on currentIndex {
                 value: root.controller.currentPage
                 restoreMode: Binding.RestoreNone
@@ -326,12 +408,7 @@ Ez.DialogWindow {
                     width: Math.max(implicitWidth, 60)
                     // the user's choice only: the tabs made again when the
                     // pages change pass by other pages
-                    onClicked: {
-                        if (index !== root.controller.currentPage) {
-                            root.captureView()
-                            root.controller.currentPage = index
-                        }
-                    }
+                    onClicked: root.showPage(index)
                 }
             }
         }
@@ -358,7 +435,7 @@ Ez.DialogWindow {
                     onLoaded: {
                         loaded = true
                         const page = item as EventPageEditor
-                        const view = root.pageViews[index]
+                        const place = index
                         // the line asked for (a search), else as last time
                         if (root.selectLine >= 0 && index === root.controller.currentPage) {
                             const line = root.selectLine
@@ -367,8 +444,8 @@ Ez.DialogWindow {
                                 page.commandList.selectIndex(line)
                                 page.commandList.view.forceActiveFocus()
                             })
-                        } else if (view) {
-                            Qt.callLater(() => page.commandList.restoreViewState(view))
+                        } else {
+                            Qt.callLater(() => root.showPageView(place))
                         }
                     }
                     sourceComponent: EventPageEditor {

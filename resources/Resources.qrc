@@ -160,6 +160,7 @@
         <file alias="edit-cut">icons/bright/edit-cut.svg</file>
         <file alias="edit-delete">icons/bright/edit-delete.svg</file>
         <file alias="edit-clear">icons/bright/edit-clear.svg</file>
+        <file alias="edit-clear-red">icons/bright/edit-clear-red.svg</file>
         <file alias="edit-find">icons/bright/edit-find.svg</file>
         <file alias="edit-paste">icons/bright/edit-paste.svg</file>
         <file alias="edit-redo">icons/bright/edit-redo.svg</file>
@@ -173,6 +174,7 @@
         <file alias="layer-event">icons/bright/layer-event.svg</file>
         <file alias="layer-high">icons/bright/layer-high.svg</file>
         <file alias="layer-low">icons/bright/layer-low.svg</file>
+        <file alias="list-add">icons/bright/list-add.svg</file>
         <file alias="new">icons/bright/new.svg</file>
         <file alias="palette">icons/bright/palette.svg</file>
         <file alias="play">icons/bright/play.svg</file>
@@ -219,6 +221,7 @@
         <file alias="edit-cut">icons/dark/edit-cut.svg</file>
         <file alias="edit-delete">icons/dark/edit-delete.svg</file>
         <file alias="edit-clear">icons/dark/edit-clear.svg</file>
+        <file alias="edit-clear-red">icons/dark/edit-clear-red.svg</file>
         <file alias="edit-find">icons/dark/edit-find.svg</file>
         <file alias="edit-paste">icons/dark/edit-paste.svg</file>
         <file alias="edit-redo">icons/dark/edit-redo.svg</file>
@@ -232,6 +235,7 @@
         <file alias="layer-event">icons/dark/layer-event.svg</file>
         <file alias="layer-high">icons/dark/layer-high.svg</file>
         <file alias="layer-low">icons/dark/layer-low.svg</file>
+        <file alias="list-add">icons/dark/list-add.svg</file>
         <file alias="new">icons/dark/new.svg</file>
         <file alias="palette">icons/dark/palette.svg</file>
         <file alias="play">icons/dark/play.svg</file>

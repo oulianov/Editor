@@ -61,10 +61,17 @@ class EditorBridge : public QObject {
 	Q_PROPERTY(QString version READ version CONSTANT)
 	/** The windows show dark colors: the scheme chosen, else the system's */
 	Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)
-	/** The font of the forms: the small size of the platform on macOS */
-	Q_PROPERTY(QFont font READ font CONSTANT)
+	/** The font of the forms: the small size of the platform on macOS, or the
+	 *  size chosen (fontSize) */
+	Q_PROPERTY(QFont font READ font NOTIFY fontChanged)
 	/** A fixed-width font of the same size */
-	Q_PROPERTY(QFont monospaceFont READ monospaceFont CONSTANT)
+	Q_PROPERTY(QFont monospaceFont READ monospaceFont NOTIFY fontChanged)
+	/** The size of the font of every window, in points; 0: the system's
+	 *  (defaultFontSize). Shown at once (EditorSettings::fontSize) */
+	Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY settingsChanged)
+	Q_PROPERTY(int defaultFontSize READ defaultFontSize CONSTANT)
+	/** The scale of every window, in percent, shown at once (EditorSettings::interfaceScale) */
+	Q_PROPERTY(int interfaceScale READ interfaceScale WRITE setInterfaceScale NOTIFY settingsChanged)
 
 public:
 	explicit EditorBridge(QObject* parent = nullptr);
@@ -105,8 +112,15 @@ public:
 	bool dark() const;
 	QFont font() const;
 	QFont monospaceFont() const;
-	/** The font of the forms (font) */
+	int fontSize() const;
+	void setFontSize(int points);
+	int defaultFontSize() const;
+	int interfaceScale() const;
+	void setInterfaceScale(int percent);
+	/** The font of the forms (font), of the size chosen */
 	static QFont formFont();
+	/** The font of the forms of the system, whatever the size chosen */
+	static QFont systemFormFont();
 
 	/** The RTP folder of the games of an engine (2000, 2003) that chose none; empty: none */
 	Q_INVOKABLE QString rtpDefault(int engine) const;
@@ -166,4 +180,11 @@ public:
 signals:
 	void settingsChanged();
 	void darkChanged();
+	void fontChanged();
+
+private:
+	/** The font of the forms given to every window, when the size chosen changed */
+	void applyFont();
+	/** The scale chosen given to the windows open */
+	void applyInterfaceScale();
 };

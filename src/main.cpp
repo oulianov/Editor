@@ -26,6 +26,7 @@
 #include "ui/shell/qml_shell.h"
 #include "ui/tools/automation.h"
 #include "ui/tools/screenshot.h"
+#include <algorithm>
 #include <QGuiApplication>
 #include <QCommandLineParser>
 #include <QDir>
@@ -37,6 +38,28 @@
 #include <QStyleHints>
 
 int main(int argc, char *argv[]) {
+	// whose settings are read: before the application, for the scale
+	QCoreApplication::setApplicationName("EasyRPG Editor");
+	QCoreApplication::setOrganizationName("EasyRPG");
+	QCoreApplication::setOrganizationDomain("easyrpg.org");
+	// The scale of every window chosen in the Settings (texts, icons,
+	// controls): Qt reads it once, when the application is made. Not for a
+	// script (its own settings, the defaults), nor over a QT_SCALE_FACTOR given
+	// by the user: one this program set itself (EASYRPG_EDITOR_SCALE, kept by
+	// the Editor it starts after an update) is set again from the Settings
+	const bool scripted = std::any_of(argv + 1, argv + argc, [](const char* argument) {
+		return QByteArrayView(argument).startsWith("--script");
+	});
+	if (!scripted && (!qEnvironmentVariableIsSet("QT_SCALE_FACTOR") || qEnvironmentVariableIsSet("EASYRPG_EDITOR_SCALE"))) {
+		const int percent = QSettings().value(QLatin1String(INTERFACE_SCALE_KEY), 100).toInt();
+		if (percent != 100 && percent >= 50 && percent <= 300) {
+			qputenv("QT_SCALE_FACTOR", QByteArray::number(percent / 100.0));
+			qputenv("EASYRPG_EDITOR_SCALE", "1");
+		} else {
+			qunsetenv("QT_SCALE_FACTOR");
+			qunsetenv("EASYRPG_EDITOR_SCALE");
+		}
+	}
 	QGuiApplication app(argc, argv);
 	// Tab goes through every control (buttons, check boxes, lists...), as in
 	// RPG Maker 2003's windows, on macOS too (where it only reaches the
@@ -64,9 +87,6 @@ int main(int argc, char *argv[]) {
 	// Windows and Linux (macOS hides them by default)
 	QCoreApplication::setAttribute(Qt::AA_DontShowShortcutsInContextMenus, false);
 
-	app.setApplicationName("EasyRPG Editor");
-	app.setOrganizationName("EasyRPG");
-	app.setOrganizationDomain("easyrpg.org");
 	app.setApplicationVersion(QStringLiteral(EDITOR_VERSION));
 
 	// a project folder on the command line, else the last opened project

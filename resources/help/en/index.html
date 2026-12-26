@@ -129,10 +129,10 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 
 <a name="editor-settings"></a>
 <h3>Editor settings</h3>
-<p><b>Editor Settings...</b> (in the <b>Tools</b> menu; on macOS, <b>Settings...</b> in the <b>EasyRPG Editor</b> menu) opens the <b>Editor Settings</b>: the preferences of the Editor, saved on this computer for every game. They never change a game; what concerns one game is in its <a href="#project-settings">Project Settings</a>.</p>
+<p><b>Editor Settings...</b> (in the <b>Tools</b> menu; on macOS, <b>Settings...</b> in the <b>EasyRPG Editor</b> menu) opens the <b>Editor Settings</b>: the preferences of the Editor, saved on this computer for every game. Each option is applied and saved as soon as it is changed; <b>Close</b> leaves the window. They never change a game; what concerns one game is in its <a href="#project-settings">Project Settings</a>.</p>
 <p>On the <b>General</b> page:</p>
 <ul>
-<li><b>General</b>: the <b>Language</b> of the Editor, its <b>Color scheme</b> (light, dark, or as the system), <b>Check for updates automatically</b> (see <a href="#updates">Updates</a>), and <b>Keep search results between searches</b>.</li>
+<li><b>General</b>: the <b>Language</b> of the Editor, its <b>Color scheme</b> (light, dark, or as the system), the <b>Font size</b> of the texts of every window (the system's by default; shown at once), the <b>Interface scale</b>, which makes texts, icons and controls larger or smaller together (shown at once; a window that no longer fits the screen is made smaller), <b>Check for updates automatically</b> (see <a href="#updates">Updates</a>), and <b>Keep search results between searches</b>.</li>
 <li><b>Display</b>: the animated tiles of the map, the colors and stripes of the event commands, and the order of the <a href="#command-palette">Event Commands window</a>.</li>
 <li><b>Add-ons</b>: <b>Show the badges of the add-ons (M, E, P)</b> beside the commands and options that need the Maniac Patch, EasyRPG Player or another patch, and <b>1.12</b> beside those of RPG Maker 2003 1.12 (see <a href="#game-profile">The game's engine and add-ons</a>); what the game has and does not run keeps its badge (M!...) anyway. <b>Show add-on commands even when the game does not use the add-on</b>: they are shown greyed, their tooltip saying what they need and where to turn it on; turned off (the default), they are hidden, except those the game already has. <b>Show the EasyRPG Player options in the Database</b>: the sections of what only EasyRPG Player reads, on the pages of the Database (EasyRPG Properties, and EasyRPG Player on the Battle Screen page); turned off, they are hidden, and what the game has set is kept.</li>
 <li><b>Files</b>: <b>Reload the files other programs change (rpgsync)</b> (see <a href="#reload">Reload files changed on disk</a>).</li>
@@ -249,7 +249,9 @@ td { padding: 2px 8px 2px 2px; vertical-align: top; }
 <p>An event is anything on the map that can act: a person, a chest, a door, a hidden trigger. It has one or more <b>pages</b>. During the game, the page with the highest number whose conditions are all met is the active one; if no page qualifies, the event is not there.</p>
 <ul>
 <li><b>Name</b>: for your own reference.</li>
-<li><b>New / Copy / Paste / Delete / Clear page</b>: add a page, copy the current page, paste a copied page, remove the current page, or reset it to empty.</li>
+<li><b>New / Copy / Paste / Delete / Clear page</b>: add a page, copy the current page, paste a copied page, remove the current page, or reset it to empty. A new or pasted page goes after the current one. <b>Clear Page</b> also resets the conditions, the graphic and the other settings; it is greyed when the page is already empty.</li>
+<li><b>Page tabs</b>: a right-click on a tab shows its page and opens a menu with Copy, Paste, Delete and Clear Page. The <b>+</b> after the last tab adds a new page at the end. Drag a tab to move its page: the pages are numbered again in their new order (<b>Escape</b> before the button is released puts it back).</li>
+<li><b>Ctrl+Z</b> undoes the last change made to the pages (new, pasted, deleted, cleared or moved) or to their commands, and shows the page it was made on; <b>Ctrl+Shift+Z</b> (<b>Ctrl+Y</b> on Windows) does it again. The conditions and the other settings of a page are not undone one by one. In a text field, Ctrl+Z first undoes what was typed there.</li>
 </ul>
 <p><b>Conditions</b> (all checked conditions must be true):</p>
 <ul>

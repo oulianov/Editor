@@ -150,10 +150,11 @@ bool viewDrag(AutomationQuick& quick, const QStringList& args) {
 	}
 	int x = 0, y = 0, x2 = 0, y2 = 0;
 	// the right button, the keys held during the drag, Escape before the
-	// button is released
+	// button is released, or the button still held (view-release follows)
 	Qt::MouseButton button = Qt::LeftButton;
 	Qt::KeyboardModifiers modifiers = Qt::NoModifier;
 	bool escape = false;
+	bool hold = false;
 	for (const QString& option : args.mid(6)) {
 		if (option == QLatin1String("right")) {
 			button = Qt::RightButton;
@@ -163,6 +164,8 @@ bool viewDrag(AutomationQuick& quick, const QStringList& args) {
 			modifiers |= Qt::ControlModifier;
 		} else if (option == QLatin1String("escape")) {
 			escape = true;
+		} else if (option == QLatin1String("hold")) {
+			hold = true;
 		} else {
 			return quick.usage();
 		}
@@ -183,7 +186,9 @@ bool viewDrag(AutomationQuick& quick, const QStringList& args) {
 	if (escape) {
 		AutomationQuick::sendKey(quick.window(), Qt::Key_Escape, modifiers);
 	}
-	mouseAt(quick, item, to, Qt::NoButton, button, QEvent::MouseButtonRelease, modifiers);
+	if (!hold) {
+		mouseAt(quick, item, to, Qt::NoButton, button, QEvent::MouseButtonRelease, modifiers);
+	}
 	return true;
 }
 
@@ -264,7 +269,7 @@ std::span<const AutomationQuickCommand> AutomationQuickCommands::views() {
 		{"preview-double-click", "NAME X Y", 3, 3, previewDoubleClick},
 		{"preview-drag", "NAME X1 Y1 X2 Y2", 5, 5, previewDrag},
 		{"view-click", "NAME X Y [right|double]", 3, -1, viewClick},
-		{"view-drag", "NAME X Y X2 Y2 [right] [shift] [ctrl] [escape]", 5, -1, viewDrag},
+		{"view-drag", "NAME X Y X2 Y2 [right] [shift] [ctrl] [escape] [hold]", 5, -1, viewDrag},
 		{"view-press", "NAME X Y [right]", 3, 4, viewPress},
 		{"view-release", "NAME X Y [right]", 3, 4, viewRelease},
 		{"view-wheel", "NAME X Y DELTA [begin|update|end]", 4, 5, viewWheel},

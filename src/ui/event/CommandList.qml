@@ -23,7 +23,8 @@ import org.easyrpg.editor as Ez
  * arrows go from command to command (Left and Right as Up and Down), PgUp
  * and PgDn by half a page, Shift with them (or a click) selects several
  * commands; Delete, Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+Z, Ctrl+Shift+Z, Ctrl+A,
- * and Ctrl+Shift+O opens the script (rpgsync games). The right click opens
+ * and Ctrl+Shift+O opens the script (rpgsync games). In the event window,
+ * undo and redo are the window's (Ez.CommandListEditor). The right click opens
  * the menu of the lines.
  *
  * One line is current (the list's currentIndex); the other lines of its
@@ -102,12 +103,13 @@ FocusScope {
         if (!state) {
             return
         }
-        if (state.line !== undefined && state.line >= 0 && state.line < view.count) {
-            setCurrent(state.line, false)
+        if (state.line !== undefined && state.line >= 0) {
+            // the last one, when there are fewer lines now
+            selectIndex(Math.min(state.line, view.count - 1))
+        } else {
+            view.currentIndex = -1
         }
-        if (state.top !== undefined) {
-            view.contentY = Math.max(0, Math.min(state.top, view.contentHeight - view.height))
-        }
+        view.contentY = Math.max(0, Math.min(state.top ?? 0, view.contentHeight - view.height))
     }
 
     // the current line; extend: the anchor stays (Shift)

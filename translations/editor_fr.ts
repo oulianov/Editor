@@ -20724,6 +20724,26 @@ Placez-le à côté de l&apos;éditeur ou dans le PATH, ou indiquez l&apos;empla
         <source>The sections of what only EasyRPG Player reads, on the pages of the Database. Off: hidden; what the game has set is kept.</source>
         <translation>Les sections de ce que seul EasyRPG Player lit, sur les pages de la base de données. Décoché : masquées ; ce que le jeu a réglé est conservé.</translation>
     </message>
+    <message>
+        <source>Font size</source>
+        <translation>Taille de la police</translation>
+    </message>
+    <message>
+        <source>Default (%1 pt)</source>
+        <translation>Par défaut (%1 pt)</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Interface scale</source>
+        <translation>Échelle de l&apos;interface</translation>
+    </message>
 </context>
 <context>
     <name>ShakeScreenWidget</name>

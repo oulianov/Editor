@@ -39,15 +39,19 @@
 #include <QQuickItem>
 #include <QQuickTextDocument>
 #include <QQuickWindow>
+#include <algorithm>
 #include <QScreen>
 #include <QTextBlock>
 #include <QTextDocument>
 #include <qpa/qplatformtheme.h>
 #include <QtGui/private/qguiapplication_p.h>
+#include <QtGui/private/qhighdpiscaling_p.h>
 
 EditorBridge::EditorBridge(QObject* parent) : QObject(parent) {
 	connect(&EditorSettings::instance(), &EditorSettings::changed, this, &EditorBridge::settingsChanged);
 	connect(&EditorSettings::instance(), &EditorSettings::darkChanged, this, &EditorBridge::darkChanged);
+	// the size chosen here, or in another Editor
+	connect(&EditorSettings::instance(), &EditorSettings::changed, this, &EditorBridge::applyFont);
 }
 
 QString EditorBridge::language() const { return EditorSettings::instance().language(); }
@@ -117,17 +121,75 @@ QFont EditorBridge::font() const {
 	return formFont();
 }
 
-QFont EditorBridge::formFont() {
-	QFont font = QGuiApplication::font();
+QFont EditorBridge::systemFormFont() {
+	// the font of the system, once: the application's becomes formFont()
+	static const QFont system = [] {
+		QFont font = QGuiApplication::font();
 #if defined(Q_OS_MACOS)
-	// the small font of macOS's controls, dense like RPG Maker's windows
-	if (const QPlatformTheme* theme = QGuiApplicationPrivate::platformTheme()) {
-		if (const QFont* small = theme->font(QPlatformTheme::SmallFont)) {
-			font = *small;
+		// the small font of macOS's controls, dense like RPG Maker's windows
+		if (const QPlatformTheme* theme = QGuiApplicationPrivate::platformTheme()) {
+			if (const QFont* small = theme->font(QPlatformTheme::SmallFont)) {
+				font = *small;
+			}
 		}
-	}
 #endif
+		return font;
+	}();
+	return system;
+}
+
+QFont EditorBridge::formFont() {
+	QFont font = systemFormFont();
+	if (const int points = EditorSettings::instance().fontSize(); points > 0) {
+		font.setPointSize(points);
+	}
 	return font;
+}
+
+int EditorBridge::fontSize() const { return EditorSettings::instance().fontSize(); }
+void EditorBridge::setFontSize(int points) { EditorSettings::instance().setFontSize(points); }
+int EditorBridge::interfaceScale() const { return EditorSettings::instance().interfaceScale(); }
+void EditorBridge::setInterfaceScale(int percent) {
+	EditorSettings::instance().setInterfaceScale(percent);
+	applyInterfaceScale();
+}
+
+void EditorBridge::applyInterfaceScale() {
+	const qreal factor = EditorSettings::instance().interfaceScale() / 100.0;
+	// the windows keep their place and size on screen in their own units,
+	// which the scale changes: given again once it is set
+	QList<std::pair<QPointer<QWindow>, QRect>> windows;
+	for (QWindow* window : QGuiApplication::topLevelWindows()) {
+		windows.append({window, window->geometry()});
+	}
+	// Qt's own switch of the scale it reads at start (QT_SCALE_FACTOR, main):
+	// it warns that windows exist, and they are given their geometry again
+	QHighDpiScaling::setGlobalFactor(factor);
+	for (const auto& [window, geometry] : windows) {
+		if (!window) {
+			continue;
+		}
+		QRect fitted = geometry;
+		// larger than the screen now holds: kept inside it
+		if (const QScreen* screen = window->screen(); screen && window->isVisible()
+				&& !(window->windowStates() & (Qt::WindowFullScreen | Qt::WindowMaximized))) {
+			const QRect room = screen->availableGeometry().marginsRemoved(window->frameMargins());
+			fitted.setSize(fitted.size().boundedTo(room.size()));
+			fitted.moveLeft(std::clamp(fitted.left(), room.left(), std::max(room.left(), room.right() - fitted.width() + 1)));
+			fitted.moveTop(std::clamp(fitted.top(), room.top(), std::max(room.top(), room.bottom() - fitted.height() + 1)));
+		}
+		window->setGeometry(fitted);
+		window->requestUpdate();
+	}
+}
+int EditorBridge::defaultFontSize() const { return qRound(QFontInfo(systemFormFont()).pointSizeF()); }
+
+void EditorBridge::applyFont() {
+	const QFont font = formFont();
+	if (font != QGuiApplication::font()) {
+		QGuiApplication::setFont(font);
+		emit fontChanged();
+	}
 }
 
 QFont EditorBridge::monospaceFont() const {

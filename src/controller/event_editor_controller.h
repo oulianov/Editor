@@ -22,6 +22,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
+#include <QVariantMap>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -31,6 +32,7 @@
 #include "common/edit_locks.h"
 
 class MapDocument;
+class QUndoStack;
 
 /**
  * The settings of an event page, left of its commands in the event window:
@@ -247,6 +249,13 @@ private:
  * While open it holds an EditLock::Event on its map: the maps can be read
  * again while it is open (reloadEvent()), not the database or the map tree.
  *
+ * Undo has one history for the window: the page operations (New, Paste,
+ * Delete, Clear, a page moved) and the changes of the commands, which the
+ * command lists record here (recordCommands). A step names its page by its
+ * index: the steps are undone in order, so it is there again by then. A page
+ * operation keeps the page it takes away, not the others: what is not a step
+ * (the settings of the pages) stays as edited meanwhile.
+ *
  * The commands of each page are edited by an EventCommandListModel on
  * commands(); it normalizes their indents when it is given them: call
  * resetModified() once every page has its list.
@@ -269,6 +278,9 @@ class EventEditorController : public QObject
 	Q_PROPERTY(bool canNewPage READ canNewPage NOTIFY pageActionsChanged)
 	Q_PROPERTY(bool canPastePage READ canPastePage NOTIFY pageActionsChanged)
 	Q_PROPERTY(bool canDeletePage READ canDeletePage NOTIFY pageActionsChanged)
+	Q_PROPERTY(bool canClearPage READ canClearPage NOTIFY pageActionsChanged)
+	Q_PROPERTY(bool canUndo READ canUndo NOTIFY historyChanged)
+	Q_PROPERTY(bool canRedo READ canRedo NOTIFY historyChanged)
 	Q_PROPERTY(bool modified READ isModified NOTIFY edited)
 	Q_PROPERTY(Result result READ result NOTIFY resultChanged)
 	Q_PROPERTY(bool open READ isOpen WRITE setOpen NOTIFY openChanged)
@@ -347,9 +359,14 @@ public:
 	bool canNewPage() const;
 	bool canPastePage() const;
 	bool canDeletePage() const;
+	/** The page shown is not already as Clear Page leaves it: it has commands,
+	 *  or a setting of its own */
+	bool canClearPage() const;
 	/** After the page shown, with its look and movement and new conditions,
 	 *  as RPG Maker; a new page when there is none */
 	Q_INVOKABLE int newPage();
+	/** The same page, after the last one (the "+" of the tabs) */
+	Q_INVOKABLE int addPage();
 	/** The page shown goes to the clipboard of every event, like RPG Maker */
 	Q_INVOKABLE bool copyPage();
 	/** The page copied, after the page shown */
@@ -359,6 +376,31 @@ public:
 	Q_INVOKABLE int deletePage();
 	/** The page shown starts over (keeping its number) */
 	Q_INVOKABLE int clearPage();
+	/** A page to another place, the ones between make room; it is shown */
+	Q_INVOKABLE int movePage(int from, int to);
+
+	/*
+	 * What the window shows of each page (the line and the scroll of its
+	 * commands): kept with the pages, wherever they go
+	 */
+
+	/** The view of a page, empty for one not seen yet */
+	Q_INVOKABLE QVariantMap pageView(int index) const;
+	Q_INVOKABLE void setPageView(int index, const QVariantMap& view);
+	/** Every page's, in order */
+	Q_INVOKABLE QVariantList pageViews() const;
+	Q_INVOKABLE void setPageViews(const QVariantList& views);
+
+	/*
+	 * Undo and redo, showing the page of the step
+	 */
+
+	bool canUndo() const;
+	bool canRedo() const;
+	Q_INVOKABLE void undo();
+	Q_INVOKABLE void redo();
+	/** The commands of a page were changed (done already): a step */
+	void recordCommands(int index, std::vector<lcf::rpg::EventCommand> before, std::vector<lcf::rpg::EventCommand> after);
 
 	/*
 	 * Apply, OK and Cancel
@@ -399,9 +441,18 @@ signals:
 	/** Another event, or another version of it */
 	void eventChanged();
 	void nameChanged();
+	/** Before a step (done, undone, redone) or another version of the event:
+	 *  the view of the page shown is still there to keep (setPageView) */
+	void pagesAboutToChange();
+	/** After a page operation, or any step undone or redone */
+	void stepDone();
+	/** Undo or redo put back the commands of a page */
+	void commandsRestored(int index);
+	void historyChanged();
 	/** Pages added, removed or replaced: their pointers changed */
 	void pagesChanged();
 	void currentPageChanged(int index);
+	/** What can be done with the pages: with the pages, the one shown and what it has */
 	void pageActionsChanged();
 	/** Anything edited (modified() may have changed) */
 	void edited();
@@ -416,6 +467,18 @@ signals:
 	void removed();
 
 private:
+	/** A page with its view */
+	struct StoredPage {
+		lcf::rpg::EventPage page;
+		QVariantMap view;
+	};
+	class PageStep;
+	class CommandsStep;
+
+	/** New Page at index, with the look of the page shown */
+	int insertNewPage(int index);
+	void insertPage(int index, StoredPage stored);
+	StoredPage takePage(int index);
 	void setResult(Result result);
 	/** The pages numbered again; pagesChanged, the settings follow */
 	void pagesEdited(int current);
@@ -431,6 +494,9 @@ private:
 	Result m_result = Cancel;
 	bool m_new = false;
 	int m_currentPage = -1;
+	/** By page, as many as the pages */
+	QVariantList m_pageViews;
+	QUndoStack* m_history = nullptr;
 	EventPageSettings* m_pageSettings = nullptr;
 	std::optional<lcf::rpg::Event> m_pendingReload;
 	EditLocks::Lock m_lock;

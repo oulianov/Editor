@@ -20237,6 +20237,26 @@ Put it next to the Editor or in the PATH, or locate its program.</source>
         <source>The sections of what only EasyRPG Player reads, on the pages of the Database. Off: hidden; what the game has set is kept.</source>
         <translation>データベースの各ページにある、EasyRPG Player だけが読み込む項目のセクションです。オフ：非表示（ゲームの設定値はそのまま残ります）。</translation>
     </message>
+    <message>
+        <source>Font size</source>
+        <translation>フォントサイズ</translation>
+    </message>
+    <message>
+        <source>Default (%1 pt)</source>
+        <translation>既定（%1 pt）</translation>
+    </message>
+    <message>
+        <source>%1 pt</source>
+        <translation>%1 pt</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>Interface scale</source>
+        <translation>画面の拡大率</translation>
+    </message>
 </context>
 <context>
     <name>ShakeScreenWidget</name>

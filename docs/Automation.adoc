@@ -123,7 +123,7 @@ at once: the next commands act on the dialog, until `close`.
 | `preview-click NAME X Y` | Clicks a cell of a map preview or tile chooser (`mapPreview`, `chipSelector`); `preview-double-click` double-clicks it.
 | `preview-drag NAME X1 Y1 X2 Y2` | Drags a rectangle on a map preview or tile chooser.
 | `view-click NAME X Y [right\|double]` | Clicks a point of an item (a tile view, a graphic), in its own coordinates (`double`: a double-click, which opens a hero's curve).
-| `view-drag NAME X1 Y1 X2 Y2 [right] [shift] [ctrl] [escape]` | Drags between two points of an item, in small steps (on a spin box: scrubs it from a button, or from its number with `ctrl`); `shift`, `ctrl`: the keys held during the drag; `escape`: Escape pressed before the button is released.
+| `view-drag NAME X1 Y1 X2 Y2 [right] [shift] [ctrl] [escape] [hold]` | Drags between two points of an item, in small steps (on a spin box: scrubs it from a button, or from its number with `ctrl`); `shift`, `ctrl`: the keys held during the drag; `escape`: Escape pressed before the button is released; `hold`: the button stays pressed (a `wait`, then `view-release`: tabs scroll while one is dragged at the end of its bar).
 | `view-press NAME X Y [right]`, `view-release NAME X Y [right]` | Presses a button on a point of an item, in its own coordinates, or releases it there: what the press does is seen before the release (a right-click menu opens on the press, `expect-menu-at`).
 | `view-wheel NAME X Y DELTA [begin\|update\|end]` | Turns the wheel over a point of an item, in its own coordinates (a notch is 120, negative: down). With a phase: two fingers on a trackpad, DELTA in pixels, the pointer and a button held staying as they are (a click with two fingers sends `begin` and `end` between its press and its release).
 | `menu TEXT` | Chooses an item of the pop-up menu shown, by its text (with or without "...").
@@ -131,7 +131,7 @@ at once: the next commands act on the dialog, until `close`.
 | `context-menu NAME` | Opens the right-click menu of a control, at the current line of a list.
 | `click-tab NAME INDEX` | Clicks a tab of a tab bar with the mouse (the tab bar takes the focus).
 | `close-tab NAME INDEX` | Clicks the close button of a tab (the map tabs: `tabMap`).
-| `move-tab NAME FROM TO` | Moves a tab to another place, as a drag of the tab does.
+| `move-tab NAME FROM TO` | Moves a tab to another place, as a drag of the tab does (the map tabs `tabMap`, the pages of an event `tabEventPages`).
 | `expect-tab NAME TEXT` | Fails unless the tab bar shows the tab TEXT.
 | `pinch map\|NAME FACTOR` | A trackpad pinch on the map or a zoomable view: the fingers spreading (FACTOR above 1) or closing; logs the zoom reached.
 | `import-image-dialog FILE` | Opens the image import window (transparent color, zoom) on FILE, without the file chooser before it.
@@ -209,12 +209,17 @@ of a button box from left to right (`buttonBox`: `Save Mine | Cancel`).
 drawing its cells (`Ez.ArrayTable`) shows its lines as `cell | cell`, a
 check box as `[x]` or `[ ]`, a radio button as `(x)` or `( )`.
 
-The Editor Settings (`SettingsDialog`, `action actionSettings`, written
-on OK) have two pages (`tabs`: 0 General, 1 RTP and Programs). On General,
+The Editor Settings (`SettingsDialog`, `action actionSettings`; each
+option is written as it is changed, `close` or `click Close` leaves) have
+two pages (`tabs`: 0 General, 1 RTP and Programs). On General,
 the badges of the add-ons `checkOriginBadges` and the add-on commands the
 game does not use, greyed or hidden, `checkUnavailableShown`, and the
 sections of EasyRPG Player in the Database `checkDatabasePlayerOptions`
-(`Ez.Origins`); the windows open follow them on OK.
+(`Ez.Origins`); the windows open follow them at once. The font size
+`comboFontSize` (index 0: the system's) and the interface scale
+`comboInterfaceScale` are shown at once (Qt warns in the log that windows
+exist). A script starts from the defaults, at 100%: `QT_SCALE_FACTOR`
+scales one from its start.
 
 Its RTP folders (`tab tabs 1`): `tableRtp` (the folder, the RTP it looks
 like, its marks for 2000 and 2003), the marks `radioRtp2000_N` and
@@ -450,7 +455,11 @@ by their text (`click Save Mine`), or as `answer_reload` and
 The event window is a QML window (`EventDialog`, its title the event's):
 `lineName`, the page buttons (`pushNewPage`, `pushCopyPage`,
 `pushPastePage`, `pushDeletePage`, `pushClearPage`), the tabs of the pages
-`tabEventPages`, and on the page shown its conditions (`checkSwitchA` and
+`tabEventPages` (`move-tab tabEventPages 0 2`, or `view-drag tabEventPages
+30 15 160 15` as the mouse does; `expect tabEventPages 1 | 2 | 3`), the "+"
+after them `tabsAdd` (no tab: `click tabsAdd`), their right-click menu
+(`view-click tabEventPages 30 15 right`: `actionPageCopy`,
+`actionPagePaste`, `actionPageDelete`, `actionPageClear`), and on the page shown its conditions (`checkSwitchA` and
 `comboSwitchA`, `checkVar`, `comboVarOperation`, `spinVarValue`,
 `checkTimerA`, `spinTimerAMin`...), its graphic (`graphicsSprite`, a click
 choosing another one; `pushSetSprite` and its menu: `Character...`,

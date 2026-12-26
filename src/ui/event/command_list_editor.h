@@ -84,7 +84,9 @@ public:
 	/** The lines shown, nullptr for none: the undo history starts over */
 	void setCommands(std::vector<lcf::rpg::EventCommand>* commands);
 	/** The commands of a page of the event of an event window, and its
-	 *  script; their place changes with the pages: shown again then */
+	 *  script; their place changes with the pages: shown again then. Undo
+	 *  and redo are the window's (EventEditorController): its changes are
+	 *  steps there, with those of the pages */
 	Q_INVOKABLE void showEventPage(EventEditorController* controller, int page);
 	/** The commands of a battle page of a troop, by their index (the
 	 *  session's copy, else the project's) */
@@ -190,6 +192,8 @@ private:
 	 * @return Whether the list changed
 	 */
 	bool editIn(QWindow* over, ProjectData& project, int index, bool is_new);
+	/** No event window any more: the changes are recorded in the list again */
+	void leaveEventPage();
 	/** The commands of the page of an event window, and its script */
 	void followEventPage();
 
@@ -202,7 +206,6 @@ private:
 	int m_page = -1;
 	/** The troop of the battle page shown (its index), -1 for none */
 	int m_troop = -1;
-	QMetaObject::Connection m_pagesConnection;
 	/** The changes of the session's copy (the names the lines show), its end (closing) */
 	QMetaObject::Connection m_namesConnection;
 	QMetaObject::Connection m_sessionGone;

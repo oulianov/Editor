@@ -153,12 +153,12 @@ int CommandListEditor::lineCount() const
 
 bool CommandListEditor::canUndo() const
 {
-	return m_model->undoStack()->canUndo();
+	return m_controller ? m_controller->canUndo() : m_model->undoStack()->canUndo();
 }
 
 bool CommandListEditor::canRedo() const
 {
-	return m_model->undoStack()->canRedo();
+	return m_controller ? m_controller->canRedo() : m_model->undoStack()->canRedo();
 }
 
 std::vector<lcf::rpg::EventCommand>* CommandListEditor::commands() const
@@ -180,15 +180,35 @@ void CommandListEditor::setCommands(std::vector<lcf::rpg::EventCommand>* command
 
 void CommandListEditor::showEventPage(EventEditorController* controller, int page)
 {
-	disconnect(m_pagesConnection);
+	leaveEventPage();
 	m_controller = controller;
 	m_page = page;
 	m_troop = -1;
 	if (controller) {
 		// the pages moved (one added, removed...): their commands too
-		m_pagesConnection = connect(controller, &EventEditorController::pagesChanged, this, &CommandListEditor::followEventPage);
+		connect(controller, &EventEditorController::pagesChanged, this, &CommandListEditor::followEventPage);
+		connect(controller, &EventEditorController::commandsRestored, this, [this](int index) {
+			if (index == m_page) {
+				followEventPage();
+			}
+		});
+		connect(controller, &EventEditorController::historyChanged, this, &CommandListEditor::undoChanged);
+		m_model->setRecorder([this](EventCommandListModel::Commands before, EventCommandListModel::Commands after) {
+			if (m_controller) {
+				m_controller->recordCommands(m_page, std::move(before), std::move(after));
+			}
+		});
 	}
 	followEventPage();
+}
+
+void CommandListEditor::leaveEventPage()
+{
+	if (m_controller) {
+		disconnect(m_controller, nullptr, this, nullptr);
+	}
+	m_controller = nullptr;
+	m_model->setRecorder({});
 }
 
 void CommandListEditor::followEventPage()
@@ -202,8 +222,7 @@ void CommandListEditor::followEventPage()
 
 void CommandListEditor::showTroopPage(int troop, int page)
 {
-	disconnect(m_pagesConnection);
-	m_controller = nullptr;
+	leaveEventPage();
 	m_troop = troop;
 	ProjectData* data = project();
 	std::vector<lcf::rpg::EventCommand>* commands = nullptr;
@@ -223,8 +242,7 @@ void CommandListEditor::showTroopPage(int troop, int page)
 
 void CommandListEditor::showCommonEvent(JsonView* entry)
 {
-	disconnect(m_pagesConnection);
-	m_controller = nullptr;
+	leaveEventPage();
 	m_troop = -1;
 	const DatabaseEntry found = DatabaseEntry::of(entry);
 	if (found.session) {
@@ -500,12 +518,20 @@ bool CommandListEditor::canPaste()
 
 void CommandListEditor::undo()
 {
-	m_model->undoStack()->undo();
+	if (m_controller) {
+		m_controller->undo();
+	} else {
+		m_model->undoStack()->undo();
+	}
 }
 
 void CommandListEditor::redo()
 {
-	m_model->undoStack()->redo();
+	if (m_controller) {
+		m_controller->redo();
+	} else {
+		m_model->undoStack()->redo();
+	}
 }
 
 QString CommandListEditor::scriptUnavailableReason() const
