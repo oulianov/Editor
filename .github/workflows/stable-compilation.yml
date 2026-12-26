@@ -159,9 +159,7 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          # the runners' Ubuntu is the container's: setup-python takes the
-          # runner's own Python, built for its Ubuntu (26.04's has no ssl
-          # module in a 24.04 container, and pip installs nothing)
+          # the runners' Ubuntu is the container's
           - arch: x86_64
             runner: ubuntu-24.04
             triplet: x64-linux-release
@@ -184,24 +182,80 @@ jobs:
           echo "compiler=$(gcc -dumpfullversion)" >> "$GITHUB_OUTPUT"
         id: deps
 
-      # aqtinstall on Python 3.14, as on macOS and Windows: before it, Python
-      # takes some 7z archives of Qt for zip files (those of Qt 6.11.2 for
-      # Linux aarch64: "BadZipFile: Bad offset for central directory",
-      # miurahr/aqtinstall#1042)
-      - uses: actions/setup-python@v6
+      # uv runs aqtinstall (no pip, no Python to set up), as on macOS and
+      # Windows; nothing of the repository is there yet
+      - &uv
+        name: Install uv
+        uses: astral-sh/setup-uv@v10
         with:
-          python-version: "3.14"
+          enable-cache: false
+          ignore-empty-workdir: true
 
+      # Qt is kept between runs, per system and version
+      - &qtcache
+        name: Qt6 of the last run
+        uses: actions/cache@v6
+        with:
+          path: ../Qt
+          key: qt-${{ runner.os }}-${{ runner.arch }}-${{ env.QT_VERSION }}-qtmultimedia-qtshadertools
+
+      # What jurplel/install-qt-action did with pip: Qt in ../Qt, and the
+      # variables of the next steps (QT_ROOT_DIR, its tools in the PATH...).
+      # On Python 3.14: before it, Python takes some 7z archives of Qt for
+      # zip files (those of Qt 6.11.2 for Linux aarch64: "BadZipFile: Bad
+      # offset for central directory", miurahr/aqtinstall#1042).
+      # AQT_SOURCE, AQT_PY7ZR: another aqtinstall and py7zr (Windows)
       - &qt6
         name: Install Qt6
-        uses: jurplel/install-qt-action@v4
-        with:
-          setup-python: false
-          version: ${{ env.QT_VERSION }}
-          install-deps: "nosudo"
+        run: |
+          case "$RUNNER_OS-$(uname -m)" in
+            Linux-x86_64) host=linux arch=linux_gcc_64 folder=gcc_64 ;;
+            Linux-aarch64) host=linux_arm64 arch=linux_gcc_arm64 folder=gcc_arm64 ;;
+            macOS-*) host=mac arch=clang_64 folder=macos ;;
+            Windows-*) host=windows arch=win64_msvc2022_64 folder=msvc2022_64 ;;
+            *) echo "::error::No Qt for $RUNNER_OS $(uname -m)"; exit 1 ;;
+          esac
+          if [ "$RUNNER_OS" = Linux ]; then
+            # what Qt's libraries and tools load
+            DEBIAN_FRONTEND=noninteractive apt-get install -yqq \
+              build-essential libgl1-mesa-dev libgstreamer-gl1.0-0 libpulse-dev \
+              libxcb-glx0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+              libxcb-render-util0 libxcb-render0 libxcb-shape0 libxcb-shm0 libxcb-sync1 \
+              libxcb-util1 libxcb-xfixes0 libxcb-xinerama0 libxcb1 libxkbcommon-dev \
+              libxkbcommon-x11-0 libxcb-xkb-dev libxcb-cursor0
+          fi
+          qt="$(cd .. && pwd)/Qt"
+          qmake="$qt/$QT_VERSION/$folder/bin/qmake"
+          # the paths as the system writes them, for the tools of the next steps
+          separator=/
+          if [ "$RUNNER_OS" = Windows ]; then
+            qt=$(cygpath -w "$qt")
+            separator='\'
+          fi
+          root="$qt$separator$QT_VERSION$separator$folder"
           # Qt Quick comes with the base; Kirigami needs the shader tools
-          modules: "qtmultimedia qtshadertools"
-          cache: true
+          if [ ! -e "$qmake" ] && [ ! -e "$qmake.exe" ]; then
+            uvx --python 3.14 --from "${AQT_SOURCE:-aqtinstall==3.3.*}" \
+              --with "py7zr${AQT_PY7ZR:-==1.1.0}" --with "setuptools>=70.1.0" \
+              aqt install-qt "$host" desktop "$QT_VERSION" "$arch" --autodesktop \
+              --outputdir "$qt" --modules qtmultimedia qtshadertools
+          fi
+          if [ ! -e "$qmake" ] && [ ! -e "$qmake.exe" ]; then
+            echo "::error::Qt is not in $root"
+            exit 1
+          fi
+          {
+            echo "QT_ROOT_DIR=$root"
+            echo "QT_PLUGIN_PATH=$root${separator}plugins"
+            echo "QML2_IMPORT_PATH=$root${separator}qml"
+            if [ "$RUNNER_OS" = Linux ]; then
+              echo "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$root/lib"
+            fi
+            if [ "$RUNNER_OS" != Windows ]; then
+              echo "PKG_CONFIG_PATH=${PKG_CONFIG_PATH:+$PKG_CONFIG_PATH:}$root/lib/pkgconfig"
+            fi
+          } >> "$GITHUB_ENV"
+          echo "$root${separator}bin" >> "$GITHUB_PATH"
 
       - &vcpkg
         name: Install vcpkg
@@ -459,19 +513,9 @@ jobs:
       - name: Use gcc problem matcher
         run: echo "::add-matcher::.github/gcc_comment_matcher.json"
 
-      # aqtinstall on Python 3.14: before it, Python takes some 7z archives
-      # of Qt for zip files (miurahr/aqtinstall#1042)
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.14"
-
-      - name: Install Qt6
-        uses: jurplel/install-qt-action@v4
-        with:
-          setup-python: false
-          version: ${{ env.QT_VERSION }}
-          modules: "qtmultimedia qtshadertools"
-          cache: true
+      - *uv
+      - *qtcache
+      - *qt6
 
       - name: Folders and ccache
         run: |
@@ -610,6 +654,11 @@ jobs:
       # vcpkg builds in a clean environment on Windows: the KDE ports find
       # the Qt of aqt through Qt6_Path (builds/vcpkg_overlay)
       VCPKG_KEEP_ENV_VARS: Qt6_Path
+      # aqtinstall 3.3.0 (the latest release) does not know the folders of
+      # the Windows Qt 6.11 and later: its fix, not released yet, at a fixed
+      # commit (it needs a newer py7zr than the others' one)
+      AQT_SOURCE: "git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7"
+      AQT_PY7ZR: ">=1.1.3"
 
     steps:
       - *clone
@@ -633,25 +682,9 @@ jobs:
           }
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-      # aqtinstall 3.3.0 (the latest release) does not know the folders of
-      # the Windows Qt 6.11 and later: its fix, not released yet, at a fixed
-      # commit (it needs a newer py7zr than the action's default)
-      # aqtinstall on Python 3.14: before it, Python takes some 7z archives
-      # of Qt for zip files (miurahr/aqtinstall#1042)
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.14"
-
-      - name: Install Qt6
-        uses: jurplel/install-qt-action@v4
-        with:
-          setup-python: false
-          version: ${{ env.QT_VERSION }}
-          arch: win64_msvc2022_64
-          modules: "qtmultimedia qtshadertools"
-          aqtsource: "git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7"
-          py7zrversion: ">=1.1.3"
-          cache: true
+      - *uv
+      - *qtcache
+      - *qt6
 
       - name: Folders
         run: |
